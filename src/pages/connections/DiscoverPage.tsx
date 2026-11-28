@@ -126,7 +126,7 @@ export function DiscoverPage() {
           return (
             <article className="live-panel live-coach" key={coach.userId}>
               <div className="live-coach-top">
-                <span className="live-avatar live-avatar--large">
+                <span className="live-avatar live-avatar--large" aria-hidden="true">
                   {coach.name
                     .split(' ')
                     .slice(0, 2)
@@ -137,7 +137,8 @@ export function DiscoverPage() {
               </div>
               <h3>{coach.name}</h3>
               <span className="live-verified">
-                <ShieldCheck size={16} /> CREF verificado · {coach.cref}
+                <ShieldCheck size={16} /> CREF conferido pela administração ·{' '}
+                {coach.cref}
               </span>
               <p>
                 {coach.city || 'Cidade não informada'} ·{' '}
@@ -190,8 +191,16 @@ export function DiscoverPage() {
         })}
       </div>
       <p className="live-muted">
-        A solicitação registra seu interesse. Consulte as condições de
-        assinatura em Financeiro depois que o treinador aceitar.
+        A solicitação registra seu interesse sem gerar cobrança automática. Na
+        demonstração acadêmica atual não há pagamento real; consulte{' '}
+        <Link className="live-link" to="/atleta/financeiro">
+          Financeiro
+        </Link>{' '}
+        e os{' '}
+        <Link className="live-link" to="/termos#cancelamento-e-reembolso">
+          Termos de Serviço
+        </Link>{' '}
+        após o aceite do treinador.
       </p>
     </>
   )

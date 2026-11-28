@@ -101,7 +101,7 @@ export async function authenticate(
   email: string,
   password: string,
   name?: string,
-  role: 'athlete' | 'coach' = 'athlete',
+  role: 'athlete' | 'coach' = 'athlete', termsAccepted = false,
 ) {
   const registering = name !== undefined
   if (registering && role !== 'athlete' && role !== 'coach')
@@ -113,7 +113,7 @@ export async function authenticate(
   }>(`/auth/native/${registering ? 'register' : 'login'}`, 'POST', {
     email,
     password,
-    ...(registering ? { name, role } : {}),
+    ...(registering ? { name, role, termsAccepted } : {}),
   })
   if (
     !response.user ||

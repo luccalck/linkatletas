@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import {
   ActivityIndicator,
   Pressable,
@@ -11,7 +11,7 @@ import {
 export const colors = {
   background: '#061914',
   panel: '#102a22',
-  border: '#29463b',
+  border: '#678c7d',
   lime: '#bafa6d',
   cyan: '#81e7df',
   text: '#f2f7f4',
@@ -55,18 +55,28 @@ export function Button({
   disabled = false,
   secondary = false,
   destructive = false,
+  role = 'button',
+  selected,
+  hint,
 }: {
   title: string
   onPress: () => void
   disabled?: boolean
   secondary?: boolean
   destructive?: boolean
+  role?: 'button' | 'tab'
+  selected?: boolean
+  hint?: string
 }) {
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={role}
       accessibilityLabel={title}
-      accessibilityState={{ disabled }}
+      accessibilityHint={hint}
+      accessibilityState={{
+        disabled,
+        ...(selected === undefined ? {} : { selected }),
+      }}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
@@ -108,14 +118,32 @@ export function Field({
   email?: boolean
   hint?: string
 }) {
+  const [visible, setVisible] = useState(false)
   return (
     <View style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
+      <View style={styles.labelRow}>
+        <Text style={styles.label}>{label}</Text>
+        {secure && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={
+              visible ? `Ocultar ${label}` : `Mostrar ${label}`
+            }
+            onPress={() => setVisible((current) => !current)}
+            style={styles.secretToggle}
+          >
+            <Text style={styles.secretToggleText}>
+              {visible ? 'Ocultar' : 'Mostrar'}
+            </Text>
+          </Pressable>
+        )}
+      </View>
       <TextInput
         accessibilityLabel={label}
+        accessibilityHint={hint}
         value={value}
         onChangeText={onChange}
-        secureTextEntry={secure}
+        secureTextEntry={secure && !visible}
         multiline={multiline}
         textAlignVertical={multiline ? 'top' : 'center'}
         keyboardType={
@@ -146,7 +174,10 @@ export function Choices({
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
-      <View style={styles.row}>
+      <View
+        style={styles.row}
+        accessibilityRole={multiple ? undefined : 'radiogroup'}
+      >
         {options.map((option) => (
           <Pressable
             key={option.id}
@@ -183,8 +214,13 @@ export function Choices({
 }
 export function Loading() {
   return (
-    <View style={styles.loading}>
-      <ActivityIndicator color={colors.lime} accessibilityLabel="Carregando" />
+    <View
+      style={styles.loading}
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel="Carregando seus dados"
+    >
+      <ActivityIndicator color={colors.lime} />
       <Body muted>Carregando seus dados…</Body>
     </View>
   )
@@ -198,7 +234,8 @@ export function Notice({
 }) {
   return (
     <View
-      accessibilityLiveRegion="polite"
+      accessibilityRole={error ? 'alert' : 'text'}
+      accessibilityLiveRegion={error ? 'assertive' : 'polite'}
       style={[styles.notice, error && styles.errorNotice]}
     >
       <Text style={[styles.body, error && styles.errorText]}>{message}</Text>
@@ -256,7 +293,27 @@ export const styles = StyleSheet.create({
   disabled: { opacity: 0.45 },
   pressed: { opacity: 0.8 },
   field: { gap: 8, marginBottom: 4 },
+  labelRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 8,
+  },
   label: { fontSize: 14, fontWeight: '600', color: colors.muted },
+  secretToggle: {
+    minHeight: 32,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.border,
+    justifyContent: 'center',
+  },
+  secretToggleText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.cyan,
+  },
   input: {
     borderWidth: 1,
     borderColor: colors.border,

@@ -11,15 +11,18 @@ import {
   Bell,
   Shield,
   ShieldCheck,
+  SlidersHorizontal,
   X,
   LogOut,
   Menu,
 } from 'lucide-react'
-import { type ReactNode, useState, useEffect } from 'react'
+import { type ReactNode, useState, useEffect, useRef } from 'react'
 import type { Role } from '../../../shared/contracts'
 import { useAuth } from '../../context/AuthContext'
 import { useLocation, NavLink } from 'react-router-dom'
 import { Logo } from '../Logo'
+import { CookiePreferencesManager } from '../privacy/CookiePreferences'
+import { openCookiePreferencesDialog } from '../../services/cookiePreferences'
 
 const coachItems = [
   { to: '/treinador', label: 'Visão geral', icon: LayoutDashboard },
@@ -64,14 +67,14 @@ export function AppShell({
   const { user, logout } = useAuth()
   const location = useLocation()
   const [open, setOpen] = useState(false)
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth <= 900,
+  )
   const [error, setError] = useState('')
-  useEffect(() => {
-    function close(e: KeyboardEvent) {
-      if (e.key === 'Escape') setOpen(false)
-    }
-    window.addEventListener('keydown', close)
-    return () => window.removeEventListener('keydown', close)
-  }, [])
+  const sidebarRef = useRef<HTMLElement | null>(null)
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null)
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null)
+
   const items =
     role === 'admin'
       ? [
@@ -104,6 +107,71 @@ export function AppShell({
             { to: '/atleta/conexoes', label: 'Minhas conexões', icon: Users },
             ...expansionItems('/atleta'),
           ]
+
+  const currentLabel =
+    items.find((i) => i.to === location.pathname)?.label ||
+    (location.pathname === '/treinador/agenda'
+      ? 'Agenda e consultorias'
+      : 'LinkAtletas')
+
+  useEffect(() => {
+    document.title =
+      currentLabel === 'LinkAtletas'
+        ? 'LinkAtletas'
+        : `${currentLabel} — LinkAtletas`
+  }, [currentLabel])
+
+  useEffect(() => {
+    const onResize = () => {
+      const mobile = window.innerWidth <= 900
+      setIsMobile(mobile)
+      if (!mobile) setOpen(false)
+    }
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+
+  function closeDrawer(restoreFocus = false) {
+    setOpen(false)
+    if (restoreFocus) {
+      window.setTimeout(() => menuButtonRef.current?.focus(), 0)
+    }
+  }
+
+  useEffect(() => {
+    if (!open) return
+    if (window.innerWidth <= 900) {
+      closeButtonRef.current?.focus()
+    }
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        closeDrawer(true)
+        return
+      }
+      if (e.key !== 'Tab' || window.innerWidth > 900 || !sidebarRef.current) {
+        return
+      }
+      const focusable = Array.from(
+        sidebarRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.offsetParent !== null)
+      if (!focusable.length) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [open])
+
   async function exit() {
     setError('')
     try {
@@ -118,20 +186,30 @@ export function AppShell({
       .slice(0, 2)
       .map((n) => n[0])
       .join('') || 'LA'
+  const modalDrawerOpen = open && isMobile
   return (
     <div
       className={`app-shell app-shell--${role === 'athlete' ? 'athlete' : 'coach'}`}
     >
+      <a className="skip-link" href="#main-content">
+        Pular para o conteúdo principal
+      </a>
       <aside
+        ref={sidebarRef}
         id="application-sidebar"
+        role={modalDrawerOpen ? 'dialog' : undefined}
+        aria-modal={modalDrawerOpen ? true : undefined}
+        aria-label={modalDrawerOpen ? 'Menu de navegação' : undefined}
         className={`sidebar ${open ? 'sidebar--open' : ''}`}
       >
         <div className="sidebar__top">
           <Logo light />
           <button
+            ref={closeButtonRef}
+            type="button"
             className="icon-button sidebar__close"
             aria-label="Fechar menu"
-            onClick={() => setOpen(false)}
+            onClick={() => closeDrawer(true)}
           >
             <X />
           </button>
@@ -160,8 +238,21 @@ export function AppShell({
             </NavLink>
           ))}
         </nav>
+        <button
+          type="button"
+          className="nav-item sidebar__cookie-btn"
+          onClick={() => {
+            setOpen(false)
+            openCookiePreferencesDialog()
+          }}
+        >
+          <SlidersHorizontal size={18} />
+          <span>Preferências de cookies</span>
+        </button>
         <div className="sidebar__user">
-          <span className="live-avatar">{initials}</span>
+          <span className="live-avatar" aria-hidden="true">
+            {initials}
+          </span>
           <div>
             <strong>{user?.name}</strong>
             <span>
@@ -172,21 +263,24 @@ export function AppShell({
                   : 'Atleta'}
             </span>
           </div>
-          <button onClick={exit} title="Sair" aria-label="Sair">
+          <button type="button" onClick={exit} title="Sair" aria-label="Sair">
             <LogOut size={18} />
           </button>
         </div>
       </aside>
       {open && (
         <button
+          type="button"
           className="sidebar-backdrop"
           aria-label="Fechar menu"
-          onClick={() => setOpen(false)}
+          onClick={() => closeDrawer(true)}
         />
       )}
-      <div className="app-main">
+      <div className="app-main" inert={modalDrawerOpen ? true : undefined}>
         <header className="app-header">
           <button
+            ref={menuButtonRef}
+            type="button"
             className="icon-button app-header__menu"
             aria-label="Abrir menu"
             aria-expanded={open}
@@ -197,14 +291,11 @@ export function AppShell({
           </button>
           <div>
             <span className="app-header__kicker">Conecte. Treine. Evolua.</span>
-            <h1>
-              {items.find((i) => i.to === location.pathname)?.label ||
-                'LinkAtletas'}
-            </h1>
+            <h1>{currentLabel}</h1>
           </div>
           <span className="live-header-name">{user?.name}</span>
         </header>
-        <main className="app-content">
+        <main id="main-content" tabIndex={-1} className="app-content">
           {error && (
             <div role="alert" className="form-error">
               {error}
@@ -214,7 +305,11 @@ export function AppShell({
         </main>
       </div>
       {role === 'athlete' && (
-        <nav className="bottom-nav" aria-label="Navegação mobile">
+        <nav
+          className="bottom-nav"
+          aria-label="Navegação mobile"
+          inert={modalDrawerOpen ? true : undefined}
+        >
           {athleteItems.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
@@ -228,6 +323,7 @@ export function AppShell({
           ))}
         </nav>
       )}
+      <CookiePreferencesManager showBanner={false} />
     </div>
   )
 }

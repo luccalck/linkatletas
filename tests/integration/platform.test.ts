@@ -39,7 +39,7 @@ const signup = async (name: string, role = 'athlete') => {
     payload: {
       name,
       role,
-      email: `${name}@platform-test.local`,
+      email: `${name}@platform-test.local`, termsAccepted: true,
       password: 'SenhaTeste123!',
     },
   })
@@ -587,6 +587,92 @@ describe.sequential('Plataforma, SMTP e S3 reais locais', () => {
     expect(
       (await call(stranger, 'GET', '/auth/session')).json().user,
     ).toBeNull()
+  })
+  it('publica politica e termos, registra aceite de termos separado de consentimentos e limpa dados residuais na exclusao', async () => {
+    const policyRes = await call(null, 'GET', '/privacy/policy')
+    expect(policyRes.statusCode).toBe(200)
+    expect(policyRes.json().policy.version).toBe('2026-11-27')
+    expect(policyRes.json().document.sections.length).toBeGreaterThanOrEqual(5)
+    const termsRes = await call(null, 'GET', '/privacy/terms')
+    expect(termsRes.statusCode).toBe(200)
+    expect(termsRes.json().terms.version).toBe('2026-11-27')
+
+    const missingTerms = await call(null, 'POST', '/auth/register', {
+      name: 'Sem Campo Termos',
+      email: 'sem-campo-termos@platform-test.local',
+      password: 'SenhaTeste123!',
+      role: 'athlete',
+    })
+    expect(missingTerms.statusCode).toBe(400)
+
+    const rejectedTerms = await call(null, 'POST', '/auth/register', {
+      name: 'Sem Termos',
+      email: 'sem-termos@platform-test.local',
+      password: 'SenhaTeste123!',
+      role: 'athlete',
+      termsAccepted: false,
+    })
+    expect(rejectedTerms.statusCode).toBe(400)
+
+    const accepted = await app.inject({
+      method: 'POST',
+      url: '/api/auth/native/register',
+      payload: {
+        name: 'Treinador Termos',
+        email: 'termos-coach@platform-test.local',
+        password: 'SenhaTeste123!',
+        role: 'coach',
+        termsAccepted: true,
+      },
+    })
+    expect(accepted.statusCode).toBe(201)
+    const coachTerms = accepted.json()
+    await pool.query(
+      "UPDATE profiles SET price=220,qualification='Bacharelado',verification_expires_at=now()+interval '30 days' WHERE user_id=$1",
+      [coachTerms.user.id],
+    )
+    await pool.query(
+      "INSERT INTO verifications(coach_id,cref,qualification,evidence,status) VALUES($1,'012345-G/SP','Bacharelado','Registro ficticio de teste','pending')",
+      [coachTerms.user.id],
+    )
+    const exported = (await call(coachTerms, 'GET', '/privacy/export')).json()
+    expect(exported.verifications).toHaveLength(1)
+    expect(exported.mediaFeedback).toEqual([])
+    expect(exported.consents).toEqual([])
+    expect(exported.consentHistory).toEqual([
+      expect.objectContaining({
+        purpose: 'terms',
+        granted: true,
+        version: '2026-11-27',
+      }),
+    ])
+    const deleted = await call(coachTerms, 'POST', '/privacy/delete', {
+      password: 'SenhaTeste123!',
+    })
+    expect(deleted.statusCode).toBe(200)
+    const cleanedProfile = (
+      await pool.query(
+        'SELECT price,budget,qualification,verification_expires_at FROM profiles WHERE user_id=$1',
+        [coachTerms.user.id],
+      )
+    ).rows[0]
+    expect(cleanedProfile).toEqual({
+      price: '0.00',
+      budget: '0.00',
+      qualification: '',
+      verification_expires_at: null,
+    })
+    const cleanedVerification = (
+      await pool.query(
+        'SELECT cref,qualification,evidence FROM verifications WHERE coach_id=$1',
+        [coachTerms.user.id],
+      )
+    ).rows[0]
+    expect(cleanedVerification).toEqual({
+      cref: '',
+      qualification: '',
+      evidence: 'Eliminado pelo titular',
+    })
   })
   it('exclusão reautentica, anonimiza e invalida a conta', async () => {
     await pool.query(

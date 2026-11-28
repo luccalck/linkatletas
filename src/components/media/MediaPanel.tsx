@@ -5,6 +5,7 @@ import { useState, type FormEvent } from 'react'
 import { message } from '../../utils/errors'
 import { FileUp, Trash2 } from 'lucide-react'
 import { State, Notice } from '../ui/Feedback'
+import { ConfirmDialog } from '../ui/ConfirmDialog'
 import { api, json } from '../../services/api'
 import { Link } from 'react-router-dom'
 
@@ -23,6 +24,7 @@ export function MediaPanel({
   )
   const [file, setFile] = useState<File | null>(null)
   const [text, setText] = useState<Record<string, string>>({})
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -61,87 +63,92 @@ export function MediaPanel({
       </p>
       <State {...remote} retry={remote.reload} />
       <Notice error={error} success={success} />
-      {remote.data?.media.map((m) => (
-        <article className="exp-media-item" key={m.id}>
-          <div className="live-panel-heading">
-            <a
-              className="live-link"
-              href={'/api/media/' + m.id + '/content'}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {m.name}
-            </a>
-            <small>{(m.size / 1024 / 1024).toFixed(2)} MiB</small>
-          </div>
-          {m.mimeType.startsWith('video/') && (
-            <video
-              controls
-              preload="none"
-              src={'/api/media/' + m.id + '/content'}
-              aria-label={'Vídeo ' + m.name}
-            />
-          )}
-          {m.feedback?.map((f) => (
-            <div className="exp-feedback" key={f.id}>
-              <strong>{f.authorName || 'Feedback'}</strong>
-              <p>{f.text}</p>
-            </div>
-          ))}
-          {allowUpload &&
-            user?.role === 'coach' &&
-            m.purpose === 'performance' && (
-              <form
-                className="live-form"
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  void perform(async () => {
-                    await api(
-                      '/media/' + m.id + '/feedback',
-                      json('POST', { text: text[m.id] }),
-                    )
-                    setText((v) => ({ ...v, [m.id]: '' }))
-                  }, 'Correção registrada.')
-                }}
+      {remote.data?.media.map((m) => {
+        const videoNoteId = `video-note-${m.id}`
+        return (
+          <article className="exp-media-item" key={m.id}>
+            <div className="live-panel-heading">
+              <a
+                className="live-link"
+                href={'/api/media/' + m.id + '/content'}
+                target="_blank"
+                rel="noreferrer"
               >
-                <label>
-                  Comentário sobre {m.name}
-                  <textarea
-                    required
-                    minLength={2}
-                    maxLength={2000}
-                    rows={2}
-                    value={text[m.id] || ''}
-                    onChange={(e) =>
-                      setText((v) => ({ ...v, [m.id]: e.target.value }))
-                    }
-                  />
-                </label>
-                <div className="live-actions">
-                  <button className="button button--outline" disabled={busy}>
-                    Enviar correção técnica
-                  </button>
-                </div>
-              </form>
+                {m.name}
+              </a>
+              <small>{(m.size / 1024 / 1024).toFixed(2)} MiB</small>
+            </div>
+            {m.mimeType.startsWith('video/') && (
+              <>
+                <video
+                  controls
+                  preload="none"
+                  src={'/api/media/' + m.id + '/content'}
+                  aria-label={'Vídeo ' + m.name}
+                  aria-describedby={videoNoteId}
+                />
+                <small id={videoNoteId} className="live-muted">
+                  Vídeo enviado pelo titular sem faixa de legenda embutida.
+                  Utilize as observações da execução ou os comentários escritos
+                  abaixo como descrição/retorno em texto.
+                </small>
+              </>
             )}
-          {m.ownerId === user?.id && (
-            <button
-              type="button"
-              className="button button--outline"
-              disabled={busy}
-              onClick={() => {
-                if (window.confirm('Excluir este arquivo privado?'))
-                  void perform(
-                    () => api('/media/' + m.id, { method: 'DELETE' }),
-                    'Arquivo excluído.',
-                  )
-              }}
-            >
-              <Trash2 size={16} /> Excluir arquivo
-            </button>
-          )}
-        </article>
-      ))}
+            {m.feedback?.map((f) => (
+              <div className="exp-feedback" key={f.id}>
+                <strong>{f.authorName || 'Feedback'}</strong>
+                <p>{f.text}</p>
+              </div>
+            ))}
+            {allowUpload &&
+              user?.role === 'coach' &&
+              m.purpose === 'performance' && (
+                <form
+                  className="live-form"
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    void perform(async () => {
+                      await api(
+                        '/media/' + m.id + '/feedback',
+                        json('POST', { text: text[m.id] }),
+                      )
+                      setText((v) => ({ ...v, [m.id]: '' }))
+                    }, 'Correção registrada.')
+                  }}
+                >
+                  <label>
+                    Comentário em texto sobre {m.name}
+                    <textarea
+                      required
+                      minLength={2}
+                      maxLength={2000}
+                      rows={2}
+                      value={text[m.id] || ''}
+                      onChange={(e) =>
+                        setText((v) => ({ ...v, [m.id]: e.target.value }))
+                      }
+                    />
+                  </label>
+                  <div className="live-actions">
+                    <button className="button button--outline" disabled={busy}>
+                      Enviar correção técnica
+                    </button>
+                  </div>
+                </form>
+              )}
+            {m.ownerId === user?.id && (
+              <button
+                type="button"
+                className="button button--outline"
+                disabled={busy}
+                onClick={() => setConfirmDeleteId(m.id)}
+              >
+                <Trash2 size={16} /> Excluir arquivo
+              </button>
+            )}
+          </article>
+        )
+      })}
       {remote.data && !remote.data.media.length && (
         <p className="live-muted">Nenhum arquivo enviado para este recurso.</p>
       )}
@@ -160,6 +167,7 @@ export function MediaPanel({
             <p className="live-muted">
               Autorize a coleta de performance em{' '}
               <Link
+                className="live-link"
                 to={
                   user?.role === 'coach'
                     ? '/treinador/privacidade'
@@ -168,7 +176,8 @@ export function MediaPanel({
               >
                 Privacidade
               </Link>{' '}
-              antes de enviar seu vídeo.
+              antes de enviar seu vídeo. Se o vídeo contiver instruções faladas,
+              registre também o resumo nas notas da execução.
             </p>
           )}
           <button className="button button--outline" disabled={busy || !file}>
@@ -176,6 +185,23 @@ export function MediaPanel({
           </button>
         </form>
       )}
+      <ConfirmDialog
+        open={confirmDeleteId !== null}
+        title="Excluir arquivo privado"
+        description="Tem certeza de que deseja excluir permanentemente este arquivo privado e seus comentários associados?"
+        confirmLabel="Confirmar exclusão"
+        busy={busy}
+        onCancel={() => setConfirmDeleteId(null)}
+        onConfirm={() => {
+          const id = confirmDeleteId
+          if (!id) return
+          setConfirmDeleteId(null)
+          void perform(
+            () => api('/media/' + id, { method: 'DELETE' }),
+            'Arquivo excluído.',
+          )
+        }}
+      />
     </section>
   )
 }

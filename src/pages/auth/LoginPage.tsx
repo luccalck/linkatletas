@@ -1,8 +1,17 @@
 import { useSearchParams, useNavigate, Link } from 'react-router-dom'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuth, homeFor } from '../../context/AuthContext'
 import { Logo } from '../../components/Logo'
-import { CheckCircle2, ArrowLeft, UserRound, EyeOff, Eye, ArrowRight } from 'lucide-react'
+import {
+  CheckCircle2,
+  ArrowLeft,
+  UserRound,
+  EyeOff,
+  Eye,
+  ArrowRight,
+} from 'lucide-react'
+import { CookiePreferencesManager } from '../../components/privacy/CookiePreferences'
+import { openCookiePreferencesDialog } from '../../services/cookiePreferences'
 
 export function LoginPage() {
   const [params] = useSearchParams()
@@ -13,18 +22,30 @@ export function LoginPage() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [termsAccepted, setTermsAccepted] = useState(false)
   const [show, setShow] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const auth = useAuth()
   const navigate = useNavigate()
+
+  useEffect(() => {
+    document.title = registering
+      ? 'Criar cadastro — LinkAtletas'
+      : 'Entrar — LinkAtletas'
+  }, [registering])
+
   async function submit(event: React.FormEvent) {
     event.preventDefault()
+    if (registering && !termsAccepted) {
+      setError('Aceite os Termos de Serviço para criar sua conta.')
+      return
+    }
     setLoading(true)
     setError('')
     try {
       const user = registering
-        ? await auth.register(name, email, password, role)
+        ? await auth.register(name, email, password, role, termsAccepted)
         : await auth.login(email, password)
       navigate(homeFor(user.role))
     } catch (e) {
@@ -33,155 +54,232 @@ export function LoginPage() {
       setLoading(false)
     }
   }
+
   return (
-    <div className="login-page">
-      <div className="login-brand-panel">
-        <Link to="/">
-          <Logo light />
-        </Link>
-        <div className="login-brand-panel__content">
-          <span className="eyebrow">Conecte. Treine. Evolua.</span>
-          <h1>Resultados melhores começam com a conexão certa.</h1>
-          <p>
-            Encontre orientação, organize seus treinos e acompanhe sua evolução.
-          </p>
-          <ul>
-            <li>
-              <CheckCircle2 /> Profissionais com verificação de credenciais
-            </li>
-            <li>
-              <CheckCircle2 /> Prescrição e execução de treinos
-            </li>
-            <li>
-              <CheckCircle2 /> Feedback para evoluir em conjunto
-            </li>
-          </ul>
-        </div>
-        <div className="login-brand-panel__quote">
-          <p>Uma jornada de treino construída entre atleta e treinador.</p>
-          <span>LinkAtletas · Projeto integrador</span>
-        </div>
-      </div>
-      <main className="login-form-panel">
-        <Link to="/" className="back-link">
-          <ArrowLeft size={17} /> Voltar para o início
-        </Link>
-        <div className="login-mobile-logo">
-          <Logo />
-        </div>
-        <form onSubmit={submit} className="login-form">
-          <span className="login-form__icon">
-            <UserRound />
-          </span>
-          <h2>{registering ? 'Comece sua jornada' : 'Bem-vindo de volta'}</h2>
-          <p>
-            {registering
-              ? 'Crie seu perfil e dê o próximo passo.'
-              : 'Entre com o e-mail da sua conta.'}
-          </p>
-          {registering && (
-            <>
-              <div className="role-switch">
-                <button
-                  type="button"
-                  className={role === 'athlete' ? 'active' : ''}
-                  onClick={() => setRole('athlete')}
+    <>
+      <a className="skip-link" href="#main-content">
+        Pular para o conteúdo principal
+      </a>
+      <div className="login-page">
+        <aside
+          className="login-brand-panel"
+          aria-label="Apresentação institucional"
+        >
+          <Link to="/" aria-label="Página inicial LinkAtletas">
+            <Logo light />
+          </Link>
+          <div className="login-brand-panel__content">
+            <span className="eyebrow">Conecte. Treine. Evolua.</span>
+            <h2 className="login-brand-heading">
+              Resultados melhores começam com a conexão certa.
+            </h2>
+            <p>
+              Encontre orientação, organize seus treinos e acompanhe sua
+              evolução em ambiente acadêmico transparente.
+            </p>
+            <ul>
+              <li>
+                <CheckCircle2 /> Conferência manual de CREF pela administração
+              </li>
+              <li>
+                <CheckCircle2 /> Prescrição e execução de treinos
+              </li>
+              <li>
+                <CheckCircle2 /> Privacidade por finalidade e exportação de dados
+              </li>
+            </ul>
+          </div>
+          <div className="login-brand-panel__quote">
+            <p>Uma jornada de treino construída entre atleta e treinador.</p>
+            <span>
+              LinkAtletas · SENAI Félix Guisard · ADS · SAGA nº 12871
+            </span>
+          </div>
+        </aside>
+        <main id="main-content" tabIndex={-1} className="login-form-panel">
+          <Link to="/" className="back-link">
+            <ArrowLeft size={17} /> Voltar para o início
+          </Link>
+          <div className="login-mobile-logo">
+            <Logo />
+          </div>
+          <form onSubmit={submit} className="login-form">
+            <span className="login-form__icon" aria-hidden="true">
+              <UserRound />
+            </span>
+            <h1>{registering ? 'Comece sua jornada' : 'Bem-vindo de volta'}</h1>
+            <p>
+              {registering
+                ? 'Crie seu perfil e dê o próximo passo.'
+                : 'Entre com o e-mail da sua conta.'}
+            </p>
+            {registering && (
+              <>
+                <div
+                  className="role-switch"
+                  role="group"
+                  aria-label="Perfil da nova conta"
                 >
-                  Sou atleta
-                </button>
-                <button
-                  type="button"
-                  className={role === 'coach' ? 'active' : ''}
-                  onClick={() => setRole('coach')}
-                >
-                  Sou treinador
-                </button>
-              </div>
-              <label>
-                Nome completo
-                <input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  minLength={2}
-                  maxLength={100}
-                  autoComplete="name"
-                  required
-                />
-              </label>
-            </>
-          )}
-          <label>
-            E-mail
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-              required
-            />
-          </label>
-          <label>
-            Senha
-            <div className="password-field">
+                  <button
+                    type="button"
+                    aria-pressed={role === 'athlete'}
+                    className={role === 'athlete' ? 'active' : ''}
+                    onClick={() => setRole('athlete')}
+                  >
+                    Sou atleta
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={role === 'coach'}
+                    className={role === 'coach' ? 'active' : ''}
+                    onClick={() => setRole('coach')}
+                  >
+                    Sou treinador
+                  </button>
+                </div>
+                <label>
+                  Nome completo
+                  <input
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    minLength={2}
+                    maxLength={100}
+                    autoComplete="name"
+                    aria-invalid={Boolean(error) || undefined}
+                    required
+                  />
+                </label>
+              </>
+            )}
+            <label>
+              E-mail
               <input
-                type={show ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                minLength={registering ? 8 : 1}
-                maxLength={128}
-                autoComplete={registering ? 'new-password' : 'current-password'}
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                aria-invalid={Boolean(error) || undefined}
                 required
               />
+            </label>
+            <label>
+              Senha
+              <div className="password-field">
+                <input
+                  type={show ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  minLength={registering ? 8 : 1}
+                  maxLength={128}
+                  autoComplete={
+                    registering ? 'new-password' : 'current-password'
+                  }
+                  aria-describedby={
+                    registering ? 'register-purpose-hint' : undefined
+                  }
+                  aria-invalid={Boolean(error) || undefined}
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShow(!show)}
+                  aria-label={show ? 'Ocultar senha' : 'Mostrar senha'}
+                >
+                  {show ? <EyeOff /> : <Eye />}
+                </button>
+              </div>
+            </label>
+            {registering && (
+              <>
+                <small id="register-purpose-hint" className="login-hint">
+                  Usamos seu nome e e-mail apenas para autenticação e avisos
+                  essenciais da conta (mínimo de 8 caracteres na senha).
+                  Treinadores enviam o CREF para conferência manual do
+                  administrador após o cadastro.
+                </small>
+                <label className="exp-consent login-terms">
+                  <input
+                    type="checkbox"
+                    checked={termsAccepted}
+                    onChange={(e) => setTermsAccepted(e.target.checked)}
+                    required
+                  />
+                  <span>
+                    Li e aceito os{' '}
+                    <Link className="live-link" to="/termos">
+                      Termos de Serviço
+                    </Link>{' '}
+                    e declaro ciência da{' '}
+                    <Link className="live-link" to="/privacidade">
+                      Política de Privacidade
+                    </Link>
+                    .
+                    <small>
+                      Consentimentos opcionais (saúde, vídeos de performance e
+                      comunicações) não são incluídos neste aceite e permanecem
+                      desativados até escolha própria na conta.
+                    </small>
+                  </span>
+                </label>
+              </>
+            )}
+            {!registering && (
+              <Link className="live-link" to="/recuperar-senha">
+                Esqueci minha senha
+              </Link>
+            )}
+            {error && (
+              <div role="alert" className="form-error">
+                {error}
+              </div>
+            )}
+            <button
+              className="button button--dark button--large login-submit"
+              disabled={loading}
+            >
+              {loading
+                ? 'Aguarde…'
+                : registering
+                  ? 'Criar minha conta'
+                  : 'Entrar na plataforma'}
+              <ArrowRight size={18} />
+            </button>
+            <p className="signup-copy">
+              {registering ? 'Já tem uma conta?' : 'Ainda não tem uma conta?'}{' '}
               <button
                 type="button"
-                onClick={() => setShow(!show)}
-                aria-label={show ? 'Ocultar senha' : 'Mostrar senha'}
+                onClick={() => {
+                  setRegistering(!registering)
+                  setTermsAccepted(false)
+                  setError('')
+                }}
               >
-                {show ? <EyeOff /> : <Eye />}
+                {registering ? 'Entrar' : 'Criar cadastro'}
+              </button>
+            </p>
+            <div className="login-privacy">
+              <span>SENAI Félix Guisard · ADS</span>
+              <span aria-hidden="true">·</span>
+              <Link className="live-link" to="/privacidade">
+                Privacidade
+              </Link>
+              <span aria-hidden="true">·</span>
+              <Link className="live-link" to="/termos">
+                Termos
+              </Link>
+              <span aria-hidden="true">·</span>
+              <button
+                type="button"
+                className="inline-link-button"
+                onClick={openCookiePreferencesDialog}
+              >
+                Cookies
               </button>
             </div>
-          </label>
-          {registering && (
-            <small>
-              Use pelo menos 8 caracteres. Treinadores precisam enviar o CREF
-              para análise após o cadastro.
-            </small>
-          )}
-          {!registering && (
-            <Link className="live-link" to="/recuperar-senha">
-              Esqueci minha senha
-            </Link>
-          )}
-          {error && (
-            <div role="alert" className="form-error">
-              {error}
-            </div>
-          )}
-          <button
-            className="button button--dark button--large login-submit"
-            disabled={loading}
-          >
-            {loading
-              ? 'Aguarde…'
-              : registering
-                ? 'Criar minha conta'
-                : 'Entrar na plataforma'}
-            <ArrowRight size={18} />
-          </button>
-          <p className="signup-copy">
-            {registering ? 'Já tem uma conta?' : 'Ainda não tem uma conta?'}{' '}
-            <button
-              type="button"
-              onClick={() => {
-                setRegistering(!registering)
-                setError('')
-              }}
-            >
-              {registering ? 'Entrar' : 'Criar cadastro'}
-            </button>
-          </p>
-        </form>
-      </main>
-    </div>
+          </form>
+        </main>
+      </div>
+      <CookiePreferencesManager />
+    </>
   )
 }

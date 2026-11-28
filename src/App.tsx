@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { LandingPage } from './pages/public/LandingPage'
+import { LegalPage } from './pages/public/LegalPage'
 import { LoginRoute } from './routes/LoginRoute'
 import { PasswordRecoveryPage } from './pages/auth/PasswordRecoveryPage'
 import { Protected } from './routes/ProtectedRoute'
@@ -24,6 +25,8 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
+      <Route path="/privacidade" element={<LegalPage kind="privacy" />} />
+      <Route path="/termos" element={<LegalPage kind="terms" />} />
       <Route path="/login" element={<LoginRoute />} />
       <Route path="/recuperar-senha" element={<PasswordRecoveryPage />} />
       <Route path="/redefinir-senha" element={<PasswordRecoveryPage />} />

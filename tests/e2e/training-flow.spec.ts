@@ -29,6 +29,7 @@ async function register(
   await page.getByLabel('Nome completo', { exact: true }).fill(name)
   await page.getByLabel('E-mail', { exact: true }).fill(email)
   await page.getByLabel('Senha', { exact: true }).fill(password)
+  await page.getByRole('checkbox', { name: /Termos de Serviço/ }).check()
   await page
     .getByRole('button', { name: 'Criar minha conta', exact: true })
     .click()
@@ -304,9 +305,12 @@ test('cadastro → aprovação → contratação → publicação → execução
       await verification
         .getByRole('textbox')
         .fill('Suspensao ficticia para teste de regressao.')
-      admin.once('dialog', (dialog) => void dialog.accept())
       await verification
         .getByRole('button', { name: 'Suspender profissional', exact: true })
+        .click()
+      await admin
+        .getByRole('alertdialog')
+        .getByRole('button', { name: 'Confirmar decisão', exact: true })
         .click()
       await expect(verification.getByText('Suspenso', { exact: true })).toBeVisible()
       await expect(verification.getByText('Aprovado', { exact: true })).toBeVisible()
@@ -316,9 +320,12 @@ test('cadastro → aprovação → contratação → publicação → execução
       await verification
         .getByRole('textbox')
         .fill('Revogacao ficticia para teste de regressao.')
-      admin.once('dialog', (dialog) => void dialog.accept())
       await verification
         .getByRole('button', { name: 'Revogar aprovação', exact: true })
+        .click()
+      await admin
+        .getByRole('alertdialog')
+        .getByRole('button', { name: 'Confirmar decisão', exact: true })
         .click()
       await expect(verification.getByText('Recusado', { exact: true })).toBeVisible()
       await expect(verification.getByText('Aprovado', { exact: true })).toBeVisible()

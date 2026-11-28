@@ -215,6 +215,15 @@ export async function installWebFixture(
           ],
         },
         '/privacy/health': { health: state.health },
+        '/privacy/terms': {
+          terms: {
+            version: 'test',
+            updatedAt: '27/11/2026',
+            title: 'Termos de teste',
+            summary: 'Resumo de teste',
+            sections: [],
+          },
+        },
         '/admin/privacy/requests': { requests: [] },
       }
       if (path === '/contracts/' + state.contract.id + '/messages')

@@ -7,7 +7,7 @@ import {
 } from '../../../shared/contracts'
 import { useRemote } from '../../hooks/useRemote'
 import { useSearchParams } from 'react-router-dom'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api, json } from '../../services/api'
 import { message } from '../../utils/errors'
 import { PageTitle } from '../../components/ui/PageTitle'
@@ -43,6 +43,11 @@ export function CoachWorkoutsPage() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [view, setView] = useState<string | null>(null)
+  const newWorkoutBtnRef = useRef<HTMLButtonElement | null>(null)
+  const titleInputRef = useRef<HTMLInputElement | null>(null)
+  useEffect(() => {
+    if (form) titleInputRef.current?.focus()
+  }, [Boolean(form)])
   const active =
     contracts.data?.contracts.filter((c) => c.status === 'active') || []
   const canWrite = (contractId: string) =>
@@ -113,6 +118,7 @@ export function CoachWorkoutsPage() {
         description="Crie treinos para seus atletas e acompanhe o retorno de cada execução."
         action={
           <button
+            ref={newWorkoutBtnRef}
             className="button button--dark"
             disabled={
               busy || contracts.loading || !!contracts.error || !active.length
@@ -155,7 +161,7 @@ export function CoachWorkoutsPage() {
               onClick={() => {
                 setForm(null)
                 setEditing(null)
-                setError('')
+                setError(''); window.setTimeout(() => newWorkoutBtnRef.current?.focus(), 0)
               }}
             >
               Cancelar edição
@@ -165,6 +171,7 @@ export function CoachWorkoutsPage() {
             <label>
               Título do treino
               <input
+                ref={titleInputRef}
                 value={form.title}
                 onChange={(e) => set('title', e.target.value)}
                 minLength={3}
@@ -344,7 +351,9 @@ export function CoachWorkoutsPage() {
               {busy ? 'Salvando…' : 'Salvar rascunho'}
             </button>
             <button
-              className="button button--dark"
+
+            className="button button--dark"
+
               value="published"
               disabled={busy}
             >
@@ -375,6 +384,8 @@ export function CoachWorkoutsPage() {
             <div className="live-actions">
               <button
                 className="button button--outline"
+                type="button"
+                aria-expanded={view === w.id}
                 onClick={() => setView(view === w.id ? null : w.id)}
               >
                 {view === w.id ? 'Ocultar detalhes' : 'Ver detalhes e execução'}

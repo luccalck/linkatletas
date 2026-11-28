@@ -13,6 +13,12 @@ const state = vi.hoisted(() => ({
   data: {} as Record<string, unknown>,
   reload: vi.fn(async () => undefined),
   api: vi.fn(async (..._args: unknown[]) => ({})),
+  authenticate: vi.fn(async (..._args: unknown[]) => ({
+    id: 'new-user',
+    name: 'Novo Titular',
+    email: 'novo@example.invalid',
+    role: 'athlete' as Role,
+  })),
   alert: vi.fn(),
   logout: vi.fn(async () => undefined),
 }))
@@ -39,8 +45,10 @@ vi.mock('react-native-safe-area-context', () => ({
 vi.mock('expo-status-bar', () => ({ StatusBar: 'StatusBar' }))
 vi.mock('../src/services/api', () => ({
   api: state.api,
+  authenticate: state.authenticate,
   upload: vi.fn(),
   shareMedia: vi.fn(),
+  shareExport: vi.fn(),
   connectEvents: vi.fn(() => null),
   loadSession: vi.fn(async () => 'session-test'),
   forgetSession: vi.fn(),
@@ -71,6 +79,9 @@ import { WorkoutEditor } from '../src/screens/workouts/WorkoutEditor'
 import { WorkoutDetail } from '../src/screens/workouts/WorkoutDetail'
 import { ReviewsScreen } from '../src/screens/reviews/ReviewsScreen'
 import { AgendaScreen } from '../src/screens/agenda/AgendaScreen'
+import { AuthScreen } from '../src/screens/auth/AuthScreen'
+import { PrivacyScreen } from '../src/screens/privacy/PrivacyScreen'
+import { CoachVerification } from '../src/screens/verification/CoachVerification'
 import { ContractSelector } from '../src/components/connections/ContractSelector'
 import App from '../App'
 
@@ -169,8 +180,11 @@ describe('operacoes das telas nativas com API e ambiente controlados', () => {
       expect(button('Entrar')).toBeDefined()
     },
   )
-  it('treinador aceita solicitacao pela tela apos confirmacao', async () => {
+  it('treinador aceita solicitacao pela tela apos confirmacao com dica acessivel contextual', async () => {
     await render(<ConnectionsScreen />)
+    expect(button('Aceitar solicitacao').props.accessibilityHint).toContain(
+      contract.athleteName,
+    )
     await press('Aceitar solicitacao')
     expect(state.api).not.toHaveBeenCalled()
     await confirm()
@@ -206,7 +220,7 @@ describe('operacoes das telas nativas com API e ambiente controlados', () => {
       )
     },
   )
-  it('administrador aprova CREF com justificativa sem enviar dados de identidade do ator', async () => {
+  it('administrador aprova CREF com justificativa e dica contextual sem enviar dados de identidade do ator', async () => {
     state.user.role = 'admin'
     state.data['/admin/verifications'] = {
       verifications: [
@@ -215,6 +229,7 @@ describe('operacoes das telas nativas com API e ambiente controlados', () => {
           coachId: contract.coachId,
           coachName: contract.coachName,
           cref: 'CREF TESTE',
+          qualification: 'Bacharelado',
           evidence: 'Evidencia ficticia',
           status: 'pending',
         },
@@ -222,6 +237,9 @@ describe('operacoes das telas nativas com API e ambiente controlados', () => {
     }
     await render(<AdminVerificationScreen />)
     expect(button('Aprovar').props.disabled).toBe(true)
+    expect(button('Aprovar').props.accessibilityHint).toContain(
+      contract.coachName,
+    )
     await fill('Justificativa da decisao', 'Conferencia ficticia concluida')
     await press('Aprovar')
     await confirm()
@@ -235,6 +253,9 @@ describe('operacoes das telas nativas com API e ambiente controlados', () => {
     state.user.role = 'admin'
     state.data['/admin/reviews'] = { reviews: [review], reports: [] }
     await render(<AdminReviewsScreen />)
+    expect(button('Ocultar avaliacao').props.accessibilityHint).toContain(
+      review.coachName,
+    )
     await fill('Justificativa da moderacao', 'Motivo documentado')
     await press('Ocultar avaliacao')
     await confirm()
@@ -334,5 +355,138 @@ describe('operacoes das telas nativas com API e ambiente controlados', () => {
       'PATCH',
       { status: 'completed', reason: 'Atendimento realizado' },
     )
+  })
+  it('expoe semantica de leitor de tela, aceite obrigatorio de termos, mostrar senha, textos legais integrais e formacao no CREF', async () => {
+    state.user.role = 'athlete'
+    state.api.mockResolvedValueOnce({ user: { ...state.user } })
+    await render(<App />)
+    const tablist = tree!.root.findAll(
+      (item) =>
+        String(item.type) === 'View' &&
+        item.props.accessibilityRole === 'tablist',
+    )
+    expect(tablist.length).toBe(1)
+    expect(button('Início').props.accessibilityRole).toBe('tab')
+    expect(button('Início').props.accessibilityState).toMatchObject({
+      selected: true,
+    })
+    await press('Buscar')
+    expect(button('Buscar').props.accessibilityState).toMatchObject({
+      selected: true,
+    })
+
+    // AuthScreen: Terms checkbox required, show/hide password toggle, full legal documents
+    const onAuthenticated = vi.fn()
+    await render(
+      <AuthScreen notice="" onAuthenticated={onAuthenticated} />,
+    )
+    await press('Criar conta')
+    const submitButtons = () =>
+      tree!.root
+        .findAll((item) => String(item.type) === 'Pressable')
+        .filter((item) => item.props.accessibilityLabel === 'Criar conta')
+    expect(submitButtons()[0].props.disabled).toBe(true)
+
+    const getPasswordInput = () =>
+      tree!.root
+        .findAll((item) => String(item.type) === 'TextInput')
+        .find((item) => item.props.accessibilityLabel === 'Senha')!
+    expect(getPasswordInput().props.accessibilityHint).toBe(
+      'Pelo menos 8 caracteres.',
+    )
+    expect(getPasswordInput().props.secureTextEntry).toBe(true)
+    await press('Mostrar Senha')
+    expect(getPasswordInput().props.secureTextEntry).toBe(false)
+    await press('Ocultar Senha')
+    expect(getPasswordInput().props.secureTextEntry).toBe(true)
+
+    await fill('Nome', 'Novo Titular')
+    await fill('E-mail', 'novo@example.invalid')
+    await fill('Senha', 'SenhaForte123!')
+    await press('Aceite contratual: Li e aceito os Termos de Serviço')
+    expect(submitButtons()[0].props.disabled).toBe(false)
+
+    await press('Ler Termos e Privacidade')
+    const allTexts = tree!.root
+      .findAll((item) => String(item.type) === 'Text')
+      .map((item) => item.props.children)
+      .flat()
+      .join(' ')
+    expect(allTexts).toContain('Política de Privacidade e Proteção de Dados')
+    expect(allTexts).toContain('7 (sete) dias corridos')
+    expect(allTexts).toContain('Aprovado:')
+
+    await act(async () => submitButtons()[0].props.onPress())
+    expect(state.authenticate).toHaveBeenCalledWith(
+      'novo@example.invalid',
+      'SenhaForte123!',
+      'Novo Titular',
+      'athlete',
+      true,
+    )
+
+    // PrivacyScreen: full legal documents expandable and exact consent labels preserved
+    state.data['/privacy/policy'] = {
+      policy: {
+        version: '2026-11-27',
+        text: 'Resumo da politica',
+        retention: 'Resumo da retencao',
+      },
+    }
+    state.data['/privacy/consents'] = { consents: [] }
+    state.data['/privacy/health'] = { health: null }
+    await render(<PrivacyScreen onClosed={() => undefined} />)
+    expect(button('Arquivos de performance: Permitir')).toBeDefined()
+    await press('Ler Política e Termos completos')
+    const privacyTexts = tree!.root
+      .findAll((item) => String(item.type) === 'Text')
+      .map((item) => item.props.children)
+      .flat()
+      .join(' ')
+    expect(privacyTexts).toContain('7 (sete) dias corridos')
+
+    // CoachVerification: qualification selection + accented labels
+    state.user.role = 'coach'
+    state.data['/verifications'] = { verifications: [] }
+    await render(
+      <CoachVerification
+        currentStatus="unsubmitted"
+        onChange={async () => undefined}
+      />,
+    )
+    await press('Entender estados do CREF')
+    const crefTexts = tree!.root
+      .findAll((item) => String(item.type) === 'Text')
+      .map((item) => item.props.children)
+      .flat()
+      .join(' ')
+    expect(crefTexts).toContain(
+      'Aguardando análise (pendente)',
+    )
+    await fill('CREF', '012345-G/SC')
+    await press('Formação profissional (opcional): Bacharelado')
+    await fill(
+      'Evidência profissional',
+      'Registro fictício completo para conferência.',
+    )
+    await press('Enviar para análise')
+    expect(state.api).toHaveBeenCalledWith('/verifications', 'POST', {
+      cref: '012345-G/SC',
+      qualification: 'Bacharelado',
+      evidence: 'Registro fictício completo para conferência.',
+    })
+
+    state.data['/contracts'] = { contracts: [{ ...contract, status: 'active' }] }
+    state.data['/consultations'] = { consultations: [] }
+    await render(<AgendaScreen />)
+    const interactiveLabels = tree!.root
+      .findAll((item) =>
+        ['TextInput', 'Pressable'].includes(String(item.type)),
+      )
+      .map((item) => item.props.accessibilityLabel)
+      .filter(Boolean)
+    expect(
+      interactiveLabels.indexOf('Link HTTPS do encontro (opcional)'),
+    ).toBeLessThan(interactiveLabels.indexOf('Agendar consultoria'))
   })
 })

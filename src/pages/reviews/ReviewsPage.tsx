@@ -138,6 +138,7 @@ export function ReviewsPage() {
           <label>
             Sua experiência
             <textarea
+              name="review-experience"
               required
               minLength={5}
               maxLength={2000}
@@ -180,11 +181,14 @@ export function ReviewsPage() {
                 </p>
               </div>
               <span
+                role="img"
                 aria-label={`${r.rating} de 5 estrelas`}
                 className="exp-stars"
               >
-                {'★'.repeat(r.rating)}
-                {'☆'.repeat(5 - r.rating)}
+                <span aria-hidden="true">
+                  {'★'.repeat(r.rating)}
+                  {'☆'.repeat(5 - r.rating)}
+                </span>
               </span>
             </div>
             <p className="exp-policy">{r.text}</p>
@@ -197,6 +201,7 @@ export function ReviewsPage() {
             <div className="live-actions">
               {r.athleteId === user?.id && (
                 <button
+                  type="button"
                   className="button button--outline"
                   onClick={() => {
                     setEditing(r.id)
@@ -206,12 +211,21 @@ export function ReviewsPage() {
                       text: r.text,
                     })
                     window.scrollTo({ top: 0, behavior: 'smooth' })
+                    window.setTimeout(() => {
+                      document
+                        .querySelector<HTMLTextAreaElement>(
+                          'textarea[name="review-experience"]',
+                        )
+                        ?.focus()
+                    }, 0)
                   }}
                 >
                   Editar avaliação
                 </button>
               )}
               <button
+                type="button"
+                aria-expanded={report === r.id}
                 className="button button--outline"
                 onClick={() => {
                   setReport(report === r.id ? null : r.id)

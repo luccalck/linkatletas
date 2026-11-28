@@ -11,15 +11,24 @@ import {
 } from '../../shared/security.js'
 import { bodySchema } from '../../shared/validation.js'
 import type { AppUser } from '../../../shared/contracts.js'
+import { LEGAL_VERSION } from '../../../shared/legal.js'
 
 export const COOKIE = 'la_session'
 const loginSchema = z
   .object({ email: z.email().max(254), password: z.string().min(8).max(128) })
   .strict()
-const registerSchema = loginSchema.extend({
-  name: z.string().trim().min(2).max(100),
-  role: z.enum(['athlete', 'coach']),
-})
+const registerSchema = loginSchema
+  .extend({
+    name: z.string().trim().min(2).max(100),
+    role: z.enum(['athlete', 'coach']),
+    termsAccepted: z
+      .boolean()
+      .refine(
+        (value) => value === true,
+        'Aceite os Termos de Serviço para criar a conta.',
+      ),
+  })
+  .strict()
 export async function authRoutes(
   app: FastifyInstance,
   pool: Pool,
@@ -90,6 +99,10 @@ export async function authRoutes(
           await client.query('INSERT INTO profiles(user_id) VALUES($1)', [
             rows[0].id,
           ])
+          await client.query(
+            "INSERT INTO consent_history(user_id,purpose,granted,version) VALUES($1,'terms',true,$2)",
+            [rows[0].id, LEGAL_VERSION],
+          )
           return rows[0]
         })
         const credentials = await session(user, reply, native)

@@ -1,0 +1,236 @@
+export interface LegalSection {
+  id: string
+  title: string
+  paragraphs: string[]
+  items?: string[]
+}
+
+export interface LegalDocument {
+  version: string
+  updatedAt: string
+  title: string
+  summary: string
+  sections: LegalSection[]
+}
+
+export const LEGAL_VERSION = '2026-11-27'
+
+export const ACADEMIC_IDENTIFICATION = {
+  projectName: 'LinkAtletas',
+  nature:
+    'Projeto Integrador Interdisciplinar II — Curso Superior de Tecnologia em Análise e Desenvolvimento de Sistemas (ADS)',
+  institution: 'Faculdade de Tecnologia SENAI Félix Guisard (Taubaté/SP)',
+  demand: 'Demanda acadêmica SAGA nº 12871 (Ivi-it)',
+  team: 'Equipe LinkAtletas',
+  repositoryUrl: 'https://github.com/luccalck/linkatletas',
+  commercialStatus:
+    'Demonstração acadêmica sem finalidade lucrativa direta e com modo financeiro acadêmico padrão (sem cobrança real). Não há pessoa jurídica empresarial constituída (CNPJ ou endereço comercial próprio) para exploração comercial nesta etapa.',
+  pendingTeamDefinitions: [
+    'Definição e publicação de e-mail institucional ou canal externo oficial de atendimento ao titular fora da sessão autenticada.',
+    'Designação formal de controlador e avaliação de encarregado pelo tratamento de dados pessoais (DPO) antes de eventual abertura pública ou comercial com dados reais.',
+    'Aprovação de política definitiva de prazos de retenção legal/contratual e condições comerciais/estorno antes de ativar gateway de pagamento real.',
+  ],
+} as const
+
+export const CREF_VERIFICATION_GUIDE = {
+  reviewer:
+    'A conferência do CREF é documental e realizada manualmente pelo perfil administrador da plataforma LinkAtletas, com registro de justificativa, validade e trilha de auditoria. Não há consulta automática nem vínculo, parceria ou endosso oficial do Sistema CONFEF/CREFs.',
+  states: [
+    {
+      status: 'unsubmitted',
+      label: 'Não enviado',
+      meaning:
+        'O treinador ainda não enviou número de CREF e comprovante privado. O perfil permanece oculto na busca de atletas.',
+    },
+    {
+      status: 'pending',
+      label: 'Aguardando análise (pendente)',
+      meaning:
+        'O comprovante privado foi recebido e aguarda conferência manual do administrador. Enquanto pendente, o perfil não aparece na busca nem recebe novos vínculos.',
+    },
+    {
+      status: 'approved',
+      label: 'Aprovado',
+      meaning:
+        'O administrador conferiu a documentação enviada e liberou o perfil na descoberta dentro do prazo de validade registrado.',
+    },
+    {
+      status: 'rejected',
+      label: 'Recusado / reprovado',
+      meaning:
+        'A solicitação foi reprovada na conferência manual ou teve a aprovação revogada pelo administrador com justificativa visível ao treinador. O perfil fica oculto na busca e pode enviar nova comprovação válida.',
+    },
+    {
+      status: 'suspended',
+      label: 'Suspenso',
+      meaning:
+        'A aprovação foi suspensa cautelarmente pelo administrador com justificativa auditada, removendo o perfil da busca e bloqueando novas operações até regularização.',
+    },
+    {
+      status: 'expired',
+      label: 'Expirado',
+      meaning:
+        'A data de validade da conferência venceu automaticamente. O treinador precisa enviar documentação atualizada para nova análise.',
+    },
+  ],
+} as const
+
+export const PRIVACY_POLICY_SUMMARY = {
+  version: LEGAL_VERSION,
+  text: 'O LinkAtletas coleta apenas os dados necessários para autenticação, perfil esportivo, conferência manual de CREF por administrador, gestão de vínculos, prescrição/execução de treinos, mensagens, consultorias e avaliações. Dados privados de saúde (isolados por titular no banco), vídeos de performance e comunicações não transacionais dependem de consentimento específico e separado dos Termos de Serviço. Não coletamos CPF nem dados de cartão na plataforma, não utilizamos pixels de publicidade ou analytics de rastreamento, e recursos externos opcionais do Google permanecem desativados até escolha explícita do usuário.',
+  retention:
+    'Demonstração acadêmica (SENAI Félix Guisard · ADS · SAGA nº 12871): o titular autenticado pode exportar seus dados em JSON, revogar consentimentos (com exclusão imediata dos dados de saúde ou vídeos de performance) e encerrar a conta mediante confirmação de senha. O encerramento remove sessões, tokens, saúde, mídias privadas e conteúdos próprios, anonimiza conta e perfil e conserva apenas referências mínimas de contratos, registros financeiros conciliados e trilhas de auditoria sem exclusão automática. Backups cifrados têm retenção automática de 7 dias; eventual operação comercial exige definição formal de prazos de retenção, canal externo oficial e encarregado (DPO) pela equipe.',
+}
+
+export const PRIVACY_POLICY_DOCUMENT: LegalDocument = {
+  version: LEGAL_VERSION,
+  updatedAt: '27/11/2026',
+  title: 'Política de Privacidade e Proteção de Dados (LGPD)',
+  summary:
+    'Como o projeto academico LinkAtletas coleta, usa, protege, compartilha e elimina dados pessoais.',
+  sections: [
+    {
+      id: 'identificacao',
+      title: '1. Identificação do projeto e contexto institucional',
+      paragraphs: [
+        `${ACADEMIC_IDENTIFICATION.projectName} é um ${ACADEMIC_IDENTIFICATION.nature}, desenvolvido na ${ACADEMIC_IDENTIFICATION.institution} pela ${ACADEMIC_IDENTIFICATION.team}, atendendo à ${ACADEMIC_IDENTIFICATION.demand}.`,
+        ACADEMIC_IDENTIFICATION.commercialStatus,
+        'A area autenticada de Privacidade oferece exportacao, gestao de preferencias e encerramento de conta. A equipe ainda precisa definir o canal de atendimento fora da conta e verificar a necessidade de designar um encarregado.',
+      ],
+    },
+    {
+      id: 'dados-e-bases-legais',
+      title: '2. Dados coletados, finalidades e bases legais (arts. 7º e 11 da LGPD)',
+      paragraphs: [
+        'Aplicamos o princípio da minimização (art. 6º, III, da LGPD): não solicitamos CPF, RG, endereço residencial, telefone, data de nascimento ou dados de cartão de crédito no cadastro e no uso regular da plataforma.',
+      ],
+      items: [
+        'Conta e autenticação (nome, e-mail, senha protegida por hash scrypt, perfil atleta/treinador e hashes SHA-256 de tokens de sessão/recuperação): criação da conta, controle de acesso e proteção contra fraude — Execução de contrato/procedimentos preliminares (art. 7º, V) e legítimo interesse/segurança (art. 7º, IX).',
+        'Perfil esportivo (cidade, apresentação, modalidades, objetivos, nível, disponibilidade, formato de atendimento e valor de referência mensal): cálculo explicável de compatibilidade e descoberta interna entre atletas e treinadores autenticados — Execução de contrato (art. 7º, V). O e-mail e o orçamento do atleta não são exibidos nos cartões de busca.',
+        'Conferência profissional de treinador (número de CREF, formação, observações opcionais e comprovante privado cifrado em imagem ou PDF): verificação documental manual interna pelo administrador antes de exibir o treinador na busca — Execução de contrato (art. 7º, V) e prevenção à fraude/segurança dos usuários (art. 7º, IX). Acessível apenas ao treinador titular e ao administrador.',
+        'Vínculos, treinos, execuções, mensagens, consultorias e avaliações: prestação do acompanhamento esportivo entre atleta e treinador vinculados, com cifragem em repouso (AES-256-GCM) para notas/métricas de execução, mensagens, descrição de consultorias e feedbacks de mídia — Execução de contrato (art. 7º, V). O administrador não acessa conversas, treinos ou saúde, atuando apenas em avaliações denunciadas.',
+        'Dados privados de saúde (altura, peso e anotações pessoais opcionais): armazenamento cifrado em repouso e isolado por política de linha (RLS) exclusivamente para o próprio titular — Consentimento específico e destacado (art. 11, I, da LGPD), separado dos Termos de Serviço.',
+        'Vídeos e arquivos de performance esportiva: envio opcional pelo atleta em vínculos ativos, cifrados em blocos no armazenamento privado para análise técnica do treinador — Consentimento específico (art. 7º, I), separado dos Termos de Serviço.',
+        'Comunicações opcionais por e-mail: registro de preferência desmarcado por padrão — Consentimento (art. 7º, I). E-mails estritamente transacionais de recuperação e alerta de alteração de senha independem dessa opção por segurança da conta.',
+        'Registros financeiros minimizados e logs de auditoria: histórico de assinaturas/pagamentos sem dados de cartão, histórico de consentimentos e decisões administrativas — Cumprimento de obrigação legal/regulatória e exercício regular de direitos (art. 7º, II e VI; art. 16).',
+      ],
+    },
+    {
+      id: 'operadores-e-integracoes',
+      title: '3. Operadores de infraestrutura e fluxos de dados com terceiros',
+      paragraphs: [
+        'A aplicação publicada utiliza provedores técnicos com separação entre ambientes de Produção, Preview e desenvolvimento local, sem comercialização ou compartilhamento publicitário de dados pessoais:',
+      ],
+      items: [
+        'Vercel (região gru1 — São Paulo): hospedagem HTTPS da aplicação web e execução das rotas da API, com redação de cabeçalhos sensíveis (cookies e tokens) nos registros.',
+        'Neon (PostgreSQL gerenciado com TLS verificado): persistência relacional com contas de execução de privilégio mínimo separadas para Produção e Preview e RLS na tabela de saúde.',
+        'Tigris (armazenamento S3 privado): guarda exclusivamente objetos cifrados pela aplicação (comprovantes de CREF, mídias de treino/mensagem e backups cifrados em bucket separado).',
+        'Brevo (SMTP STARTTLS em Produção): entrega exclusiva de e-mails transacionais de recuperação e alteração de senha; desativado em Preview (ambiente local utiliza Mailpit sem entrega externa).',
+        'cron-job.org: disparo periódico autenticado por segredo das rotas internas de manutenção e monitoramento da fila, trafegando apenas contadores técnicos agregados, sem dados pessoais.',
+        'Google Identity Services e Google Calendar/Meet (opcional e sob demanda): desativado por padrão; somente quando o usuário autoriza recursos externos e inicia a conexão OAuth, cria evento na agenda do próprio responsável com título genérico, sem enviar e-mail ou anotações privadas da contraparte.',
+        'Asaas (opcional, desativado no modo acadêmico padrão): quando configurado, processa cobranças em ambiente de checkout externo hospedado pelo próprio gateway, descartando dados de cartão e CPF no webhook da plataforma.',
+      ],
+    },
+    {
+      id: 'cookies-e-preferencias',
+      title: '4. Cookies, armazenamento local e recursos externos',
+      paragraphs: [
+        'Seguindo o Guia Orientativo sobre Cookies e Proteção de Dados Pessoais da ANPD, distinguimos recursos estritamente necessários dos recursos externos opcionais:',
+      ],
+      items: [
+        'Cookie essencial la_session (1ª parte, HttpOnly, SameSite=Lax, Path=/, Secure em HTTPS, expiração em 12 horas): indispensável para manter a sessão autenticada no navegador. Não utiliza consentimento como base legal e é removido no logout. No aplicativo móvel, utiliza-se token opaco no armazenamento seguro do sistema.',
+        'Preferência local la_cookie_preferences (localStorage): armazena apenas sua decisão sobre recursos opcionais no navegador, sem identificador único de rastreamento.',
+        'Recursos externos opcionais do Google (desativados por padrão): fontes remotas (fonts.googleapis.com / fonts.gstatic.com) e script Google Identity Services (accounts.google.com/gsi/client) só são carregados se você aceitar os recursos opcionais. Você pode recusar ou revogar essa escolha a qualquer momento no painel de preferências sem perder acesso à conta ou à sessão.',
+        'Pixels e analytics: o LinkAtletas não utiliza Google Analytics, Meta Pixel, cookies publicitários nem reprodução incorporada automática de vídeos de terceiros.',
+      ],
+    },
+    {
+      id: 'direitos-e-retencao',
+      title: '5. Direitos do titular (art. 18 da LGPD), retenção e eliminação',
+      paragraphs: [
+        'Na área autenticada de Privacidade (web e aplicativo), você exerce diretamente seus direitos de confirmação, acesso, correção (na tela de Perfil), portabilidade/cópia estruturada em JSON ("Exportar meus dados"), gestão e revogação de consentimentos e encerramento de conta.',
+        PRIVACY_POLICY_SUMMARY.retention,
+      ],
+      items: [
+        'Revogação de saúde: apaga imediatamente o registro cifrado em private_health.',
+        'Revogação de performance: remove imediatamente os vídeos/arquivos de performance do armazenamento privado S3/Tigris e respectivos comentários.',
+        'Sessões e tokens: sessões expiram em 12 horas; links de recuperação de senha valem por 30 minutos (uso único) e são expurgados após expiração; uploads incompletos expiram em 1 hora.',
+        'Encerramento de conta: exige confirmação da senha atual e ausência de assinaturas financeiras pendentes de conciliação; elimina mídias privadas, saúde, sessões e notificações, anonimiza credenciais, perfil e conteúdos textuais e registra a conclusão auditável do pedido.',
+        'Backups cifrados: snapshots diários cifrados (AES-256-GCM) têm retenção automática de 7 dias no bucket dedicado de recuperação; caso uma restauração operacional seja necessária, pedidos de exclusão posteriores ao snapshot devem ser reaplicados antes da reabertura.',
+      ],
+    },
+  ],
+}
+
+export const TERMS_OF_SERVICE_DOCUMENT: LegalDocument = {
+  version: LEGAL_VERSION,
+  updatedAt: '27/11/2026',
+  title: 'Termos de Serviço e Condições de Uso',
+  summary:
+    'Papéis da plataforma, de atletas, treinadores e administração, regras de convivência, conferência manual de CREF, modo financeiro acadêmico, cancelamento e diretrizes do CDC.',
+  sections: [
+    {
+      id: 'objeto-e-natureza',
+      title: '1. Objeto e natureza acadêmica da plataforma',
+      paragraphs: [
+        `O LinkAtletas é uma plataforma digital desenvolvida como ${ACADEMIC_IDENTIFICATION.nature} na ${ACADEMIC_IDENTIFICATION.institution} (${ACADEMIC_IDENTIFICATION.demand}), destinada a conectar atletas e treinadores esportivos e apoiar a organização de treinos, feedbacks, agenda e comunicação.`,
+        'O aceite destes Termos de Serviço é requisito contratual para criação e uso de conta (art. 7º, V, da LGPD) e é colhido separadamente dos consentimentos opcionais de saúde, vídeos de performance, comunicações e recursos externos.',
+      ],
+    },
+    {
+      id: 'papeis-e-responsabilidades',
+      title: '2. Papéis da plataforma, atletas, treinadores e administração',
+      paragraphs: [
+        'Cada perfil possui atribuições e limites técnicos aplicados pela API:',
+      ],
+      items: [
+        'Plataforma LinkAtletas: fornece a infraestrutura tecnológica de descoberta, registro de vínculos, organização de treinos e comunicação privada. A plataforma não prescreve exercícios diretamente, não substitui avaliação médica e não atua como empregadora dos treinadores.',
+        'Atletas: comprometem-se a fornecer informações cadastrais verdadeiras, respeitar os limites de saúde e segurança física, utilizar os materiais prescritos apenas para uso pessoal e publicar avaliações honestas somente sobre vínculos reais (após o período mínimo de 7 dias de vínculo ativo).',
+        'Treinadores: declaram possuir habilitação profissional regular e vigente perante o Conselho Regional de Educação Física (CREF) para as modalidades ofertadas, respondendo técnica e legalmente pelas prescrições, orientações e feedbacks prestados aos atletas.',
+        'Administração: perfil institucional provisionado internamente (indisponível no cadastro público) responsável pela conferência documental manual de CREF, moderação justificada de avaliações denunciadas, acompanhamento de solicitações de privacidade e configuração de parâmetros operacionais.',
+      ],
+    },
+    {
+      id: 'verificacao-cref',
+      title: '3. Conferência documental manual do CREF',
+      paragraphs: [
+        CREF_VERIFICATION_GUIDE.reviewer,
+        'Em ambientes de desenvolvimento e demonstração acadêmica, perfis fictícios de teste são identificados expressamente em sua descrição e não representam habilitação profissional real.',
+      ],
+      items: CREF_VERIFICATION_GUIDE.states.map(
+        (state) => `${state.label}: ${state.meaning}`,
+      ),
+    },
+    {
+      id: 'regras-de-uso',
+      title: '4. Regras de uso aceitável e conteúdo enviado',
+      paragraphs: [
+        'Ao utilizar o site ou o aplicativo móvel, é vedado:',
+      ],
+      items: [
+        'Informar número de CREF pertencente a terceiro, adulterar documentos comprobatórios ou apresentar-se falsamente como profissional habilitado.',
+        'Publicar avaliações falsas, ofensivas, discriminatórias ou sem relação com a experiência real do vínculo.',
+        'Enviar arquivos maliciosos, conteúdos protegidos por direitos autorais sem autorização ou utilizar dados da contraparte fora da finalidade do acompanhamento esportivo.',
+        'Tentar contornar controles de sessão, limites de requisição, isolamento entre perfis ou restrições de acesso a arquivos privados.',
+      ],
+    },
+    {
+      id: 'cancelamento-e-reembolso',
+      title: '5. Contratação, modo acadêmico, cancelamento e política de reembolso',
+      paragraphs: [
+        'Funcionamento na versão vigente: a solicitação de contratação enviada pelo atleta registra o interesse e inicia o vínculo somente após o aceite do treinador. Na demonstração atual (BILLING_MODE=academic, padrão em desenvolvimento, Preview e Produção acadêmica), não há cobrança financeira, captura de cartão nem repasse de valores — toda a jornada de vínculo e planos opera de forma gratuita/simulada para fins acadêmicos.',
+        'Cancelamento de vínculo e assinatura: atleta e treinador podem encerrar o vínculo pela própria plataforma mediante registro do motivo. Quando o modo de pagamento externo (Asaas) estiver configurado e ativo, o titular pode acionar "Cancelar renovação" na própria tela Financeiro; o cancelamento interrompe cobranças futuras após confirmação do provedor e preserva o acesso durante o período já pago.',
+        'Em eventual oferta comercial, o direito de arrependimento deve seguir o art. 49 do CDC e o art. 5 do Decreto 7.962/2013. Quando aplicavel, o prazo de sete dias e contado da assinatura ou do recebimento do produto ou servico, conforme o caso, com devolucao dos valores pagos.',
+        'Aplicação prática atual: enquanto a plataforma permanecer em modo acadêmico sem cobrança real, não existem valores cobrados nem estornos financeiros a processar. Antes de qualquer ativação comercial em produção real, o responsável pela operação deverá publicar razão social/CNPJ, endereço e canal de atendimento (art. 2º do Decreto nº 7.962/2013) e homologar o fluxo operacional de estorno imediato junto ao provedor de pagamento.',
+      ],
+    },
+    {
+      id: 'propriedade-intelectual',
+      title: '6. Propriedade intelectual, marcas e limites da demonstração',
+      paragraphs: [
+        'O código-fonte, a identidade visual autoral e as ilustrações vetoriais próprias do LinkAtletas pertencem ao projeto acadêmico, observadas as licenças de software livre das bibliotecas utilizadas (como React, Fastify e Lucide sob licenças MIT/ISC).',
+        'Menções textuais a SENAI Félix Guisard, Ivi-it, CREF, Asaas e Google Agenda/Meet têm caráter estritamente nominativo, descritivo e referencial, sem uso de brasões/logotipos de terceiros e sem implicar endosso comercial ou institucional externo.',
+      ],
+    },
+  ],
+}

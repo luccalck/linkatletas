@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import type { AppUser } from '../../../../shared/contracts'
+import { ACADEMIC_IDENTIFICATION } from '../../../../shared/legal'
 import { api, authenticate } from '../../services/api'
 import { useAction } from '../../hooks/useAction'
+import { LegalDocumentsViewer } from '../../components/LegalDocumentsViewer'
 import {
   Body,
   Button,
@@ -26,9 +28,17 @@ export function AuthScreen({
   const [email, setEmail] = useState(''),
     [password, setPassword] = useState(''),
     [name, setName] = useState(''),
-    [token, setToken] = useState('')
+    [token, setToken] = useState(''),
+    [termsAccepted, setTermsAccepted] = useState(false),
+    [showLegal, setShowLegal] = useState(false)
   const action = useAction()
   const [role, setRole] = useState<'athlete' | 'coach'>('athlete')
+
+  const changeMode = (next: 'login' | 'register' | 'forgot' | 'reset') => {
+    setMode(next)
+    setTermsAccepted(false)
+  }
+
   const submit = () =>
     action.run(
       async () => {
@@ -42,8 +52,11 @@ export function AuthScreen({
             password,
           })
           setPassword('')
-          setMode('login')
+          changeMode('login')
           return
+        }
+        if (mode === 'register' && !termsAccepted) {
+          throw new Error('Aceite os Termos de Serviço para criar a conta.')
         }
         onAuthenticated(
           await authenticate(
@@ -51,6 +64,7 @@ export function AuthScreen({
             password,
             mode === 'register' ? name.trim() : undefined,
             role,
+            termsAccepted,
           ),
         )
       },
@@ -72,7 +86,11 @@ export function AuthScreen({
               : 'Redefinir senha'}
       </Heading>
       <Body muted>
-        Entre com sua conta de atleta, treinador ou administrador.
+        {mode === 'register'
+          ? 'Usamos seu nome e e-mail apenas para autenticação e avisos essenciais da conta. Consentimentos opcionais (saúde, vídeos e comunicações) ficam desativados até escolha própria na aba Privacidade.'
+          : mode === 'forgot'
+            ? 'O e-mail informado é usado exclusivamente para localizar a conta ativa e enviar um link único válido por 30 minutos.'
+            : 'Entre com sua conta de atleta, treinador ou administrador.'}
       </Body>
       {notice && <Notice message={notice} />}
       {action.error && <Notice message={action.error} error />}
@@ -117,6 +135,29 @@ export function AuthScreen({
             }
           />
         )}
+        {mode === 'register' && (
+          <>
+            <Choices
+              label="Aceite contratual"
+              multiple
+              options={[
+                {
+                  id: 'terms',
+                  label: 'Li e aceito os Termos de Serviço',
+                },
+              ]}
+              selected={termsAccepted ? ['terms'] : []}
+              onChange={(values) =>
+                setTermsAccepted(values.includes('terms'))
+              }
+            />
+            <Body muted>
+              Este aceite refere-se apenas às regras contratuais da plataforma e
+              não concede autorização para dados de saúde, vídeos de performance
+              ou comunicações opcionais.
+            </Body>
+          </>
+        )}
         <Button
           title={
             action.busy
@@ -129,7 +170,7 @@ export function AuthScreen({
                     ? 'Enviar instruções'
                     : 'Atualizar senha'
           }
-          disabled={action.busy}
+          disabled={action.busy || (mode === 'register' && !termsAccepted)}
           onPress={() => void submit()}
         />
       </Panel>
@@ -137,21 +178,39 @@ export function AuthScreen({
         <Button
           title={mode === 'register' ? 'Já tenho conta' : 'Criar conta'}
           secondary
-          onPress={() => setMode(mode === 'register' ? 'login' : 'register')}
+          onPress={() => changeMode(mode === 'register' ? 'login' : 'register')}
         />
         <Button
           title={
             mode === 'forgot' ? 'Voltar para entrar' : 'Esqueci minha senha'
           }
           secondary
-          onPress={() => setMode(mode === 'forgot' ? 'login' : 'forgot')}
+          onPress={() => changeMode(mode === 'forgot' ? 'login' : 'forgot')}
         />
         <Button
           title="Redefinir senha"
           secondary
-          onPress={() => setMode('reset')}
+          onPress={() => changeMode('reset')}
         />
       </Row>
+      <Panel>
+        <Body muted>
+          {ACADEMIC_IDENTIFICATION.projectName} ·{' '}
+          {ACADEMIC_IDENTIFICATION.institution} ·{' '}
+          {ACADEMIC_IDENTIFICATION.demand}. Demonstração acadêmica sem cobrança
+          real.
+        </Body>
+        <Button
+          title={
+            showLegal
+              ? 'Ocultar Termos e Privacidade'
+              : 'Ler Termos e Privacidade'
+          }
+          secondary
+          onPress={() => setShowLegal(!showLegal)}
+        />
+        {showLegal && <LegalDocumentsViewer />}
+      </Panel>
     </>
   )
 }

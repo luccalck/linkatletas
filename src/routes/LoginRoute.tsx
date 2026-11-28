@@ -6,9 +6,9 @@ export function LoginRoute() {
   const { user, loading } = useAuth()
   if (loading)
     return (
-      <div className="live-state" role="status">
+      <main id="main-content" className="live-state" role="status">
         Verificando sua sessão…
-      </div>
+      </main>
     )
   return user ? <Navigate to={homeFor(user.role)} replace /> : <LoginPage />
 }

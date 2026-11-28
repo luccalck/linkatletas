@@ -49,7 +49,7 @@ O workflow responde a todos os pushes, inclusive documentação, e permite execu
 
 ## Tarefas agendadas
 
-O cron-job.org chama `GET https://link-atletas.vercel.app/api/internal/jobs` a cada minuto (`* * * * *`), no fuso `America/Sao_Paulo`, com timeout de 30 segundos. A autenticação utiliza `Authorization: Bearer <CRON_SECRET de produção>`; nunca colocar esse segredo na URL ou em arquivos versionados. Redirecionamentos HTTP 3xx não são considerados sucesso.
+O cron-job.org chama `GET https://link-atletas.vercel.app/api/internal/jobs` a cada 15 minutos (`*/15 * * * *`, ajustado para preservar o compute do banco gerenciado conforme [operação do Neon](neon.md) e [serviços externos](servicos-externos.md)), no fuso `America/Sao_Paulo`, com timeout de 30 segundos. A autenticação utiliza `Authorization: Bearer <CRON_SECRET de produção>`; nunca colocar esse segredo na URL ou em arquivos versionados. Redirecionamentos HTTP 3xx não são considerados sucesso.
 
 Manter somente um agendamento para essa URL. Não há cron nativo declarado em `vercel.json`; na Vercel, o intervalo local do servidor fica desligado. O executor também usa uma trava transacional no PostgreSQL para evitar trabalho simultâneo: `skipped: true` significa que outra execução já possui a trava, enquanto `skipped: false` acompanha o resultado do processamento.
 

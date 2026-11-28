@@ -3,6 +3,12 @@ import { Body, Empty, Heading, Panel } from '../../components/ui'
 import { RemoteState } from '../../components/RemoteState'
 import { datetime } from '../../utils/format'
 
+const statusLabel: Record<string, string> = {
+  completed: 'Concluído',
+  'retained-financial': 'Retido por conciliação financeira',
+  pending: 'Em processamento',
+}
+
 export function AdminPrivacyScreen() {
   const remote = useRemote<{
     requests: {
@@ -22,10 +28,11 @@ export function AdminPrivacyScreen() {
           <Heading small>Pedido {item.id.slice(0, 8)}</Heading>
           <Body>Conta: {item.user_id}</Body>
           <Body>
-            {item.status} | Solicitado em {datetime(item.requested_at)}
+            {statusLabel[item.status] || item.status} | Solicitado em{' '}
+            {datetime(item.requested_at)}
           </Body>
           {item.completed_at && (
-            <Body>Concluido em {datetime(item.completed_at)}</Body>
+            <Body>Registrado em {datetime(item.completed_at)}</Body>
           )}
         </Panel>
       ))}

@@ -2,15 +2,20 @@ import { useAuth } from '../../context/AuthContext'
 import { useRemote } from '../../hooks/useRemote'
 import type { Consultation } from '../../../shared/interaction-contracts'
 import type { Contract } from '../../../shared/contracts'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useEvents } from '../../hooks/useEvents'
 import { usePersistedRefresh } from '../../hooks/usePersistedRefresh'
 import { message } from '../../utils/errors'
 import { localDateTime, dateTime } from '../../utils/formatters'
-import { createGoogleMeetEvent, googleCalendarConfigured } from '../../services/googleCalendar'
+import {
+  createGoogleMeetEvent,
+  googleCalendarConfigured,
+} from '../../services/googleCalendar'
+import { openCookiePreferencesDialog } from '../../services/cookiePreferences'
 import { api, json } from '../../services/api'
 import { PageTitle } from '../../components/ui/PageTitle'
 import { Notice, State, Empty } from '../../components/ui/Feedback'
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { CalendarDays } from 'lucide-react'
 import { Badge } from '../../components/ui/Badge'
 
@@ -30,12 +35,28 @@ export function AgendaPage() {
   const [reschedule, setReschedule] = useState('')
   const [reason, setReason] = useState('')
   const [completedId, setCompletedId] = useState<string | null>(null)
+  const [confirmGoogle, setConfirmGoogle] = useState<Consultation | null>(null)
+  const [confirmCancel, setConfirmCancel] = useState<Consultation | null>(null)
   const [googlePending, setGooglePending] = useState<
     Record<string, { eventId: string; meetingUrl: string }>
   >({})
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+
+  const editButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const completeButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const rescheduleInputRef = useRef<HTMLInputElement | null>(null)
+  const completeTextareaRef = useRef<HTMLTextAreaElement | null>(null)
+
+  useEffect(() => {
+    if (editing) rescheduleInputRef.current?.focus()
+  }, [editing])
+
+  useEffect(() => {
+    if (completedId) completeTextareaRef.current?.focus()
+  }, [completedId])
+
   useEvents((event) => {
     if (event.type === 'consultation') void remote.reload()
   })
@@ -58,24 +79,14 @@ export function AgendaPage() {
       setBusy(false)
     }
   }
-  async function createGoogle(c: Consultation) {
-    if (
-      !googlePending[c.id] &&
-      !window.confirm(
-        'Criar um evento e uma reunião Meet na sua própria agenda Google? A conexão solicitará sua autorização. Nenhum convite por e-mail será enviado pela plataforma.',
-      )
-    )
-      return
+  async function executeCreateGoogle(c: Consultation) {
+    setConfirmGoogle(null)
     await perform(async () => {
       let reference = googlePending[c.id]
       if (!reference) {
         const date = localDateTime(c.startsAt)
         const event = await createGoogleMeetEvent({
-          athleteId: 0,
-          athleteName: c.athleteName,
-          athleteEmail: '',
-          purpose: c.title,
-          description: c.description,
+          consultationId: c.id,
           date: date.slice(0, 10),
           startTime: date.slice(11, 16),
           duration: c.durationMinutes,
@@ -105,6 +116,17 @@ export function AgendaPage() {
         description="Agende consultorias, acompanhe os próximos encontros e organize seu tempo."
       />
       <Notice error={error} success={success} />
+      {error.includes('Preferências de cookies') && (
+        <div className="live-actions">
+          <button
+            type="button"
+            className="button button--outline"
+            onClick={openCookiePreferencesDialog}
+          >
+            Abrir preferências de cookies
+          </button>
+        </div>
+      )}
       <State {...remote} retry={remote.reload} />
       <State {...contracts} retry={contracts.reload} />
       <div className="exp-agenda-layout">
@@ -141,7 +163,12 @@ export function AgendaPage() {
               {c.status === 'scheduled' && (
                 <div className="live-actions">
                   <button
+                    ref={(node) => {
+                      editButtonRefs.current[c.id] = node
+                    }}
+                    type="button"
                     className="button button--outline"
+                    aria-expanded={editing?.id === c.id}
                     disabled={busy}
                     onClick={() => {
                       setEditing(c)
@@ -153,7 +180,12 @@ export function AgendaPage() {
                   </button>
                   {user?.role === 'coach' && (
                     <button
+                      ref={(node) => {
+                        completeButtonRefs.current[c.id] = node
+                      }}
+                      type="button"
                       className="button button--outline"
+                      aria-expanded={completedId === c.id}
                       disabled={
                         busy || new Date(c.startsAt).getTime() > Date.now()
                       }
@@ -169,9 +201,16 @@ export function AgendaPage() {
                     googleCalendarConfigured &&
                     user?.role === 'coach' && (
                       <button
+                        type="button"
                         className="button button--outline"
                         disabled={busy}
-                        onClick={() => void createGoogle(c)}
+                        onClick={() => {
+                          if (googlePending[c.id]) {
+                            void executeCreateGoogle(c)
+                          } else {
+                            setConfirmGoogle(c)
+                          }
+                        }}
                       >
                         {googlePending[c.id]
                           ? 'Vincular evento já criado'
@@ -204,6 +243,7 @@ export function AgendaPage() {
                   <label>
                     Registro da conclusão
                     <textarea
+                      ref={completeTextareaRef}
                       required
                       minLength={5}
                       maxLength={1000}
@@ -218,7 +258,13 @@ export function AgendaPage() {
                     <button
                       type="button"
                       className="button button--outline"
-                      onClick={() => setCompletedId(null)}
+                      onClick={() => {
+                        setCompletedId(null)
+                        window.setTimeout(
+                          () => completeButtonRefs.current[c.id]?.focus(),
+                          0,
+                        )
+                      }}
                     >
                       Voltar
                     </button>
@@ -246,6 +292,7 @@ export function AgendaPage() {
                   <label>
                     Novo início
                     <input
+                      ref={rescheduleInputRef}
                       required
                       type="datetime-local"
                       value={reschedule}
@@ -270,24 +317,20 @@ export function AgendaPage() {
                       type="button"
                       className="button button--outline"
                       disabled={busy || reason.trim().length < 5}
-                      onClick={() => {
-                        if (window.confirm('Cancelar esta consultoria?'))
-                          void perform(
-                            () =>
-                              api(
-                                '/consultations/' + c.id,
-                                json('PATCH', { status: 'cancelled', reason }),
-                              ),
-                            'Consultoria cancelada.',
-                          )
-                      }}
+                      onClick={() => setConfirmCancel(c)}
                     >
                       Cancelar consultoria
                     </button>
                     <button
                       type="button"
                       className="button button--outline"
-                      onClick={() => setEditing(null)}
+                      onClick={() => {
+                        setEditing(null)
+                        window.setTimeout(
+                          () => editButtonRefs.current[c.id]?.focus(),
+                          0,
+                        )
+                      }}
                     >
                       Fechar
                     </button>
@@ -415,6 +458,38 @@ export function AgendaPage() {
           </button>
         </form>
       </div>
+      <ConfirmDialog
+        open={confirmGoogle !== null}
+        title="Criar evento no Google Agenda e Meet"
+        description="Criar um evento genérico e uma reunião Meet na sua própria agenda Google? A conexão solicitará sua autorização OAuth. Nenhum nome, e-mail ou convite automático do atleta será enviado pela plataforma."
+        confirmLabel="Continuar com Google"
+        busy={busy}
+        onCancel={() => setConfirmGoogle(null)}
+        onConfirm={() => {
+          if (confirmGoogle) void executeCreateGoogle(confirmGoogle)
+        }}
+      />
+      <ConfirmDialog
+        open={confirmCancel !== null}
+        title="Cancelar consultoria"
+        description="Tem certeza de que deseja cancelar esta consultoria e registrar o motivo informado?"
+        confirmLabel="Confirmar cancelamento"
+        busy={busy}
+        onCancel={() => setConfirmCancel(null)}
+        onConfirm={() => {
+          const target = confirmCancel
+          if (!target) return
+          setConfirmCancel(null)
+          void perform(
+            () =>
+              api(
+                '/consultations/' + target.id,
+                json('PATCH', { status: 'cancelled', reason }),
+              ),
+            'Consultoria cancelada.',
+          )
+        }}
+      />
     </>
   )
 }

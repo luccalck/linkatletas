@@ -28,7 +28,7 @@ src/
 
 Não existe mais a pasta genérica `pages/integrated`. As páginas antes reunidas em arquivos extensos foram separadas por responsabilidade. Nomes e textos de interface preexistentes foram preservados; a organização não altera os caminhos públicos de navegação.
 
-A imagem de destaque da página inicial fica em [assets/hero-training.webp](assets/hero-training.webp) e é importada pela `LandingPage`. O Vite inclui o arquivo no build com nome versionado por conteúdo. Não é necessária uma pasta `public` na raiz enquanto não houver arquivos que precisem de endereço fixo.
+A ilustração vetorial autoral de destaque da página inicial fica em [assets/hero-training.svg](assets/hero-training.svg) (origem e licença registradas em [assets/README.md](assets/README.md)) e é importada pela `LandingPage`. As páginas legais públicas ficam em [LegalPage](pages/public/LegalPage.tsx) (`/privacidade` e `/termos`). O Vite inclui os recursos no build com nome versionado por conteúdo. Não é necessária uma pasta `public` na raiz enquanto não houver arquivos que precisem de endereço fixo.
 
 ## Onde localizar cada funcionalidade
 
@@ -57,6 +57,8 @@ Atleta, treinador e administrador podem participar da mesma área com operaçõe
 | [AppShell](components/layout/AppShell.tsx) | Estrutura da área autenticada e navegação adequada ao papel. |
 | [Logo](components/Logo.tsx) | Identidade visual compartilhada. |
 | [Feedback](components/ui/Feedback.tsx) | Componentes `State`, `Notice` e `Empty`: carregamento, erro, sucesso, repetição e estado vazio. |
+| [ConfirmDialog](components/ui/ConfirmDialog.tsx) | Diálogo modal acessível (`alertdialog`) com captura e retorno de foco para confirmação de ações sensíveis. |
+| [CookiePreferences](components/privacy/CookiePreferences.tsx) | Aviso, diálogo e painel inline de preferências granulares sobre recursos externos opcionais. |
 | [PageTitle](components/ui/PageTitle.tsx) | Título, descrição e ação da página. |
 | [Badge](components/ui/Badge.tsx) | Rótulo visual dos estados retornados pelo sistema. |
 | [ContractEndAction](components/connections/ContractEndAction.tsx) | Ação de encerramento do vínculo, usada nas telas relacionadas. |

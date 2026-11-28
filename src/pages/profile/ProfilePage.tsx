@@ -144,6 +144,7 @@ export function ProfilePage() {
                   value={profile.name}
                   minLength={2}
                   maxLength={100}
+                  autoComplete="name"
                   required
                   onChange={(e) => set('name', e.target.value)}
                 />
@@ -153,6 +154,7 @@ export function ProfilePage() {
                 <input
                   value={profile.city}
                   maxLength={100}
+                  autoComplete="address-level2"
                   onChange={(e) => set('city', e.target.value)}
                 />
               </label>

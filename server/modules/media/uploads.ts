@@ -13,6 +13,7 @@ import { fail } from '../../shared/errors.js'
 import { idSchema, bodySchema } from '../../shared/validation.js'
 import { encryptPrivate, decryptPrivate } from '../../shared/crypto.js'
 import { transaction } from '../../db/pool.js'
+import { mediaObjectKey } from './object-format.js'
 
 const partSize = 3 * 1024 * 1024
 type Actor = { id: string; role: string }
@@ -360,7 +361,7 @@ export async function mediaUploadRoutes(
             .send(
               new DeleteObjectCommand({
                 Bucket: dependencies.bucket(),
-                Key: `private/${createdId}`,
+                Key: mediaObjectKey(createdId),
               }),
             )
             .catch(() => undefined)

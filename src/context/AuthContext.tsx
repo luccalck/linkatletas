@@ -18,6 +18,7 @@ interface AuthContextValue {
     email: string,
     password: string,
     role: 'athlete' | 'coach',
+    termsAccepted: boolean,
   ) => Promise<AppUser>
   logout: () => Promise<void>
   refresh: () => Promise<void>
@@ -63,10 +64,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     email: string,
     password: string,
     role: 'athlete' | 'coach',
+    termsAccepted: boolean,
   ) {
     const data = await api<{ user: AppUser }>(
       '/auth/register',
-      json('POST', { name, email, password, role }),
+      json('POST', { name, email, password, role, termsAccepted }),
     )
     setUser(data.user)
     setError('')

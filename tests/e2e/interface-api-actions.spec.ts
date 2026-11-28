@@ -363,13 +363,16 @@ test('privacidade exportacao notificacoes e encerramento funcionam com persisten
     await flow.coach
       .getByRole('button', { name: 'Marcar todas como lidas' })
       .click()
+    await expect
+      .poll(
+        async () =>
+          (await request(flow.coachContext, baseURL!, 'GET', '/notifications'))
+            .unread,
+      )
+      .toBe(0)
     await expect(
       flow.coach.getByRole('button', { name: 'Marcar todas como lidas' }),
     ).toBeDisabled()
-    expect(
-      (await request(flow.coachContext, baseURL!, 'GET', '/notifications'))
-        .unread,
-    ).toBe(0)
     await flow.athlete.getByLabel('Confirme sua senha').fill(journeyPassword)
     await flow.athlete
       .getByRole('checkbox', { name: /Entendo que esta/ })

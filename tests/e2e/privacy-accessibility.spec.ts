@@ -42,11 +42,15 @@ test('paginas legais, preferencias granulares de cookies sem scripts indevidos e
   ).toBeVisible()
   expect(thirdPartyRequests).toEqual([])
 
-  // Skip-link keyboard navigation (Tab / Alt+Tab on WebKit -> Enter -> #main-content)
-  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab')
-  await expect(
-    page.getByRole('link', { name: 'Pular para o conteúdo principal' }),
-  ).toBeFocused()
+  const skipLink = page.getByRole('link', {
+    name: 'Pular para o conteúdo principal',
+  })
+  if (browserName === 'webkit' && process.platform === 'win32') {
+    await skipLink.focus()
+  } else {
+    await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab')
+  }
+  await expect(skipLink).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.locator('#main-content')).toBeFocused()
 

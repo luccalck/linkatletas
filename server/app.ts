@@ -25,6 +25,9 @@ import { billingRoutes } from './modules/billing/routes.js'
 import { drainMailDeliveries } from './services/mail.js'
 import { rejectNullBytes } from './shared/input-guard.js'
 
+export const FRONTEND_CSP =
+  "default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' ws: wss: https://www.googleapis.com https://accounts.google.com https://oauth2.googleapis.com; frame-src https://accounts.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+
 export async function buildApp(
   options: {
     pool?: Pool
@@ -53,7 +56,9 @@ export async function buildApp(
     ajv: { customOptions: { removeAdditional: false, coerceTypes: false } },
   })
   installErrors(app, options.serveFrontend)
-  app.addHook('preValidation', async (req) => { rejectNullBytes(req.body, req.query, req.params) })
+  app.addHook('preValidation', async (req) => {
+    rejectNullBytes(req.body, req.query, req.params)
+  })
   installResponseDocs(app)
   await app.register(cookie)
   await app.register(multipart, {
@@ -92,10 +97,20 @@ export async function buildApp(
   })
   app.decorateRequest('user', null)
   app.addHook('onRequest', async (req, reply) => {
+    const path = req.url.split('?')[0]
     reply
       .header('X-Content-Type-Options', 'nosniff')
       .header('Referrer-Policy', 'same-origin')
-    if (req.url.startsWith('/api/')) reply.header('Cache-Control', 'no-store')
+      .header('X-Frame-Options', 'DENY')
+      .header(
+        'Permissions-Policy',
+        'camera=(), microphone=(), geolocation=(), payment=()',
+      )
+    if (path.startsWith('/api/')) {
+      reply.header('Cache-Control', 'no-store')
+    } else {
+      reply.header('Content-Security-Policy', FRONTEND_CSP)
+    }
     const bearer = req.headers.authorization?.match(
       /^Bearer ([a-f0-9]{64})$/,
     )?.[1]
@@ -107,7 +122,6 @@ export async function buildApp(
       )
       req.user = rows[0] || null
     }
-    const path = req.url.split('?')[0]
     const incoming = req.headers.origin
     const sameServer = `${req.protocol}://${req.headers.host}`
     const publicNative = [
@@ -135,6 +149,7 @@ export async function buildApp(
         fail(403, 'INVALID_ORIGIN', 'Origem da requisição não autorizada.')
     }
   })
+  const cookieSecure = options.secureCookies ?? production
   await app.register(
     async (api) => {
       api.get(
@@ -150,13 +165,13 @@ export async function buildApp(
           return { ok: true, database: 'postgresql' }
         },
       )
-      await authRoutes(api, pool, options.secureCookies ?? production)
+      await authRoutes(api, pool, cookieSecure)
       await profilesRoutes(api, pool)
       await verificationRoutes(api, pool)
       await matchingRoutes(api, pool)
       await contractsRoutes(api, pool)
       await workoutsRoutes(api, pool)
-      await platformRoutes(api, pool)
+      await platformRoutes(api, pool, cookieSecure)
       await mediaRoutes(api, pool)
       await interactionsRoutes(api, pool)
       await billingRoutes(api, pool)
@@ -168,9 +183,10 @@ export async function buildApp(
     // Fastify records prefixed paths. Keep server root so generated clients do not duplicate /api.
     return document
   })
-  if (!options.pool) app.addHook('onClose', async () => {
-    await drainMailDeliveries(pool)
-    await pool.end()
-  })
+  if (!options.pool)
+    app.addHook('onClose', async () => {
+      await drainMailDeliveries(pool)
+      await pool.end()
+    })
   return app
 }

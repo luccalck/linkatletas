@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import * as DocumentPicker from 'expo-document-picker'
 import type { Verification } from '../../../../shared/contracts'
+import { CREF_VERIFICATION_GUIDE } from '../../../../shared/legal'
 import { api, upload } from '../../services/api'
 import { useSession } from '../../context/SessionContext'
 import { useRemote } from '../../hooks/useRemote'
@@ -8,6 +9,7 @@ import { useAction } from '../../hooks/useAction'
 import {
   Body,
   Button,
+  Choices,
   Field,
   Heading,
   Notice,
@@ -15,6 +17,23 @@ import {
 } from '../../components/ui'
 import { RemoteState } from '../../components/RemoteState'
 import { VerificationDocument } from '../../components/media/VerificationDocument'
+
+const statusLabels: Record<string, string> = {
+  unsubmitted: 'Não enviado',
+  pending: 'Pendente (aguardando análise manual do administrador)',
+  approved: 'Aprovado (visível na busca de atletas)',
+  rejected: 'Recusado / reprovado (exige nova comprovação)',
+  suspended: 'Suspenso pelo administrador',
+  expired: 'Expirado (exige renovação documental)',
+}
+
+const qualificationOptions = [
+  { id: '', label: 'Não informar' },
+  { id: 'Bacharelado', label: 'Bacharelado' },
+  { id: 'Licenciatura', label: 'Licenciatura' },
+  { id: 'Bacharelado e Licenciatura', label: 'Bacharelado e Licenciatura' },
+  { id: 'Provisionado', label: 'Provisionado' },
+]
 
 export function CoachVerification({
   currentStatus,
@@ -27,27 +46,46 @@ export function CoachVerification({
     remote = useRemote<{ verifications: Verification[] }>('/verifications'),
     action = useAction()
   const [cref, setCref] = useState(''),
+    [qualification, setQualification] = useState(''),
     [evidence, setEvidence] = useState('')
   const [document, setDocument] =
     useState<DocumentPicker.DocumentPickerAsset | null>(null)
   const [documentId, setDocumentId] = useState<string | null>(null)
+  const [showStates, setShowStates] = useState(false)
   const pending = remote.data?.verifications.some(
     (item) => item.status === 'pending',
   )
   return (
     <Panel>
-      <Heading small>Conferencia profissional manual</Heading>
+      <Heading small>Conferência profissional manual</Heading>
       <Body>
-        Situacao atual: {currentStatus}. A administracao confere o CREF e a
-        evidencia profissional.
+        Situação atual: {statusLabels[currentStatus] || currentStatus}.{' '}
+        {CREF_VERIFICATION_GUIDE.reviewer}
       </Body>
+      <Button
+        title={
+          showStates
+            ? 'Ocultar estados da conferência'
+            : 'Entender estados do CREF'
+        }
+        secondary
+        onPress={() => setShowStates(!showStates)}
+      />
+      {showStates &&
+        CREF_VERIFICATION_GUIDE.states.map((state) => (
+          <Body key={state.status} muted>
+            {state.label}: {state.meaning}
+          </Body>
+        ))}
       <RemoteState remote={remote} />
       {remote.data?.verifications.map((item) => (
         <Panel key={item.id}>
           <Body>
-            {item.cref} | {item.status}
+            {item.cref}
+            {item.qualification ? ` · ${item.qualification}` : ''} |{' '}
+            {statusLabels[item.status] || item.status}
           </Body>
-          <Body>{item.reason || 'Aguardando analise.'}</Body>
+          <Body>{item.reason || 'Aguardando análise.'}</Body>
           {item.expiresAt && <Body>Validade: {item.expiresAt}</Body>}
           {item.documentId && (
             <VerificationDocument
@@ -61,13 +99,24 @@ export function CoachVerification({
       {action.notice && <Notice message={action.notice} />}
       {currentStatus !== 'approved' && (
         <>
-          <Field label="CREF" value={cref} onChange={setCref} />
           <Field
-            label="Evidencia profissional"
+            label="CREF"
+            value={cref}
+            onChange={setCref}
+            hint="Ex.: 012345-G/SC. Usado apenas para conferência manual pelo administrador."
+          />
+          <Choices
+            label="Formação profissional (opcional)"
+            options={qualificationOptions}
+            selected={[qualification]}
+            onChange={(values) => setQualification(values[0] ?? '')}
+          />
+          <Field
+            label="Evidência profissional"
             value={evidence}
             onChange={setEvidence}
             multiline
-            hint="Minimo de 10 caracteres. Informe dados profissionais para conferencia."
+            hint="Mínimo de 10 caracteres. Informe dados profissionais para conferência."
           />
           <Button
             title={
@@ -97,12 +146,12 @@ export function CoachVerification({
             }
           />
           <Button
-            title={pending ? 'Analise em andamento' : 'Enviar para analise'}
+            title={pending ? 'Análise em andamento' : 'Enviar para análise'}
             disabled={
               action.busy ||
               pending ||
               cref.trim().length < 4 ||
-              evidence.trim().length < 10
+              (!document && evidence.trim().length < 10)
             }
             onPress={() =>
               void action.run(async () => {
@@ -114,12 +163,13 @@ export function CoachVerification({
                 }
                 await api('/verifications', 'POST', {
                   cref: cref.trim(),
+                  ...(qualification ? { qualification } : {}),
                   evidence: evidence.trim(),
                   ...(id ? { documentId: id } : {}),
                 })
                 await remote.reload()
                 await onChange()
-              }, 'Credenciais enviadas para conferencia manual.')
+              }, 'Credenciais enviadas para conferência manual.')
             }
           />
         </>

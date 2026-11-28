@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { useRemote } from '../../hooks/useRemote'
 import { useAuth } from '../../context/AuthContext'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { message } from '../../utils/errors'
 import { api, json } from '../../services/api'
 import { PageTitle } from '../../components/ui/PageTitle'
 import { Notice, State } from '../../components/ui/Feedback'
-import { ShieldCheck, Download, Trash2 } from 'lucide-react'
+import { ShieldCheck, Download, Trash2, Eye, EyeOff } from 'lucide-react'
 import { HealthPanel } from './HealthPanel'
+import { CookiePreferencesInlinePanel } from '../../components/privacy/CookiePreferences'
 
 interface Consent {
   purpose: string
@@ -31,6 +32,7 @@ export function PrivacyPage() {
   const { refresh } = useAuth()
   const navigate = useNavigate()
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [confirmed, setConfirmed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -77,6 +79,14 @@ export function PrivacyPage() {
             <small>Versão {policy.data.policy.version}</small>
             <p className="exp-policy">{policy.data.policy.text}</p>
             <p className="exp-policy">{policy.data.policy.retention}</p>
+            <div className="live-actions">
+              <Link className="live-link" to="/privacidade">
+                Ler Política de Privacidade completa
+              </Link>
+              <Link className="live-link" to="/termos">
+                Ler Termos de Serviço e regras de cancelamento
+              </Link>
+            </div>
           </section>
         )}
         {consent.data && (
@@ -84,61 +94,73 @@ export function PrivacyPage() {
             <h3>Suas autorizações</h3>
             <p>
               Você pode revogar cada finalidade. A revogação impede novas
-              coletas e aplica a política de retenção.
+              coletas e aplica a política de retenção. Estes consentimentos são
+              independentes do aceite dos Termos de Serviço.
             </p>
-            {Object.entries(consentNames).map(([purpose, label]) => {
-              const current = consent.data?.consents.find(
-                (c) => c.purpose === purpose,
-              )
-              return (
-                <label className="exp-consent" key={purpose}>
-                  <input
-                    type="checkbox"
-                    disabled={busy}
-                    checked={consentDraft[purpose] ?? current?.granted ?? false}
-                    onChange={(e) => {
-                      const granted = e.target.checked
-                      setConsentDraft((previous) => ({
-                        ...previous,
-                        [purpose]: granted,
-                      }))
-                      void perform(async () => {
-                        await api(
-                          '/privacy/consents',
-                          json('PUT', { purpose, granted }),
+            <fieldset className="consent-fieldset">
+              <legend className="sr-only">
+                Consentimentos opcionais por finalidade (LGPD)
+              </legend>
+              {Object.entries(consentNames).map(([purpose, label]) => {
+                const current = consent.data?.consents.find(
+                  (c) => c.purpose === purpose,
+                )
+                const hintId = `consent-meta-${purpose}`
+                return (
+                  <label className="exp-consent" key={purpose}>
+                    <input
+                      type="checkbox"
+                      disabled={busy}
+                      aria-describedby={hintId}
+                      checked={
+                        consentDraft[purpose] ?? current?.granted ?? false
+                      }
+                      onChange={(e) => {
+                        const granted = e.target.checked
+                        setConsentDraft((previous) => ({
+                          ...previous,
+                          [purpose]: granted,
+                        }))
+                        void perform(async () => {
+                          await api(
+                            '/privacy/consents',
+                            json('PUT', { purpose, granted }),
+                          )
+                          await consent.reload()
+                          setSuccess('Preferência de privacidade atualizada.')
+                        }).finally(() =>
+                          setConsentDraft((previous) => {
+                            const next = { ...previous }
+                            delete next[purpose]
+                            return next
+                          }),
                         )
-                        await consent.reload()
-                        setSuccess('Preferência de privacidade atualizada.')
-                      }).finally(() =>
-                        setConsentDraft((previous) => {
-                          const next = { ...previous }
-                          delete next[purpose]
-                          return next
-                        }),
-                      )
-                    }}
-                  />
-                  <span>
-                    <strong>{label}</strong>
-                    <small>
-                      {current?.updatedAt
-                        ? 'Atualizada em ' +
-                          new Date(current.updatedAt).toLocaleString('pt-BR')
-                        : 'Ainda não concedida'}
-                    </small>
-                  </span>
-                </label>
-              )
-            })}
+                      }}
+                    />
+                    <span>
+                      <strong>{label}</strong>
+                      <small id={hintId}>
+                        {current?.updatedAt
+                          ? 'Atualizada em ' +
+                            new Date(current.updatedAt).toLocaleString('pt-BR')
+                          : 'Ainda não concedida'}
+                      </small>
+                    </span>
+                  </label>
+                )
+              })}
+            </fieldset>
           </section>
         )}
         {consent.data?.consents.some(
           (c) => c.purpose === 'health' && c.granted,
         ) && <HealthPanel />}
+        <CookiePreferencesInlinePanel />
         <section className="live-panel">
           <h3>Uma cópia para você</h3>
           <p>Baixe suas informações em formato JSON.</p>
           <button
+            type="button"
             className="button button--outline"
             disabled={busy}
             onClick={() => void perform(exportData)}
@@ -166,13 +188,23 @@ export function PrivacyPage() {
           </p>
           <label>
             Confirme sua senha
-            <input
-              required
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
+            <div className="password-field">
+              <input
+                required
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                aria-invalid={Boolean(error) || undefined}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+              >
+                {showPassword ? <EyeOff /> : <Eye />}
+              </button>
+            </div>
           </label>
           <label className="exp-consent">
             <input

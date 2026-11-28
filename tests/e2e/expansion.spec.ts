@@ -99,7 +99,7 @@ test('chat ao vivo → agenda → avaliação → consentimento e mídia → fin
       name: `Atleta ${unique}`,
       email,
       password,
-      role: 'athlete',
+      role: 'athlete', termsAccepted: true,
     })
     await api(athleteContext, baseURL!, 'PUT', '/profiles/me', {
       name: `Atleta ${unique}`,
@@ -296,7 +296,7 @@ test('recuperação pela interface usa SMTP local e permite senha nova', async (
 }, info) => {
   const email = `recovery-${info.project.name}-${Date.now()}@e2e.local`
   await api(page.context(), baseURL!, 'POST', '/auth/register', {
-    name: 'Recuperação teste',
+    name: 'Recuperação teste', termsAccepted: true,
     email,
     password,
     role: 'athlete',
@@ -356,7 +356,7 @@ test('telas ampliadas têm acesso por teclado, responsividade e auditoria axe', 
     await page.goto(`/atleta/${route}`)
     await page.waitForLoadState('networkidle')
     const result = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .analyze()
     audits.push({
       route,

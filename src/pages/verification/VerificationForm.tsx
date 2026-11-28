@@ -1,5 +1,6 @@
 import type { Profile, Verification } from '../../../shared/contracts'
 import { parseCref } from '../../../shared/cref'
+import { CREF_VERIFICATION_GUIDE } from '../../../shared/legal'
 import { useAuth } from '../../context/AuthContext'
 import { useRemote } from '../../hooks/useRemote'
 import { useEffect, useState } from 'react'
@@ -22,7 +23,9 @@ export function VerificationForm({
     '/verifications',
   )
   const [cref, setCref] = useState(profile.cref)
-  const [qualification, setQualification] = useState(profile.qualification || '')
+  const [qualification, setQualification] = useState(
+    profile.qualification || '',
+  )
   useEffect(() => {
     setCref(profile.cref)
     setQualification(profile.qualification || '')
@@ -40,7 +43,8 @@ export function VerificationForm({
     setSuccess('')
     try {
       const normalizedCref = parseCref(cref)
-      if (!file && !documentId) throw new Error('Insira uma imagem ou PDF do CREF para avaliação.')
+      if (!file && !documentId)
+        throw new Error('Insira uma imagem ou PDF do CREF para avaliação.')
       let document = documentId
       if (file && !document && user) {
         document = (await uploadFile(file, 'verification', user.id)).media.id
@@ -73,12 +77,18 @@ export function VerificationForm({
           <h3>
             <ShieldCheck size={21} /> Verificação profissional
           </h3>
-          <p>Seu perfil aparece na busca após a aprovação manual do CREF.</p>
+          <p>{CREF_VERIFICATION_GUIDE.reviewer}</p>
         </div>
       </div>
       <div className="live-form live-grid-2">
-        <label>Nome do profissional<input value={profile.name} readOnly /></label>
-        <label>CREF cadastrado<input value={profile.cref || 'Não informado'} readOnly /></label>
+        <label>
+          Nome do profissional
+          <input value={profile.name} readOnly />
+        </label>
+        <label>
+          CREF cadastrado
+          <input value={profile.cref || 'Não informado'} readOnly />
+        </label>
       </div>
       {profile.qualification && <p>Formação: {profile.qualification}</p>}
       <p role="status" className="live-muted">
@@ -88,6 +98,16 @@ export function VerificationForm({
             ? 'CREF aprovado pelo administrador.'
             : 'Insira uma imagem do CREF para ser avaliada. Após o envio, aguarde a confirmação do administrador.'}
       </p>
+      <details className="cref-guide">
+        <summary>Entenda os estados da conferência manual do CREF</summary>
+        <ul className="legal-list">
+          {CREF_VERIFICATION_GUIDE.states.map((state) => (
+            <li key={state.status}>
+              <strong>{state.label}:</strong> {state.meaning}
+            </li>
+          ))}
+        </ul>
+      </details>
       <State {...remote} retry={remote.reload} />
       {remote.data?.verifications.map((v) => (
         <article className="live-row" key={v.id}>
@@ -114,63 +134,84 @@ export function VerificationForm({
           <Badge status={v.status} />
         </article>
       ))}
-      {!approved && !pending && profile.verificationStatus !== 'pending' && remote.data && !remote.error && (
-        <form onSubmit={submit} className="live-form">
-          <label>
-            CREF
-            <input
-              value={cref}
-              placeholder="Ex.: 012345-G/SC"
-              required
-              minLength={4}
-              maxLength={50}
-              onChange={(e) => setCref(e.target.value)}
-            />
-          </label>
-          <label>
-            Formação profissional
-            <select value={qualification} required onChange={e => setQualification(e.target.value)}>
-              <option value="">Selecione sua formação</option>
-              {['Bacharelado', 'Licenciatura', 'Bacharelado e Licenciatura', 'Provisionado'].map(value => <option key={value}>{value}</option>)}
-            </select>
-          </label>
-          <label>
-            Informações adicionais (opcional)
-            <textarea
-              value={evidence}
-              onChange={(e) => setEvidence(e.target.value)}
-              maxLength={2000}
-              placeholder="Se desejar, inclua um link de consulta ou observações para o administrador."
-              rows={3}
-            />
-          </label>
-          <p className="live-muted">
-            Complete seu perfil antes de enviar. Use apenas informações
-            profissionais. Seu comprovante é privado e será revisado pelo administrador.
-          </p>
-          <label>
-            Imagem do CREF para avaliação
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp,application/pdf"
-              required={!documentId}
-              onChange={(e) => {
-                setFile(e.target.files?.[0] || null)
-                setDocumentId(null)
-              }}
-            />
-            <small>Envie uma imagem legível (JPG, PNG ou WebP) ou PDF da carteira profissional.</small>
-          </label>
-          <Notice error={error} success={success} />
-          <button className="button button--dark" disabled={busy || pending}>
-            {pending
-              ? 'Análise em andamento'
-              : busy
-                ? 'Enviando…'
-                : 'Enviar para análise'}
-          </button>
-        </form>
-      )}
+      {!approved &&
+        !pending &&
+        profile.verificationStatus !== 'pending' &&
+        remote.data &&
+        !remote.error && (
+          <form onSubmit={submit} className="live-form">
+            <label>
+              CREF
+              <input
+                value={cref}
+                placeholder="Ex.: 012345-G/SC"
+                required
+                minLength={4}
+                maxLength={50}
+                onChange={(e) => setCref(e.target.value)}
+              />
+            </label>
+            <label>
+              Formação profissional
+              <select
+                value={qualification}
+                required
+                onChange={(e) => setQualification(e.target.value)}
+              >
+                <option value="">Selecione sua formação</option>
+                {[
+                  'Bacharelado',
+                  'Licenciatura',
+                  'Bacharelado e Licenciatura',
+                  'Provisionado',
+                ].map((value) => (
+                  <option key={value}>{value}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Informações adicionais (opcional)
+              <textarea
+                value={evidence}
+                onChange={(e) => setEvidence(e.target.value)}
+                maxLength={2000}
+                placeholder="Se desejar, inclua um link de consulta ou observações para o administrador."
+                rows={3}
+              />
+            </label>
+            <p className="live-muted">
+              Finalidade da coleta: conferir sua habilitação profissional antes
+              de exibir seu perfil na busca. Seu comprovante é armazenado de
+              forma cifrada e acessível apenas a você e ao administrador
+              responsável pela análise.
+            </p>
+            <label>
+              Imagem do CREF para avaliação
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,application/pdf"
+                aria-describedby="cref-file-hint"
+                required={!documentId}
+                onChange={(e) => {
+                  setFile(e.target.files?.[0] || null)
+                  setDocumentId(null)
+                }}
+              />
+            </label>
+            <small id="cref-file-hint" className="live-muted">
+              Envie uma imagem legível (JPG, PNG ou WebP) ou PDF da carteira
+              profissional (até 10 MiB).
+            </small>
+            <Notice error={error} success={success} />
+            <button className="button button--dark" disabled={busy || pending}>
+              {pending
+                ? 'Análise em andamento'
+                : busy
+                  ? 'Enviando…'
+                  : 'Enviar para análise'}
+            </button>
+          </form>
+        )}
     </section>
   )
 }

@@ -260,6 +260,8 @@ def test():
     fill('Nome', 'Atleta APK')
     fill('E-mail', email)
     fill('Senha', password)
+
+    tap('Aceite contratual: Li e aceito os Termos de Serviço', scroll=True)
     tap('Criar conta')
     locate('Olá, Atleta', partial=True)
     athlete = login(email, password)
@@ -383,6 +385,7 @@ def test():
     tap('Atualizar senha')
     fill('E-mail', email)
     fill('Senha', password)
+
     tap('Entrar')
     locate('Olá, Atleta', partial=True)
     record('Recuperação pelo APK com e-mail SMTP real, token e senha nova')

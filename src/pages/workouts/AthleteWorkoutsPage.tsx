@@ -1,6 +1,6 @@
 import { useRemote } from '../../hooks/useRemote'
 import type { Contract, Workout } from '../../../shared/contracts'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { PageTitle } from '../../components/ui/PageTitle'
 import { State, Notice, Empty } from '../../components/ui/Feedback'
 import { day } from '../../utils/formatters'
@@ -14,6 +14,9 @@ export function AthleteWorkoutsPage() {
   const [selected, setSelected] = useState('')
   const [executing, setExecuting] = useState(false)
   const [success, setSuccess] = useState('')
+  const toggleBtnRef = useRef<HTMLButtonElement | null>(null)
+  const formContainerRef = useRef<HTMLDivElement | null>(null)
+
   const w =
     remote.data?.workouts.find((w) => w.id === selected) ||
     remote.data?.workouts[0]
@@ -27,6 +30,15 @@ export function AthleteWorkoutsPage() {
   useEffect(() => {
     setExecuting(false)
   }, [selected, active])
+
+  useEffect(() => {
+    if (!executing) return
+    const firstControl = formContainerRef.current?.querySelector<HTMLElement>(
+      'input, select, textarea, button',
+    )
+    firstControl?.focus()
+  }, [executing])
+
   return (
     <>
       <PageTitle
@@ -74,8 +86,18 @@ export function AthleteWorkoutsPage() {
             <WorkoutDetails workout={w} allowWrite={active} />
             {active && (
               <button
+                ref={toggleBtnRef}
+                type="button"
                 className="button button--dark"
-                onClick={() => setExecuting(!executing)}
+                aria-expanded={executing}
+                aria-controls="athlete-execution-region"
+                onClick={() => {
+                  const next = !executing
+                  setExecuting(next)
+                  if (!next) {
+                    window.setTimeout(() => toggleBtnRef.current?.focus(), 0)
+                  }
+                }}
               >
                 {executing
                   ? 'Fechar registro'
@@ -86,21 +108,24 @@ export function AthleteWorkoutsPage() {
             )}
             {!active && !contracts.loading && !contracts.error && (
               <p className="live-muted">
-                Historico preservado. Novos registros e arquivos exigem vinculo
+                Histórico preservado. Novos registros e arquivos exigem vínculo
                 ativo.
               </p>
             )}
           </section>
           {executing && active && (
-            <ExecutionForm
-              key={w.id}
-              workout={w}
-              onSave={async () => {
-                await remote.reload()
-                setExecuting(false)
-                setSuccess('Execução registrada com sucesso.')
-              }}
-            />
+            <div id="athlete-execution-region" ref={formContainerRef}>
+              <ExecutionForm
+                key={w.id}
+                workout={w}
+                onSave={async () => {
+                  await remote.reload()
+                  setExecuting(false)
+                  setSuccess('Execução registrada com sucesso.')
+                  window.setTimeout(() => toggleBtnRef.current?.focus(), 0)
+                }}
+              />
+            </div>
           )}
         </>
       )}

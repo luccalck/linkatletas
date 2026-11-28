@@ -8,7 +8,8 @@ import { CreditCard, Wallet, ExternalLink, Save } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useRemote } from '../../hooks/useRemote'
 import type { Contract } from '../../../shared/contracts'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { api, json } from '../../services/api'
 import { message } from '../../utils/errors'
 import { PageTitle } from '../../components/ui/PageTitle'
@@ -33,7 +34,12 @@ export function EnvironmentNotice({ config }: { config: BillingConfig }) {
             ? 'Os vínculos e planos podem ser demonstrados. Nenhum pagamento ou repasse real é criado neste modo.'
             : config.available
               ? 'Pagamentos são concluídos no checkout hospedado. A confirmação depende dos eventos autenticados do provedor.'
-              : 'O provedor aguarda configuração para iniciar pagamentos.'}
+              : 'O provedor aguarda configuração para iniciar pagamentos.'}{' '}
+          Consulte as regras de cancelamento, vigência e reembolso nos{' '}
+          <Link className="live-link" to="/termos#cancelamento-e-reembolso">
+            Termos de Serviço
+          </Link>
+          .
         </p>
       </div>
     </div>
@@ -50,6 +56,11 @@ export function FinancePage() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [cancelId, setCancelId] = useState<string | null>(null)
+  const cancelBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const cancelReasonRef = useRef<HTMLTextAreaElement | null>(null)
+  useEffect(() => {
+    if (cancelId) cancelReasonRef.current?.focus()
+  }, [cancelId])
   const [reason, setReason] = useState('')
   async function checkout(contractId: string) {
     setBusy(contractId)
@@ -195,6 +206,9 @@ export function FinancePage() {
               {!['ended', 'cancellation_requested'].includes(s.state) && (
                 <button
                   className="button button--outline"
+                  ref={(node) => { cancelBtnRefs.current[s.id] = node }}
+                  type="button"
+                  aria-expanded={cancelId === s.id}
                   disabled={!!busy}
                   onClick={() => {
                     setCancelId(s.id)
@@ -219,6 +233,7 @@ export function FinancePage() {
                     required
                     minLength={5}
                     maxLength={1000}
+                    ref={cancelReasonRef}
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                   />
@@ -234,7 +249,10 @@ export function FinancePage() {
                   <button
                     type="button"
                     className="button button--outline"
-                    onClick={() => setCancelId(null)}
+                    onClick={() => {
+                      setCancelId(null)
+                      window.setTimeout(() => cancelBtnRefs.current[s.id]?.focus(), 0)
+                    }}
                   >
                     Voltar
                   </button>
@@ -406,15 +424,18 @@ function CoachBillingSettings() {
               }
               maxLength={36}
               pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+              aria-describedby="wallet-hint"
+              placeholder="00000000-0000-0000-0000-000000000000"
               value={walletId}
               onChange={(e) => setWalletId(e.target.value)}
               autoComplete="off"
             />
           </label>
-          <p className="live-muted">
-            Use a carteira da sua conta elegível no mesmo ambiente do gateway. O
-            identificador não substitui a abertura ou verificação da conta no
-            provedor.
+          <p id="wallet-hint" className="live-muted">
+            Informe o UUID de 36 caracteres da carteira elegível no mesmo
+            ambiente do gateway (usado exclusivamente para repasse quando o
+            provedor estiver ativo). O identificador não substitui a abertura ou
+            verificação da conta no provedor.
           </p>
           <button
             className="button button--outline"

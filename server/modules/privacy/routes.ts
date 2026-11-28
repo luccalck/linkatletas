@@ -17,14 +17,16 @@ import {
   scheduleMailDelivery,
 } from '../../services/mail.js'
 import { bodySchema } from '../../shared/validation.js'
+import { COOKIE } from '../accounts/auth.js'
 import { deleteMediaObjects } from '../media/routes.js'
+import {
+  PRIVACY_POLICY_DOCUMENT,
+  PRIVACY_POLICY_SUMMARY,
+  TERMS_OF_SERVICE_DOCUMENT,
+} from '../../../shared/legal.js'
 
-export const privacyPolicy = {
-  version: '2026-10-14',
-  text: 'LinkAtletas utiliza dados de conta e perfil para autenticação e acompanhamento esportivo. Vídeos de performance, saúde e comunicações opcionais exigem consentimento separado. Você pode exportar os dados e solicitar encerramento mediante senha. Documentos profissionais são acessíveis ao titular e ao administrador responsável; treinos, mensagens e arquivos são acessíveis às partes autorizadas do vínculo. As integrações externas só operam quando configuradas pelo responsável.',
-  retention:
-    'Demonstração acadêmica: encerramento remove saúde, conteúdo de mensagens/execuções e arquivos próprios, anonimiza a conta e conserva referências de ciclos, auditoria e registros financeiros minimizados. Financeiro em operação exige conciliação antes do encerramento. Não há prazo legal presumido: uma política de retenção revisada pelo responsável é necessária antes de operação pública. Backups são protegidos e devem ser expirados conforme essa política; uma restauração precisa reaplicar solicitações de exclusão.',
-}
+export const privacyPolicy = PRIVACY_POLICY_SUMMARY
+export const termsOfService = TERMS_OF_SERVICE_DOCUMENT
 const consent = z
   .object({
     purpose: z.enum(['performance', 'health', 'communications']),
@@ -40,7 +42,11 @@ async function accountLock(client: import('pg').PoolClient, userId: string) {
   if (!account.rowCount)
     fail(401, 'UNAUTHENTICATED', 'Esta conta foi encerrada.')
 }
-export async function platformRoutes(app: FastifyInstance, pool: Pool) {
+export async function platformRoutes(
+  app: FastifyInstance,
+  pool: Pool,
+  secure = false,
+) {
   app.addHook('onClose', async () => drainMailDeliveries(pool))
   const schema = { tags: ['Conta e privacidade'] }
   const forgot = z.object({ email: z.email().max(254) }).strict()
@@ -96,11 +102,14 @@ export async function platformRoutes(app: FastifyInstance, pool: Pool) {
         config: { rateLimit: { max: 10, timeWindow: '1 minute' } },
         schema: { ...schema, security: [], body: bodySchema(reset) },
       },
-      async (req) => {
+      async (req, reply) => {
         const input = reset.parse(req.body),
           hash = await hashPassword(input.password)
         const mailId = await transaction(pool, async (client) => {
-          await client.query('SELECT id FROM users WHERE id=(SELECT user_id FROM password_resets WHERE token_hash=$1) AND disabled_at IS NULL FOR UPDATE', [tokenHash(input.token)])
+          await client.query(
+            'SELECT id FROM users WHERE id=(SELECT user_id FROM password_resets WHERE token_hash=$1) AND disabled_at IS NULL FOR UPDATE',
+            [tokenHash(input.token)],
+          )
           const { rows } = await client.query(
             'SELECT r.user_id,u.email FROM password_resets r JOIN users u ON u.id=r.user_id WHERE token_hash=$1 AND used_at IS NULL AND expires_at>clock_timestamp() AND u.disabled_at IS NULL FOR UPDATE OF r',
             [tokenHash(input.token)],
@@ -130,6 +139,13 @@ export async function platformRoutes(app: FastifyInstance, pool: Pool) {
             'Sua senha foi alterada. Todas as sessões anteriores foram encerradas. Se não reconhece esta alteração, contate o responsável pelo projeto.',
           )
         })
+        if (prefix === '/auth' && typeof reply.clearCookie === 'function')
+          reply.clearCookie(COOKIE, {
+            path: '/',
+            httpOnly: true,
+            sameSite: 'lax',
+            secure,
+          })
         scheduleMailDelivery(pool, mailId, () =>
           req.log.warn('Entrega de email adiada para o cron.'),
         )
@@ -140,7 +156,16 @@ export async function platformRoutes(app: FastifyInstance, pool: Pool) {
   app.get(
     '/privacy/policy',
     { schema: { ...schema, security: [] } },
-    async () => ({ policy: privacyPolicy }),
+    async () => ({
+      policy: privacyPolicy,
+      document: PRIVACY_POLICY_DOCUMENT,
+      terms: termsOfService,
+    }),
+  )
+  app.get(
+    '/privacy/terms',
+    { schema: { ...schema, security: [] } },
+    async () => ({ terms: termsOfService }),
   )
   app.get('/privacy/consents', { schema }, async (req) => {
     const user = requireUser(req)
@@ -195,10 +220,11 @@ export async function platformRoutes(app: FastifyInstance, pool: Pool) {
     .strict()
   app.get('/privacy/health', { schema }, async (req) => {
     const user = requireUser(req),
-      { rows } = await userTransaction(pool, user.id, (client) => client.query(
-        'SELECT encrypted_data FROM private_health WHERE user_id=$1',
-        [user.id],
-      ))
+      { rows } = await userTransaction(pool, user.id, (client) =>
+        client.query('SELECT encrypted_data FROM private_health WHERE user_id=$1', [
+          user.id,
+        ]),
+      )
     return {
       health: rows[0]
         ? JSON.parse(decryptPrivate(rows[0].encrypted_data))
@@ -236,6 +262,12 @@ export async function platformRoutes(app: FastifyInstance, pool: Pool) {
     const profile = (
       await pool.query('SELECT * FROM profiles WHERE user_id=$1', [user.id])
     ).rows[0]
+    const verifications = (
+      await pool.query(
+        'SELECT id,cref,qualification,evidence,document_id,status,reason,source,reviewed_at,expires_at,submitted_at FROM verifications WHERE coach_id=$1 ORDER BY submitted_at DESC',
+        [user.id],
+      )
+    ).rows
     const contracts = (
       await pool.query(
         'SELECT * FROM contracts WHERE athlete_id=$1 OR coach_id=$1',
@@ -261,10 +293,11 @@ export async function platformRoutes(app: FastifyInstance, pool: Pool) {
       private_payload: undefined,
     }))
     const health = (
-      await userTransaction(pool, user.id, (client) => client.query(
-        'SELECT encrypted_data FROM private_health WHERE user_id=$1',
-        [user.id],
-      ))
+      await userTransaction(pool, user.id, (client) =>
+        client.query('SELECT encrypted_data FROM private_health WHERE user_id=$1', [
+          user.id,
+        ]),
+      )
     ).rows[0]
     const consents = (
       await pool.query(
@@ -278,6 +311,16 @@ export async function platformRoutes(app: FastifyInstance, pool: Pool) {
         [user.id],
       )
     ).rows
+    const mediaFeedback = (
+      await pool.query(
+        'SELECT mf.id,mf.media_id,mf.author_id,mf.encrypted_text,mf.created_at FROM media_feedback mf JOIN media m ON m.id=mf.media_id WHERE m.deleted_at IS NULL AND (mf.author_id=$1 OR m.owner_id=$1) ORDER BY mf.created_at ASC',
+        [user.id],
+      )
+    ).rows.map((row) => ({
+      ...row,
+      text: decryptPrivate(row.encrypted_text),
+      encrypted_text: undefined,
+    }))
     const messages = (
       await pool.query(
         'SELECT id,contract_id,sender_id,body_ciphertext,created_at FROM messages WHERE sender_id=$1',
@@ -348,6 +391,7 @@ export async function platformRoutes(app: FastifyInstance, pool: Pool) {
       exportedAt: new Date().toISOString(),
       user,
       profile,
+      verifications,
       contracts,
       workouts,
       executions,
@@ -355,6 +399,7 @@ export async function platformRoutes(app: FastifyInstance, pool: Pool) {
       consents,
       consentHistory,
       media,
+      mediaFeedback,
       messages,
       reviews,
       reviewReplies,
@@ -368,10 +413,10 @@ export async function platformRoutes(app: FastifyInstance, pool: Pool) {
     {
       schema: { ...schema, body: bodySchema(z.object({ password }).strict()) },
     },
-    async (req) => {
+    async (req, reply) => {
       const user = requireUser(req),
         input = z.object({ password }).strict().parse(req.body)
-      await userTransaction(pool, user.id, async (client) => {
+      const outcome = await userTransaction(pool, user.id, async (client) => {
         // Lock the account before the final financial check. Checkout/media/session creation share this lock.
         const account = (
           await client.query(
@@ -390,12 +435,13 @@ export async function platformRoutes(app: FastifyInstance, pool: Pool) {
             [user.id],
           )
         ).rowCount
-        if (financial)
-          fail(
-            409,
-            'FINANCIAL_RETENTION',
-            'Encerre e concilie suas assinaturas antes de excluir a conta.',
+        if (financial) {
+          await client.query(
+            "INSERT INTO privacy_requests(user_id,status,completed_at) VALUES($1,'retained-financial',now())",
+            [user.id],
           )
+          return 'retained-financial' as const
+        }
         // Objects are removed before completion. An S3 failure rolls back the account and is retryable.
         await deleteMediaObjects(pool, user.id)
         await client.query('INSERT INTO privacy_requests(user_id) VALUES($1)', [
@@ -417,7 +463,7 @@ export async function platformRoutes(app: FastifyInstance, pool: Pool) {
           [`closed-${user.id}@deleted.local`, user.id],
         )
         await client.query(
-          "UPDATE profiles SET city='',bio='',sports='{}',goals='{}',levels='{}',availability='{}',cref='',verification_status='unsubmitted',verification_reason='' WHERE user_id=$1",
+          "UPDATE profiles SET city='',bio='',sports='{}',goals='{}',levels='{}',availability='{}',budget=0,price=0,cref='',qualification='',verification_status='unsubmitted',verification_reason='',verification_expires_at=NULL WHERE user_id=$1",
           [user.id],
         )
         await client.query(
@@ -429,11 +475,15 @@ export async function platformRoutes(app: FastifyInstance, pool: Pool) {
           [encryptPrivate('Conteúdo eliminado pelo titular.'), user.id],
         )
         await client.query(
+          'UPDATE media_feedback SET encrypted_text=$1 WHERE author_id=$2',
+          [encryptPrivate('Conteúdo eliminado pelo titular.'), user.id],
+        )
+        await client.query(
           "UPDATE executions SET notes='',metrics='{}',private_payload=NULL WHERE workout_id IN (SELECT w.id FROM workouts w JOIN contracts c ON c.id=w.contract_id WHERE c.athlete_id=$1)",
           [user.id],
         )
         await client.query(
-          "UPDATE verifications SET evidence='Eliminado pelo titular',cref='',reason='' WHERE coach_id=$1",
+          "UPDATE verifications SET evidence='Eliminado pelo titular',cref='',qualification='',reason='' WHERE coach_id=$1",
           [user.id],
         )
         await client.query('DELETE FROM notifications WHERE user_id=$1', [
@@ -454,7 +504,21 @@ export async function platformRoutes(app: FastifyInstance, pool: Pool) {
           "UPDATE privacy_requests SET status='completed',completed_at=now() WHERE user_id=$1 AND status='pending'",
           [user.id],
         )
+        return 'completed' as const
       })
+      if (outcome === 'retained-financial')
+        fail(
+          409,
+          'FINANCIAL_RETENTION',
+          'Encerre e concilie suas assinaturas antes de excluir a conta.',
+        )
+      if (typeof reply.clearCookie === 'function')
+        reply.clearCookie(COOKIE, {
+          path: '/',
+          httpOnly: true,
+          sameSite: 'lax',
+          secure,
+        })
       return { ok: true }
     },
   )

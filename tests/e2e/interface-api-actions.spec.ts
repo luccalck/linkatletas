@@ -197,9 +197,12 @@ test('agenda permite reagendar cancelar e concluir encontros pela interface', as
     await cancelCard
       .getByLabel(/Motivo da mudan/)
       .fill('Cancelamento ficticio da consultoria.')
-    flow.athlete.once('dialog', (dialog) => dialog.accept())
     await cancelCard
       .getByRole('button', { name: 'Cancelar consultoria', exact: true })
+      .click()
+    await flow.athlete
+      .getByRole('alertdialog')
+      .getByRole('button', { name: 'Confirmar cancelamento', exact: true })
       .click()
     await expect(
       flow.athlete.getByText('Consultoria cancelada.', { exact: true }),
@@ -360,13 +363,17 @@ test('privacidade exportacao notificacoes e encerramento funcionam com persisten
     await flow.coach
       .getByRole('button', { name: 'Marcar todas como lidas' })
       .click()
+    await expect
+      .poll(
+        async () =>
+          (await request(flow.coachContext, baseURL!, 'GET', '/notifications'))
+            .unread,
+      )
+      .toBe(0)
     await expect(
       flow.coach.getByRole('button', { name: 'Marcar todas como lidas' }),
     ).toBeDisabled()
-    expect(
-      (await request(flow.coachContext, baseURL!, 'GET', '/notifications'))
-        .unread,
-    ).toBe(0)
+    await flow.athlete.bringToFront()
     await flow.athlete.getByLabel('Confirme sua senha').fill(journeyPassword)
     await flow.athlete
       .getByRole('checkbox', { name: /Entendo que esta/ })

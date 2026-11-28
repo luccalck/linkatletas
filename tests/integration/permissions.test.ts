@@ -125,7 +125,7 @@ async function request(actor: Actor | null, method: InjectOptions['method'], pat
 async function signup(role: Role, label: string): Promise<Actor> {
   const email = `${role}-${randomUUID()}@permissions-test.local`
   const response = await request(null, 'POST', '/auth/native/register', {
-    name: label, email, password, role: role === 'admin' ? 'athlete' : role,
+    name: label, email, password, role: role === 'admin' ? 'athlete' : role, termsAccepted: true,
   })
   expect(response.statusCode, response.body).toBe(201)
   const result = response.json()
@@ -219,7 +219,7 @@ describe.sequential('Matriz de papeis e isolamento entre contas', () => {
       'POST /api/auth/native/register', 'POST /api/auth/native/login',
       'POST /api/auth/forgot-password', 'POST /api/auth/reset-password',
       'POST /api/auth/native/forgot-password', 'POST /api/auth/native/reset-password',
-      'GET /api/privacy/policy', 'POST /api/billing/webhook',
+      'GET /api/privacy/policy', 'GET /api/privacy/terms', 'POST /api/billing/webhook',
     ]
     const covered = new Set([...publicOperations, ...operations.map((o) => `${o.method} /api${o.path}`)])
     const paths = app.swagger().paths ?? {}

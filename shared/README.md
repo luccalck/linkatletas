@@ -26,6 +26,7 @@ A pasta contém dois tipos de recurso:
 | [contracts.ts](contracts.ts) | Papéis, perfis, verificação profissional, vínculos, treinos, blocos, execuções, métricas, painel e formato de erro. Também define `SPORTS`, `GOALS`, `LEVELS` e `SLOTS`. | Interface de perfil, autenticação, prescrição de treino e validação dos catálogos no servidor. |
 | [interaction-contracts.ts](interaction-contracts.ts) | Mensagens, notificações, avaliações, consultorias, entrada de agendamento e eventos de atualização. | Conversa entre participantes, agenda e atualização de notificações. |
 | [billing-contracts.ts](billing-contracts.ts) | Configuração financeira, planos, carteira, assinaturas, pagamentos, estados e resumo de valores. | Telas financeiras e módulo financeiro da API. Define formatos; não realiza cobranças nem ativa o Asaas. |
+| [legal.ts](legal.ts) | Textos versionados da Política de Privacidade, Termos de Serviço, identificação acadêmica e guia da conferência manual de CREF. | Páginas públicas legais, área de privacidade, cadastro e endpoints públicos `/api/privacy/policy` e `/api/privacy/terms`. |
 
 ### Exemplos de consumidores reais
 

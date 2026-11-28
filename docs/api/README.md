@@ -1,10 +1,10 @@
 # API do LinkAtletas
 
-Base local: `http://localhost:3001/api`. Swagger: `/api/docs`; especificação runtime: `/api/openapi.json`. Os contratos TypeScript estão em [contracts.ts](../../shared/contracts.ts), [interaction-contracts.ts](../../shared/interaction-contracts.ts) e [billing-contracts.ts](../../shared/billing-contracts.ts). Este guia descreve os módulos; a especificação runtime contém schemas e códigos atualizados.
+Base local: `http://localhost:3001/api`. Swagger: `/api/docs`; especificação runtime: `/api/openapi.json`. Os contratos e textos legais versionados em TypeScript estão em [contracts.ts](../../shared/contracts.ts), [interaction-contracts.ts](../../shared/interaction-contracts.ts), [billing-contracts.ts](../../shared/billing-contracts.ts) e [legal.ts](../../shared/legal.ts). Este guia descreve os módulos; a especificação runtime contém schemas e códigos atualizados.
 
-## Sessão, origem e erros
+## Sessão, origem, cabeçalhos e erros
 
-Web: cookie opaco `la_session`, HttpOnly, SameSite=Lax e Secure no ambiente HTTPS. Mutações exigem `Origin` autorizado; o frontend chama a mesma origem `/api`. Nativo: `Authorization: Bearer <token-opaco>` emitido pelos endpoints nativos, armazenado em SecureStore; o servidor guarda somente o hash. Nunca colocar token em URL, logs ou chave pública de ambiente.
+Web: cookie opaco `la_session`, HttpOnly, SameSite=Lax e Secure no ambiente HTTPS. Mutações exigem `Origin` autorizado; o frontend chama a mesma origem `/api`. Respostas incluem `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, `X-Frame-Options: DENY`, `Permissions-Policy` restritivo e `Content-Security-Policy` nas rotas do frontend. Nativo: `Authorization: Bearer <token-opaco>` emitido pelos endpoints nativos, armazenado em SecureStore; o servidor guarda somente o hash. Nunca colocar token em URL, logs ou chave pública de ambiente.
 
 Entrada JSON validada no servidor; upload usa multipart ou partes binárias autenticadas. Falhas devolvem `code`, `message` e eventualmente `fields`. Códigos comuns: 400 inválido, 401 sem sessão/credencial, 403 papel/estado, 404 recurso privado alheio, 409 conflito, 413 arquivo, 429 limite e 503 integração não configurada. Não repetir criação financeira após timeout supondo falha; consultar estado/conciliar.
 
@@ -12,17 +12,19 @@ Entrada JSON validada no servidor; upload usa multipart ou partes binárias aute
 
 | Método e rota | Entrada | Retorno/comportamento |
 |---|---|---|
-| POST `/auth/register` | `{name,email,password,role:'athlete'|'coach'}` | 201 `{user}`, cookie; cadastro não cria admin |
+| POST `/auth/register` | `{name,email,password,role:'athlete'\|'coach',termsAccepted:true}` | 201 `{user}`, cookie, grava aceite versionado `purpose='terms'` em `consent_history` (sem pré-ativar consentimentos opcionais); cadastro não cria admin |
 | POST `/auth/login` | `{email,password}` | `{user}`, cookie |
-| POST `/auth/native/register` | Mesmo cadastro | 201 `{user,token,expiresAt}`, sem cookie |
+| POST `/auth/native/register` | `{name,email,password,role:'athlete'\|'coach',termsAccepted:true}` | 201 `{user,token,expiresAt}`, sem cookie, grava `purpose='terms'` em `consent_history` |
 | POST `/auth/native/login` | `{email,password}` | `{user,token,expiresAt}`, sem cookie |
-| GET `/auth/session` | Sessão opcional | `{user:null|AppUser}` |
+| GET `/auth/session` | Sessão opcional | `{user:null\|AppUser}` |
 | POST `/auth/logout` | `{}` | Invalida sessão cookie/Bearer |
 | POST `/auth/forgot-password` | `{email}` | Resposta genérica, outbox SMTP se conta ativa |
-| POST `/auth/reset-password` | `{token,password}` | Token de uso único, 30 min; invalida sessões |
+| POST `/auth/reset-password` | `{token,password}` | Token de uso único, 30 min; invalida sessões e limpa cookie `la_session` |
 | POST `/auth/native/forgot-password` | `{email}` | Mesma recuperação por SMTP para o cliente nativo; resposta genérica |
 | POST `/auth/native/reset-password` | `{token,password}` | Mesma validação de uso único; não inicia sessão automaticamente |
 | GET/PUT `/profiles/me` | PUT: perfil esportivo `ProfileInput` | `{profile}`; campos/limites em contracts/runtime |
+
+O cadastro passa a exigir `termsAccepted: true` na web e no aplicativo. Versões antigas do APK precisam ser atualizadas para criar contas. O login das contas existentes continua com e-mail e senha.
 | GET `/coaches` | `sport`, `query`, `maxPrice`, `mode` opcionais | `{coaches}` aprovados, elegíveis e com motivos da nota |
 
 Reset enviado para `/redefinir-senha#token=...`; o fragmento não integra a requisição HTTP. Senha não é enviada por e-mail. SMTP local Mailpit captura a mensagem sem encaminhamento externo.
@@ -32,12 +34,12 @@ Reset enviado para `/redefinir-senha#token=...`; o fragmento não integra a requ
 | Método e rota | Entrada/retorno |
 |---|---|
 | GET `/verifications` | Histórico do treinador autenticado |
-| POST `/verifications` | `{cref,evidence,documentId?}`; documento privado opcional do próprio treinador |
+| POST `/verifications` | `{cref,qualification?,evidence,documentId?}`; documento privado opcional do próprio treinador |
 | GET `/admin/verifications` | Admin: pendências/histórico, documento e prazo |
-| PATCH `/admin/verifications/:id` | `{status:'approved'|'rejected',reason,expiresAt?}`; justificativa min. 5 e prazo futuro |
-| PATCH `/admin/coaches/:id/verification` | `{status:'suspended'|'rejected',reason}`; auditoria e bloqueio profissional |
+| PATCH `/admin/verifications/:id` | `{status:'approved'\|'rejected',reason,expiresAt?}`; justificativa min. 5 e prazo futuro |
+| PATCH `/admin/coaches/:id/verification` | `{status:'suspended'\|'rejected',reason}`; auditoria e bloqueio profissional |
 | GET/POST `/contracts` | GET próprios; POST `{coachId}` cria ciclo pendente |
-| PATCH `/contracts/:id` | Treinador decide `{status:'active'|'rejected'}` |
+| PATCH `/contracts/:id` | Treinador decide `{status:'active'\|'rejected'}` |
 | POST `/contracts/:id/cancel` | Participante `{reason}`; idempotente, respeita financeiro e vigência |
 | GET/POST `/workouts` | Lista autorizada; POST `WorkoutInput` cria ficha/blocos |
 | GET/PUT `/workouts/:id` | Conteúdo autorizado; PUT edita sem alterar ciclo nem ficha já executada |
@@ -106,9 +108,9 @@ WebSocket `/api/events` autentica cookie/Bearer antes do upgrade e valida origem
 
 API key Asaas somente no servidor. Webhook é protegido por token configurado distinto da API key, com comparação em tempo constante; não há alegação de assinatura HMAC fornecida pelo Asaas. Evento tem ID único, payload minimizado e processamento persistido. Partes calculadas sobre valor líquido são estimativas de participação; eventos de split são registros próprios e não certificam liquidação bancária. Teste HTTP controlado não equivale a sandbox real.
 
-## Privacidade
+## Privacidade e Termos
 
-GET `/privacy/policy` é público e retorna `{policy:{version,text,retention}}`. GET `/privacy/consents` retorna consentimentos do titular; PUT `{purpose:'performance'|'health'|'communications',granted:boolean}` registra versão/histórico e revogação. GET/PUT `/privacy/health` usa `{notes,heightCm?,weightKg?}`, exige consentimento para gravar e cifra payload. GET `/privacy/export` retorna JSON só do titular, sem hashes/tokens. POST `/privacy/delete {password}` reautentica, confere financeiro, elimina/anonimiza e invalida sessões. GET `/admin/privacy/requests` mostra pedidos/resultado a administrador; DTO usa os nomes SQL `user_id`, `requested_at`, `completed_at`.
+GET `/privacy/policy` é público e retorna `{policy:{version,text,retention}, document:PRIVACY_POLICY_DOCUMENT, terms:TERMS_OF_SERVICE_DOCUMENT}`. GET `/privacy/terms` é público e retorna `{terms:TERMS_OF_SERVICE_DOCUMENT}`. GET `/privacy/consents` retorna consentimentos do titular; PUT `{purpose:'performance'|'health'|'communications',granted:boolean}` registra versão/histórico e revogação (apagando imediatamente saúde ou arquivos de performance ao revogar). GET/PUT `/privacy/health` usa `{notes,heightCm?,weightKg?}`, exige consentimento para gravar e cifra payload. GET `/privacy/export` retorna JSON só do titular (incluindo perfil, verificações submetidas, vínculos, treinos, execuções, saúde, consentimentos/histórico, mídias, feedbacks de mídia descriptografados, mensagens próprias, avaliações/respostas, consultorias, notificações e resumo financeiro), sem hashes/tokens. POST `/privacy/delete {password}` reautentica, confere financeiro (registrando `status='retained-financial'` em `privacy_requests` caso retido com 409), elimina/anonimiza dados (inclusive `qualification`, `price`, `budget` e `media_feedback`), invalida sessões e limpa o cookie `la_session`. GET `/admin/privacy/requests` mostra pedidos/resultado a administrador; DTO usa os nomes SQL `user_id`, `requested_at`, `completed_at`.
 
 ## Fontes dos provedores
 

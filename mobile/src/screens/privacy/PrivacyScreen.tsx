@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Alert } from 'react-native'
+import { TERMS_OF_SERVICE_DOCUMENT } from '../../../../shared/legal'
 import { api, forgetSession, shareExport } from '../../services/api'
 import { datetime } from '../../utils/format'
 import { useAction } from '../../hooks/useAction'
 import { useRemote } from '../../hooks/useRemote'
+import { LegalDocumentsViewer } from '../../components/LegalDocumentsViewer'
 import {
   Body,
   Button,
@@ -38,7 +40,8 @@ export function PrivacyScreen({ onClosed }: { onClosed: () => void }) {
   const [notes, setNotes] = useState(''),
     [height, setHeight] = useState(''),
     [weight, setWeight] = useState(''),
-    [password, setPassword] = useState('')
+    [password, setPassword] = useState(''),
+    [showFullLegal, setShowFullLegal] = useState(false)
   useEffect(() => {
     if (health.data?.health) {
       setNotes(health.data.health.notes)
@@ -100,6 +103,18 @@ export function PrivacyScreen({ onClosed }: { onClosed: () => void }) {
           <Heading small>Política · {policy.data.policy.version}</Heading>
           <Body>{policy.data.policy.text}</Body>
           <Body muted>{policy.data.policy.retention}</Body>
+          <Heading small>{TERMS_OF_SERVICE_DOCUMENT.title}</Heading>
+          <Body muted>{TERMS_OF_SERVICE_DOCUMENT.summary}</Body>
+          <Button
+            title={
+              showFullLegal
+                ? 'Ocultar Política e Termos completos'
+                : 'Ler Política e Termos completos'
+            }
+            secondary
+            onPress={() => setShowFullLegal(!showFullLegal)}
+          />
+          {showFullLegal && <LegalDocumentsViewer />}
         </Panel>
       )}
       <Panel>

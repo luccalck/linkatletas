@@ -1,5 +1,5 @@
 import type { Contract } from '../../../shared/contracts'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api, json } from '../../services/api'
 import { message } from '../../utils/errors'
 import { Notice } from '../ui/Feedback'
@@ -15,9 +15,28 @@ export function ContractEndAction({
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
+  const reasonRef = useRef<HTMLTextAreaElement | null>(null)
+  const shouldRestoreFocusRef = useRef(false)
+
+  useEffect(() => {
+    if (open) {
+      reasonRef.current?.focus()
+    } else if (shouldRestoreFocusRef.current) {
+      shouldRestoreFocusRef.current = false
+      triggerRef.current?.focus()
+    }
+  }, [open])
+
   if (!open)
     return (
-      <button className="button button--outline" onClick={() => setOpen(true)}>
+      <button
+        ref={triggerRef}
+        type="button"
+        className="button button--outline"
+        aria-expanded={false}
+        onClick={() => setOpen(true)}
+      >
         {contract.status === 'pending'
           ? 'Retirar solicitação'
           : 'Encerrar vínculo'}
@@ -47,9 +66,11 @@ export function ContractEndAction({
       <label>
         Motivo do encerramento
         <textarea
+          ref={reasonRef}
           required
           minLength={5}
           maxLength={1000}
+          aria-invalid={Boolean(error) || undefined}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
         />
@@ -67,7 +88,11 @@ export function ContractEndAction({
           type="button"
           className="button button--outline"
           disabled={busy}
-          onClick={() => setOpen(false)}
+          onClick={() => {
+            shouldRestoreFocusRef.current = true
+            setError('')
+            setOpen(false)
+          }}
         >
           Voltar
         </button>

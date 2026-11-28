@@ -68,7 +68,10 @@ function VerificationDecision({
   return (
     <Panel>
       <Heading small>{item.coachName}</Heading>
-      <Body>CREF {item.cref}</Body>
+      <Body>
+        CREF {item.cref}
+        {item.qualification ? ` · ${item.qualification}` : ''}
+      </Body>
       <Body>
         Solicitacao: {item.status} | Situacao atual:{' '}
         {item.currentStatus || item.status}
@@ -95,7 +98,7 @@ function VerificationDecision({
             value={reason}
             onChange={setReason}
             multiline
-            hint="De 5 a 1000 caracteres."
+            hint={`De 5 a 1000 caracteres para ${item.coachName}.`}
           />
           {item.status === 'pending' ? (
             <>
@@ -103,15 +106,18 @@ function VerificationDecision({
                 label="Validade opcional (AAAA-MM-DD)"
                 value={expiresAt}
                 onChange={setExpiresAt}
+                hint={`Validade do CREF de ${item.coachName}.`}
               />
               <Row>
                 <Button
                   title="Aprovar"
+                  hint={`Aprovar credencial de ${item.coachName}`}
                   disabled={action.busy || reason.trim().length < 5}
                   onPress={() => decide('approved')}
                 />
                 <Button
                   title="Recusar"
+                  hint={`Recusar credencial de ${item.coachName}`}
                   destructive
                   disabled={action.busy || reason.trim().length < 5}
                   onPress={() => decide('rejected')}
@@ -122,6 +128,7 @@ function VerificationDecision({
             <Row>
               <Button
                 title="Suspender profissional"
+                hint={`Suspender perfil de ${item.coachName}`}
                 disabled={
                   action.busy ||
                   reason.trim().length < 5 ||
@@ -131,6 +138,7 @@ function VerificationDecision({
               />
               <Button
                 title="Revogar aprovacao"
+                hint={`Revogar aprovação de ${item.coachName}`}
                 destructive
                 disabled={action.busy || reason.trim().length < 5}
                 onPress={() => decide('rejected', true)}
@@ -149,7 +157,7 @@ export function AdminVerificationScreen() {
   )
   return (
     <>
-      <Heading>Conferencia manual de CREF</Heading>
+      <Heading>Conferência manual de CREF</Heading>
       <RemoteState remote={remote} />
       {remote.data?.verifications.map((item) => (
         <VerificationDecision
@@ -159,7 +167,7 @@ export function AdminVerificationScreen() {
         />
       ))}
       {remote.data && !remote.data.verifications.length && (
-        <Empty>Nenhuma solicitacao registrada.</Empty>
+        <Empty>Nenhuma solicitação registrada.</Empty>
       )}
     </>
   )

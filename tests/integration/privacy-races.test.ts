@@ -28,7 +28,7 @@ async function actor(name: string, role = 'athlete') {
     payload: {
       name,
       role,
-      email: `${name}@privacy-test.local`,
+      email: `${name}@privacy-test.local`, termsAccepted: true,
       password: 'SenhaTeste123!',
     },
   })

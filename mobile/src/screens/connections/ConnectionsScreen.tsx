@@ -63,82 +63,88 @@ export function ConnectionsScreen() {
           hint="Ao menos 5 caracteres. Informe antes de confirmar o encerramento."
         />
       </Panel>
-      {remote.data?.contracts.map((contract) => (
-        <Panel key={contract.id}>
-          <Heading small>
-            {coach ? contract.athleteName : contract.coachName}
-          </Heading>
-          <Body>{status[contract.status] || contract.status}</Body>
-          <Body muted>Solicitado em {datetime(contract.createdAt)}</Body>
-          {coach && contract.status === 'pending' && (
-            <>
+      {remote.data?.contracts.map((contract) => {
+        const counterpart = coach ? contract.athleteName : contract.coachName
+        return (
+          <Panel key={contract.id}>
+            <Heading small>{counterpart}</Heading>
+            <Body>{status[contract.status] || contract.status}</Body>
+            <Body muted>Solicitado em {datetime(contract.createdAt)}</Body>
+            {coach && contract.status === 'pending' && (
+              <>
+                <Button
+                  title="Aceitar solicitacao"
+                  hint={`Ativar vínculo com ${contract.athleteName}`}
+                  disabled={action.busy}
+                  onPress={() =>
+                    Alert.alert(
+                      'Aceitar acompanhamento',
+                      `Ativar vinculo com ${contract.athleteName}?`,
+                      [
+                        { text: 'Voltar', style: 'cancel' },
+                        {
+                          text: 'Aceitar',
+                          onPress: () =>
+                            void action.run(async () => {
+                              await api(`/contracts/${contract.id}`, 'PATCH', {
+                                status: 'active',
+                              })
+                              await remote.reload()
+                            }, 'Vinculo ativado.'),
+                        },
+                      ],
+                    )
+                  }
+                />
+                <Button
+                  title="Recusar solicitacao"
+                  hint={`Recusar solicitação de ${contract.athleteName}`}
+                  destructive
+                  disabled={action.busy}
+                  onPress={() =>
+                    Alert.alert(
+                      'Recusar acompanhamento',
+                      'Confirmar recusa desta solicitacao?',
+                      [
+                        { text: 'Voltar', style: 'cancel' },
+                        {
+                          text: 'Recusar',
+                          onPress: () =>
+                            void action.run(async () => {
+                              await api(`/contracts/${contract.id}`, 'PATCH', {
+                                status: 'rejected',
+                              })
+                              await remote.reload()
+                            }, 'Solicitacao recusada.'),
+                        },
+                      ],
+                    )
+                  }
+                />
+              </>
+            )}
+            {['active', ...(coach ? [] : ['pending']), 'suspended'].includes(
+              contract.status,
+            ) && (
               <Button
-                title="Aceitar solicitacao"
-                disabled={action.busy}
-                onPress={() =>
-                  Alert.alert(
-                    'Aceitar acompanhamento',
-                    `Ativar vinculo com ${contract.athleteName}?`,
-                    [
-                      { text: 'Voltar', style: 'cancel' },
-                      {
-                        text: 'Aceitar',
-                        onPress: () =>
-                          void action.run(async () => {
-                            await api(`/contracts/${contract.id}`, 'PATCH', {
-                              status: 'active',
-                            })
-                            await remote.reload()
-                          }, 'Vinculo ativado.'),
-                      },
-                    ],
-                  )
+                title={
+                  contract.status === 'pending'
+                    ? 'Retirar solicitação'
+                    : 'Solicitar encerramento'
                 }
-              />
-              <Button
-                title="Recusar solicitacao"
+                hint={`Vínculo com ${counterpart}`}
                 destructive
-                disabled={action.busy}
-                onPress={() =>
-                  Alert.alert(
-                    'Recusar acompanhamento',
-                    'Confirmar recusa desta solicitacao?',
-                    [
-                      { text: 'Voltar', style: 'cancel' },
-                      {
-                        text: 'Recusar',
-                        onPress: () =>
-                          void action.run(async () => {
-                            await api(`/contracts/${contract.id}`, 'PATCH', {
-                              status: 'rejected',
-                            })
-                            await remote.reload()
-                          }, 'Solicitacao recusada.'),
-                      },
-                    ],
-                  )
-                }
+                disabled={action.busy || reason.trim().length < 5}
+                onPress={() => cancel(contract)}
               />
-            </>
-          )}
-          {['active', ...(coach ? [] : ['pending']), 'suspended'].includes(
-            contract.status,
-          ) && (
-            <Button
-              title={
-                contract.status === 'pending'
-                  ? 'Retirar solicitação'
-                  : 'Solicitar encerramento'
-              }
-              destructive
-              disabled={action.busy || reason.trim().length < 5}
-              onPress={() => cancel(contract)}
-            />
-          )}
-        </Panel>
-      ))}
+            )}
+          </Panel>
+        )
+      })}
       {remote.data && !remote.data.contracts.length && (
-        <Empty>Você ainda não possui solicitações. Explore a aba Buscar.</Empty>
+        <Empty>
+          Você ainda não possui solicitações. Explore a aba Buscar.
+        </Empty>
       )}
     </>
   )

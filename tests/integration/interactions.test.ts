@@ -56,7 +56,7 @@ async function register(
 ): Promise<Actor> {
   const result = await request(null, 'POST', '/auth/register', {
     name,
-    email: `${name.toLowerCase()}@interaction-test.local`,
+    email: `${name.toLowerCase()}@interaction-test.local`, termsAccepted: true,
     password: 'SenhaTeste123!',
     role,
   })

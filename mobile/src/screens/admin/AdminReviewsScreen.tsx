@@ -24,7 +24,7 @@ export function AdminReviewsScreen() {
   const action = useAction()
   return (
     <>
-      <Heading>Moderacao de avaliacoes</Heading>
+      <Heading>Moderação de avaliações</Heading>
       <RemoteState remote={remote} />
       {action.error && <Notice message={action.error} error />}
       {action.notice && <Notice message={action.notice} />}
@@ -40,11 +40,12 @@ export function AdminReviewsScreen() {
           {remote.data?.reports
             .filter((report) => report.reviewId === review.id)
             .map((report) => (
-              <Body key={report.id}>Denuncia: {report.reason}</Body>
+              <Body key={report.id}>Denúncia: {report.reason}</Body>
             ))}
           <Field
             label="Justificativa da moderacao"
             value={reasons[review.id] || ''}
+            hint={`Avaliação de ${review.athleteName} sobre ${review.coachName}.`}
             onChange={(value) =>
               setReasons((previous) => ({ ...previous, [review.id]: value }))
             }
@@ -52,6 +53,7 @@ export function AdminReviewsScreen() {
           />
           <Button
             title={review.hidden ? 'Restaurar publicacao' : 'Ocultar avaliacao'}
+            hint={`Avaliação de ${review.athleteName} sobre ${review.coachName}`}
             disabled={
               action.busy || (reasons[review.id] || '').trim().length < 5
             }
@@ -79,7 +81,7 @@ export function AdminReviewsScreen() {
         </Panel>
       ))}
       {remote.data && !remote.data.reviews.length && (
-        <Empty>Nenhuma avaliacao registrada.</Empty>
+        <Empty>Nenhuma avaliação registrada.</Empty>
       )}
     </>
   )

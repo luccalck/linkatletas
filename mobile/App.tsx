@@ -171,7 +171,7 @@ export default function App() {
             )}
           </View>
           {user && (
-            <View>
+            <View accessibilityRole="tablist">
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -181,6 +181,8 @@ export default function App() {
                   <Button
                     key={item}
                     title={item}
+                    role="tab"
+                    selected={tab === item}
                     secondary={tab !== item}
                     onPress={() => setTab(item)}
                   />

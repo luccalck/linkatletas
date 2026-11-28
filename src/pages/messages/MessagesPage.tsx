@@ -37,7 +37,9 @@ export function MessagesPage() {
           >
             {contracts.data?.contracts.map((c) => (
               <button
+                type="button"
                 key={c.id}
+                aria-current={c.id === current.id ? 'true' : undefined}
                 className={
                   c.id === current.id
                     ? 'exp-conversation active'
@@ -45,7 +47,7 @@ export function MessagesPage() {
                 }
                 onClick={() => setSelected(c.id)}
               >
-                <span className="live-avatar">
+                <span className="live-avatar" aria-hidden="true">
                   {(user?.role === 'coach' ? c.athleteName : c.coachName)
                     .slice(0, 2)
                     .toUpperCase()}

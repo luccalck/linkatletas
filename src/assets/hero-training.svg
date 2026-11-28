@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 960" role="presentation" aria-hidden="true">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1512" />
+      <stop offset="52%" stop-color="#142922" />
+      <stop offset="100%" stop-color="#1e3c32" />
+    </linearGradient>
+    <radialGradient id="glowLime" cx="76%" cy="34%" r="44%">
+      <stop offset="0%" stop-color="#d7f266" stop-opacity="0.28" />
+      <stop offset="55%" stop-color="#74d6d1" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#101916" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glowWarm" cx="90%" cy="68%" r="36%">
+      <stop offset="0%" stop-color="#f5b97e" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#101916" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="lane" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#74d6d1" stop-opacity="0.06" />
+      <stop offset="55%" stop-color="#d7f266" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#d7f266" stop-opacity="0.12" />
+    </linearGradient>
+    <linearGradient id="pulse" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d7f266" stop-opacity="0" />
+      <stop offset="45%" stop-color="#d7f266" stop-opacity="0.72" />
+      <stop offset="85%" stop-color="#74d6d1" stop-opacity="0.68" />
+      <stop offset="100%" stop-color="#74d6d1" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="960" fill="url(#bg)" />
+  <rect width="1600" height="960" fill="url(#glowLime)" />
+  <rect width="1600" height="960" fill="url(#glowWarm)" />
+
+  <!-- Subtle architectural stadium & telemetry grid -->
+  <g stroke="#ffffff" stroke-opacity="0.05" stroke-width="1">
+    <line x1="680" y1="0" x2="680" y2="960" />
+    <line x1="920" y1="0" x2="920" y2="960" />
+    <line x1="1160" y1="0" x2="1160" y2="960" />
+    <line x1="1400" y1="0" x2="1400" y2="960" />
+    <line x1="560" y1="220" x2="1600" y2="220" />
+    <line x1="560" y1="440" x2="1600" y2="440" />
+    <line x1="560" y1="660" x2="1600" y2="660" />
+  </g>
+
+  <!-- Perspective athletic running lanes -->
+  <g fill="none" stroke="url(#lane)" stroke-linecap="round">
+    <path d="M520 960 C720 760, 960 610, 1600 470" stroke-width="2.5" />
+    <path d="M640 960 C835 775, 1065 640, 1600 520" stroke-width="2.5" />
+    <path d="M770 960 C955 790, 1165 675, 1600 575" stroke-width="2.5" />
+    <path d="M910 960 C1080 812, 1265 712, 1600 632" stroke-width="2" />
+    <path d="M1060 960 C1205 838, 1365 752, 1600 692" stroke-width="1.6" />
+  </g>
+
+  <!-- Concentric connection rings symbolizing athlete-coach link -->
+  <g fill="none" transform="translate(1165 360)">
+    <circle r="250" stroke="#d7f266" stroke-opacity="0.11" stroke-width="1.5" stroke-dasharray="8 12" />
+    <circle r="185" stroke="#74d6d1" stroke-opacity="0.18" stroke-width="1.5" />
+    <circle r="122" stroke="#d7f266" stroke-opacity="0.26" stroke-width="2" />
+    <path d="M-76 -38 H28 A38 38 0 0 1 28 38 H-12" stroke="#d7f266" stroke-opacity="0.78" stroke-width="12" stroke-linecap="round" />
+    <path d="M76 38 H-28 A38 38 0 0 1 -28 -38 H12" stroke="#74d6d1" stroke-opacity="0.72" stroke-width="12" stroke-linecap="round" />
+  </g>
+
+  <!-- Cadence & performance curve -->
+  <path
+    d="M620 560 C760 545, 835 450, 945 468 S1115 340, 1225 366 S1390 232, 1560 258"
+    fill="none"
+    stroke="url(#pulse)"
+    stroke-width="5"
+    stroke-linecap="round"
+  />
+  <g fill="#d7f266">
+    <circle cx="945" cy="468" r="6" fill-opacity="0.7" />
+    <circle cx="1225" cy="366" r="7" fill-opacity="0.9" />
+    <circle cx="1475" cy="252" r="6" fill="#74d6d1" fill-opacity="0.85" />
+  </g>
+</svg>

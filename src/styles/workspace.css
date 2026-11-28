@@ -3,21 +3,22 @@
 .sidebar { position: fixed; z-index: 40; inset: 0 auto 0 0; width: 254px; padding: 26px 17px 18px; background: var(--ink); color: #fff; display: flex; flex-direction: column; }
 .sidebar__top { display: flex; align-items: center; justify-content: space-between; padding: 0 10px; }
 .sidebar__close { display: none; }
-.sidebar__role { margin: 28px 5px 17px; min-height: 36px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.07); border-radius: 9px; color: rgba(255,255,255,.6); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+.sidebar__role { margin: 28px 5px 17px; min-height: 36px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-radius: 9px; color: rgba(255,255,255,.82); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
 .sidebar__nav { display: grid; gap: 5px; }
-.nav-item { min-height: 46px; border-radius: 9px; padding: 0 14px; display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,.65); font-size: 14px; font-weight: 600; transition: all .15s ease; }
+.nav-item { min-height: 46px; border-radius: 9px; padding: 0 14px; display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,.84); font-size: 14px; font-weight: 600; transition: all .15s ease; }
 .nav-item:hover { color: #fff; background: rgba(255,255,255,.07); }
 .nav-item--active { color: var(--ink) !important; background: var(--lime) !important; font-weight: 700; }
-.nav-item b { margin-left: auto; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: #ec775f; color: #fff; font-size: 11px; font-weight: 800; }
+.nav-item b { margin-left: auto; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: #b83227; color: #fff; font-size: 11px; font-weight: 800; }
 .sidebar__verify { margin-top: auto; display: flex; gap: 12px; align-items: center; padding: 14px; color: var(--lime); background: rgba(215,242,102,.07); border: 1px solid rgba(215,242,102,.14); border-radius: 10px; }
 .sidebar__verify div { display: grid; gap: 2px; }
 .sidebar__verify strong { color: #fff; font-size: 12px; }
-.sidebar__verify span { color: rgba(255,255,255,.55); font-size: 11px; }
-.sidebar__user { display: flex; align-items: center; gap: 10px; padding: 17px 5px 0; margin-top: 17px; border-top: 1px solid rgba(255,255,255,.08); }
+.sidebar__verify span { color: rgba(255,255,255,.78); font-size: 11px; }
+.sidebar__user { display: flex; align-items: center; gap: 10px; padding: 17px 5px 0; margin-top: 12px; border-top: 1px solid rgba(255,255,255,.08); }
+.sidebar__cookie-btn { margin-top: auto; width: 100%; border: 0; background: transparent; text-align: left; font-size: 13px; min-height: 42px; }
 .sidebar__user div { min-width: 0; display: grid; gap: 2px; }
 .sidebar__user strong { font-size: 13px; }
-.sidebar__user span { color: rgba(255,255,255,.5); font-size: 11px; }
-.sidebar__user button { margin-left: auto; border: 0; background: transparent; color: rgba(255,255,255,.5); cursor: pointer; }
+.sidebar__user span { color: rgba(255,255,255,.78); font-size: 11px; }
+.sidebar__user button { margin-left: auto; min-width: 36px; min-height: 36px; border: 0; border-radius: 8px; background: transparent; color: rgba(255,255,255,.82); display: inline-grid; place-items: center; cursor: pointer; }
 .sidebar__user button:hover { color: #fff; }
 
 .app-main { margin-left: 254px; min-height: 100vh; }
@@ -172,7 +173,7 @@
 /* Tables */
 .table-wrap { overflow-x: auto; }
 .panel table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.panel th { padding: 12px 10px; text-align: left; color: #788982; font-weight: 600; border-bottom: 1px solid var(--line); font-size: 12px; }
+.panel th { padding: 12px 10px; text-align: left; color: #4a5a53; font-weight: 600; border-bottom: 1px solid var(--line); font-size: 12px; }
 .panel td { padding: 14px 10px; border-bottom: 1px solid #edf0ee; white-space: nowrap; font-size: 13px; }
 .person-cell { display: flex; align-items: center; gap: 10px; }
 .person-cell > div { display: grid; gap: 2px; }

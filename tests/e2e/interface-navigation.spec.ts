@@ -127,6 +127,7 @@ test('visitante navega pelo site e chega ao cadastro de treinador com o perfil c
     .getByLabel('E-mail', { exact: true })
     .fill('visitante@example.invalid')
   await page.getByLabel('Senha', { exact: true }).fill('SenhaJornada123!')
+  await page.getByRole('checkbox', { name: /Termos de Serviço/ }).check()
   let submitted: Record<string, unknown> | undefined
   await page.route('**/api/auth/register', (route) => {
     submitted = route.request().postDataJSON()

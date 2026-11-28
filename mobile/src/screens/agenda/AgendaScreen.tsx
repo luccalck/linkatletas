@@ -145,6 +145,11 @@ export function AgendaScreen() {
             onChange={setDuration}
             numeric
           />
+          <Field
+            label="Link HTTPS do encontro (opcional)"
+            value={meetingUrl}
+            onChange={setMeetingUrl}
+          />
           <Button
             title="Agendar consultoria"
             disabled={action.busy || !contractId}
@@ -166,11 +171,6 @@ export function AgendaScreen() {
                 await remote.reload()
               }, 'Consultoria registrada. Sem integração configurada, nenhuma reunião externa foi criada.')
             }
-          />
-          <Field
-            label="Link HTTPS do encontro (opcional)"
-            value={meetingUrl}
-            onChange={setMeetingUrl}
           />
         </Panel>
       )}

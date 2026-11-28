@@ -8,18 +8,18 @@ export function Protected({ role, children }: { role: Role; children: ReactNode 
   const { user, loading, error, refresh } = useAuth()
   if (loading)
     return (
-      <div className="live-state" role="status">
+      <main id="main-content" className="live-state" role="status">
         Verificando sua sessão…
-      </div>
+      </main>
     )
   if (error)
     return (
-      <div className="live-state" role="alert">
+      <main id="main-content" className="live-state" role="alert">
         <p>{error}</p>
         <button className="button button--dark" onClick={refresh}>
           Tentar novamente
         </button>
-      </div>
+      </main>
     )
   if (!user) return <Navigate to="/login" replace />
   if (user.role !== role) return <Navigate to={homeFor(user.role)} replace />

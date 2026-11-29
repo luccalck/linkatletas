@@ -9,7 +9,7 @@ Esta pasta explica como executar, configurar e manter o LinkAtletas. Complementa
 | [vercel.md](vercel.md) | Configuração da implantação e separação de ambientes. |
 | [neon.md](neon.md) | Contas PostgreSQL, permissões de execução/manutenção, conexões, migrations e limites de recuperação. |
 | [manual-apk-local.md](manual-apk-local.md) | Execução do APK local com API acessível pelo Android. |
-| [continuidade.md](continuidade.md) | Limitações, verificações externas e próximos trabalhos. |
+| [continuidade.md](continuidade.md) | Limitações conhecidas, governança operacional e propostas de evolução pós-entrega. |
 
 Resultados de implantação estão nas [evidências](../evidencias/README.md), separados das instruções operacionais. Segredos e senhas não pertencem à documentação pública.
 

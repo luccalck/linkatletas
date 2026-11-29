@@ -12,7 +12,7 @@ Documentação de referência do projeto, organizada por finalidade. Aplicação
 | Executar e implantar | [Operação](operacao/README.md) |
 | Serviços externos | [Responsabilidade de cada serviço](operacao/servicos-externos.md) |
 | Testes realizados | [Relatório](evidencias/relatorio-testes.md) e [evidências](evidencias/README.md) |
-| Próximos trabalhos | [Continuidade](operacao/continuidade.md) |
+| Limitações e próximos trabalhos | [Continuidade e evolução](operacao/continuidade.md) |
 | Orientações acadêmicas | [Referências](referencias/README.md) |
 
 O PDF fornecido pela equipe é a única ERS nesta documentação. Fontes e versões substituídas permanecem no histórico do Git. Evidências são registros datados: sua presença não significa uma execução nova nem comprova todas as funcionalidades possíveis.

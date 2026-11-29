@@ -164,6 +164,7 @@ Os recursos privados de Tigris/Neon/Brevo são configurados por ambiente. Não e
 | [validation.ts](shared/validation.ts) | Schemas Zod de perfil, ficha, blocos, execução e UUID; conversão de schemas para documentação. Usa catálogos de `shared/`. |
 | [errors.ts](shared/errors.ts) | Erros de domínio, validação, conflito, limite e falhas internas com resposta adequada. Também trata o fallback de navegação da interface no servidor convencional. |
 | [openapi.ts](shared/openapi.ts) | Documenta/serializa respostas das rotas e complementa erros e segurança no OpenAPI. Mudanças aqui podem afetar respostas reais; não é apenas texto de documentação. |
+| [openapi-document.ts](shared/openapi-document.ts) | Transforma o objeto OpenAPI 3.0.3 (`components.schemas`, resumos, tipos MIME, faixas e códigos de resposta) sem alterar a serialização de execução. |
 
 `server/shared/` é exclusivo do back-end. A pasta [shared da raiz](../shared/README.md) contém os contratos seguros para compartilhar com web e aplicativo. Nenhum tipo TypeScript substitui a validação dos dados recebidos pela rede.
 

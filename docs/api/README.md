@@ -1,24 +1,26 @@
 # API do LinkAtletas
 
-A API REST própria do LinkAtletas atende a Web e o aplicativo. O contrato usa OpenAPI 3.0.3 e registra 66 caminhos e 80 operações REST. A conferência profissional de CREF faz parte do sistema administrativo.
+A API REST própria do LinkAtletas atende a interface Web e o aplicativo Android. O contrato utiliza OpenAPI 3.0.3 e registra **66 caminhos**, **80 operações REST**, **23 esquemas reutilizáveis** em `components.schemas` e **3 esquemas de segurança** (`cookieAuth`, `bearerAuth` e `webhookToken`).
+
+Não existe integração automática com API externa do Sistema CONFEF/CREFs: como não há API pública oficial disponível para consulta programática pela equipe acadêmica, a própria API do LinkAtletas implementa o fluxo documental de conferência manual pelo administrador (`POST /api/verifications`, `PATCH /api/admin/verifications/:id` e `PATCH /api/admin/coaches/:id/verification`), registrando justificativa, validade e trilha de auditoria sem aprovar números apenas por expressão regular.
 
 | Ambiente | Base REST | Swagger | JSON do ambiente |
 |---|---|---|---|
 | Local | `http://localhost:3001/api` | `/api/docs/` | `/api/openapi.json` |
 | Produção | `https://link-atletas.vercel.app/api` | [Swagger publicado](https://link-atletas.vercel.app/api/docs/) | [OpenAPI publicado](https://link-atletas.vercel.app/api/openapi.json) |
 
-O [OpenAPI versionado](openapi.json) descreve o código desta revisão. Os caminhos do JSON já começam com `/api`. Ao importá-lo em um cliente, use como servidor a origem sem esse prefixo, como `http://localhost:3001`. O Swagger e o JSON da URL pública correspondem ao deployment ativo no momento da consulta.
+O [OpenAPI versionado](openapi.json) descreve o código desta revisão. Os caminhos do JSON já começam com `/api`; ao importá-lo em um cliente HTTP, utilize como servidor a origem sem esse prefixo, como `http://localhost:3001`. O Swagger e o JSON da URL pública refletem o deployment ativo de Produção no momento da consulta.
 
-Contratos compartilhados entre Web, app e API. [Core](../../shared/contracts.ts) · [Interações](../../shared/interaction-contracts.ts) · [Financeiro](../../shared/billing-contracts.ts) · [Termos e privacidade](../../shared/legal.ts)
+Contratos compartilhados entre Web, aplicativo e API: [Core](../../shared/contracts.ts) · [Interações](../../shared/interaction-contracts.ts) · [Financeiro](../../shared/billing-contracts.ts) · [Termos e privacidade](../../shared/legal.ts)
 
 ## Roteiro de demonstração
 
-1. Abra o Swagger. Em **Operação**, execute `GET /api/health` e confira `200` com `database: "postgresql"`.
-2. Em **Conta e privacidade**, execute `GET /api/privacy/terms` e confira a versão dos Termos no JSON. Em **Autenticação**, abra o cadastro e mostre os campos obrigatórios `termsAccepted` e `termsVersion`.
-3. Em **Arquivos privados**, abra o upload direto, a parte binária e o download. Confira MIME, finalidade, identificador do recurso e as respostas `206` e `416`.
-4. Para demonstrar operações autenticadas ou que gravam dados, execute a aplicação no ambiente local com contas fictícias do [manual](../operacao/manual.md). O Swagger deixa de persistir a autorização entre sessões. No navegador, o cookie Web é gerenciado pelo próprio navegador. No perfil nativo, uma sessão local de teste pode fornecer um Bearer temporário para o botão **Authorize**.
+1. Abra o Swagger (`/api/docs/`). Em **Operação**, execute `GET /api/health` e confira `200` com `database: "postgresql"`.
+2. Em **Conta e privacidade**, execute `GET /api/privacy/terms` e `GET /api/privacy/policy` sem autenticação e confira as versões vigentes dos Termos (`2026-11-27`) e da Política (`2026-11-28`). Em **Autenticação**, abra `POST /api/auth/register` e mostre `termsAccepted: true` e `termsVersion`.
+3. Em **Arquivos privados**, abra `POST /api/media`, `PUT /api/media/uploads/{id}/parts/{part}`, `GET /api/media/{id}/content` e `GET /api/media/{id}/captions` para inspecionar `multipart/form-data`, `application/octet-stream`, cabeçalho `Range` (`206` e `416` sem corpo) e retorno `text/vtt`.
+4. Na seção **Schemas** ao final do Swagger, confira os modelos estruturados (`AppUser`, `Profile`, `CoachCard`, `Verification`, `Contract`, `MediaAsset`, `Message`, `Review`, `Consultation`, `BillingSubscription`, `LegalDocument` e `ApiError`). Para demonstrar escritas autenticadas, use o ambiente local com as contas fictícias descritas no [manual de operação](../operacao/manual.md); `persistAuthorization` permanece desativado (`false`) no Swagger.
 
-Consultas públicas equivalentes em PowerShell.
+Consultas públicas equivalentes em PowerShell (sem credenciais):
 
 ```powershell
 $api = 'https://link-atletas.vercel.app/api'
@@ -27,137 +29,283 @@ Invoke-RestMethod "$api/health"
 Invoke-RestMethod "$api/auth/session"
 ```
 
-Uma chamada de sessão sem credenciais retorna `200 {"user":null}`. O navegador e o app renovam o estado da sessão por esse contrato.
+Uma chamada a `GET /api/auth/session` sem cookie ou Bearer retorna `200 {"user":null}`. O navegador e o aplicativo restauram o estado inicial da sessão por esse contrato.
 
 ## Sessão, origem, cabeçalhos e erros
 
-Web: cookie opaco `la_session`, HttpOnly, SameSite=Lax e Secure no ambiente HTTPS. Mutações Web exigem `Origin` autorizado. Uma mutação só entra no fluxo nativo sem cookie quando usa Bearer válido, ou está em uma rota pública nativa sem `Origin`; o frontend chama a mesma origem `/api`. Respostas incluem `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, `X-Frame-Options: DENY`, `Permissions-Policy` restritivo e `Content-Security-Policy` nas rotas do frontend. Nativo: `Authorization: Bearer <token-opaco>` emitido pelos endpoints nativos, armazenado em SecureStore; o servidor guarda somente o hash. Nunca colocar token em URL, logs ou chave pública de ambiente.
+- **Sessão Web (`cookieAuth`):** cookie opaco `la_session` (`HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` em HTTPS, validade de 12 horas). Mutações (`POST`, `PUT`, `PATCH`, `DELETE`) e upgrades WebSocket originados no navegador exigem cabeçalho `Origin` igual a `APP_ORIGIN` ou à mesma origem do servidor; ausências ou divergências retornam `403 INVALID_ORIGIN`.
+- **Sessão Nativa (`bearerAuth`):** `Authorization: Bearer <token-opaco-64-hex>` emitido pelas rotas `/api/auth/native/register` e `/api/auth/native/login`, guardado em `Expo SecureStore` no dispositivo. O banco armazena apenas o hash SHA-256 em `sessions`. Uma mutação só dispensa cookie/`Origin` quando traz Bearer válido sem cookie `la_session`, ou quando atinge uma das quatro rotas públicas `/api/auth/native/*` sem cabeçalho `Origin`. Nunca enviar tokens em query string, logs ou variáveis públicas.
+- **Cabeçalhos de segurança:** todas as respostas aplicam `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, `X-Frame-Options: DENY` e `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()`. Rotas `/api/*` definem `Cache-Control: no-store`; rotas de páginas aplicam `Content-Security-Policy` restritiva (`frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`); downloads e legendas de mídia adicionam `Content-Security-Policy: sandbox; default-src 'none'`.
+- **Validação e envelope de erro (`ApiError`):** entradas JSON passam por rejeição prévia de bytes nulos (`\u0000`) e schemas estritos no servidor. Falhas retornam `{ code, message, fields? }`: `400` entrada inválida, `401` sem sessão/credencial, `403` papel, origem ou consentimento insuficiente, `404` recurso inexistente ou pertencente a terceiro (sem enumerar UUIDs privados), `409` conflito de estado ou unicidade, `413` limite de tamanho, `416` faixa inválida sem corpo, `429` limite de requisições, `502` falha/recusa de gateway externo e `503` integração desabilitada no modo acadêmico.
 
-Entrada JSON validada no servidor; upload usa multipart ou partes binárias autenticadas. Falhas devolvem `code`, `message` e eventualmente `fields`. Códigos comuns: 400 inválido, 401 sem sessão/credencial, 403 papel/estado, 404 recurso privado alheio, 409 conflito, 413 arquivo, 429 limite e 503 integração indisponível ou desabilitada. Em caso de timeout financeiro, consultar o estado da intenção e a conciliação antes de iniciar outra operação.
+## Exemplos verificados de requisições e respostas
+
+Os exemplos abaixo utilizam exclusivamente identificadores e dados fictícios, alinhados ao comportamento real dos módulos em `server/modules/`.
+
+### 1. Autenticação Web, Nativa e consulta de sessão
+
+Cadastro Web (`POST /api/auth/register` com `Origin` autorizado) — retorna `201`, emite `Set-Cookie: la_session=...; Path=/; HttpOnly; SameSite=Lax` e grava o aceite contratual versionado `purpose='terms'` em `consent_history`, sem pré-marcar consentimentos opcionais:
+
+```http
+POST /api/auth/register HTTP/1.1
+Host: localhost:3001
+Origin: http://localhost:5173
+Content-Type: application/json
+
+{
+  "name": "Marina Exemplo",
+  "email": "marina.exemplo@linkatletas.local",
+  "password": "<senha-ficticia-min-8-caracteres>",
+  "role": "athlete",
+  "termsAccepted": true,
+  "termsVersion": "2026-11-27"
+}
+```
+
+```json
+{
+  "user": {
+    "id": "00000000-0000-4000-8000-000000000010",
+    "name": "Marina Exemplo",
+    "email": "marina.exemplo@linkatletas.local",
+    "role": "athlete"
+  }
+}
+```
+
+Login no aplicativo Android (`POST /api/auth/native/login`, sem cookie) — retorna `200` com token opaco de 64 caracteres hexadecimais:
+
+```json
+{
+  "user": {
+    "id": "00000000-0000-4000-8000-000000000010",
+    "name": "Marina Exemplo",
+    "email": "marina.exemplo@linkatletas.local",
+    "role": "athlete"
+  },
+  "token": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "expiresAt": "2026-11-30T04:00:00.000Z"
+}
+```
+
+### 2. Submissão e conferência manual de CREF na API própria
+
+1. O treinador autenticado (`role: "coach"`) envia o registro e aponta opcionalmente um comprovante privado (`image/*` ou `application/pdf`) previamente enviado com `purpose=verification`:
+
+```http
+POST /api/verifications HTTP/1.1
+Content-Type: application/json
+
+{
+  "cref": "123456-G/SP",
+  "qualification": "Bacharelado",
+  "evidence": "Registro profissional para corrida de rua e condicionamento.",
+  "documentId": "00000000-0000-4000-8000-000000000021"
+}
+```
+
+2. O administrador autenticado (`role: "admin"`) confere manualmente a documentação e grava a decisão auditada em `PATCH /api/admin/verifications/:id`, atualizando `verifications`, `verification_audit` e `profiles`:
+
+```http
+PATCH /api/admin/verifications/00000000-0000-4000-8000-000000000031 HTTP/1.1
+Content-Type: application/json
+
+{
+  "status": "approved",
+  "reason": "Comprovante documental conferido manualmente pela administracao.",
+  "expiresAt": "2027-11-29T23:59:59.000Z"
+}
+```
+
+```json
+{
+  "verification": {
+    "id": "00000000-0000-4000-8000-000000000031",
+    "coachId": "00000000-0000-4000-8000-000000000012",
+    "coachName": "Carlos Exemplo",
+    "cref": "123456-G/SP",
+    "qualification": "Bacharelado",
+    "evidence": "Registro profissional para corrida de rua e condicionamento.",
+    "status": "approved",
+    "reason": "Comprovante documental conferido manualmente pela administracao.",
+    "submittedAt": "2026-11-29T14:10:00.000Z",
+    "reviewedAt": "2026-11-29T14:25:00.000Z",
+    "reviewerId": "00000000-0000-4000-8000-000000000001",
+    "documentId": "00000000-0000-4000-8000-000000000021",
+    "expiresAt": "2027-11-29T23:59:59.000Z",
+    "source": "manual",
+    "currentStatus": "approved",
+    "currentReason": "Comprovante documental conferido manualmente pela administracao."
+  }
+}
+```
+
+### 3. Padronização de erros e isolamento de permissões
+
+- **`400 VALIDATION` (campos inválidos)** ou **`400 TERMS_VERSION_REQUIRED` (versão dos Termos ausente/divergente):**
+
+```json
+{
+  "code": "VALIDATION",
+  "message": "Dados inválidos.",
+  "fields": {
+    "cref": ["Informe o CREF com número, categoria e UF, por exemplo 123456-G/SP."]
+  }
+}
+```
+
+- **`403 CONSENT_REQUIRED` / `403 FORBIDDEN` / `403 INVALID_ORIGIN` (papel, origem ou consentimento pendente):**
+
+```json
+{
+  "code": "CONSENT_REQUIRED",
+  "message": "Conceda consentimento de saúde antes de registrar os dados."
+}
+```
+
+- **`404 NOT_FOUND` em recursos privados de terceiros** (por exemplo, atleta tentando ler ficha em rascunho, conversa alheia ou comprovante de CREF de outro treinador) — evita enumeração de recursos privados:
+
+```json
+{
+  "code": "NOT_FOUND",
+  "message": "Arquivo não encontrado."
+}
+```
+
+### 4. Arquivos privados, faixa parcial (`Range`) e legendas `text/vtt`
+
+- **Upload direto até o limite da rota (`POST /api/media?purpose=performance&resourceId=00000000-0000-4000-8000-000000000041`):** `Content-Type: multipart/form-data` com campo único `file` (validando assinatura binária, MIME, extensão, vínculo ativo e consentimento `performance`), respondendo `201 {"media": {...}}`.
+- **Download parcial (`GET /api/media/:id/content` com `Range: bytes=0-1023`):** responde `206 Partial Content` com `Content-Range: bytes 0-1023/1048576`, `Accept-Ranges: bytes` e `Content-Security-Policy: sandbox; default-src 'none'`. Se a faixa for inválida (`Range: bytes=9999999-10000000`), responde `416` com `Content-Range: bytes */1048576` e corpo vazio.
+- **Legendas fechadas (`GET /api/media/:id/captions`):** responde `200` com `Content-Type: text/vtt; charset=utf-8` quando o vídeo possui legendas autorizadas, ou `404 NOT_FOUND` quando inexistentes ou fora do vínculo.
 
 ## Conta e perfil
 
 | Método e rota | Entrada | Retorno/comportamento |
 |---|---|---|
-| POST `/auth/register` | `{name,email,password,role:'athlete'\|'coach',termsAccepted:true,termsVersion}` | 201 `{user}`, cookie, grava aceite versionado `purpose='terms'` em `consent_history` (sem pré-ativar consentimentos opcionais); cadastro não cria admin |
-| POST `/auth/login` | `{email,password}` | `{user}`, cookie |
+| POST `/auth/register` | `{name,email,password,role:'athlete'\|'coach',termsAccepted:true,termsVersion}` | 201 `{user}`, cookie `la_session`, grava aceite versionado `purpose='terms'` em `consent_history` (sem pré-ativar consentimentos opcionais); cadastro não cria admin |
+| POST `/auth/login` | `{email,password}` | 200 `{user}`, cookie `la_session` |
 | POST `/auth/native/register` | `{name,email,password,role:'athlete'\|'coach',termsAccepted:true,termsVersion}` | 201 `{user,token,expiresAt}`, sem cookie, grava `purpose='terms'` em `consent_history` |
-| POST `/auth/native/login` | `{email,password}` | `{user,token,expiresAt}`, sem cookie |
-| GET `/auth/session` | Sessão opcional | `{user:null\|AppUser}` |
-| POST `/auth/logout` | `{}` | Invalida sessão cookie/Bearer |
-| POST `/auth/forgot-password` | `{email}` | Resposta genérica, outbox SMTP se conta ativa |
-| POST `/auth/reset-password` | `{token,password}` | Token de uso único, 30 min; invalida sessões e limpa cookie `la_session` |
-| POST `/auth/native/forgot-password` | `{email}` | Mesma recuperação por SMTP para o cliente nativo; resposta genérica |
-| POST `/auth/native/reset-password` | `{token,password}` | Mesma validação de uso único; não inicia sessão automaticamente |
-| GET/PUT `/profiles/me` | PUT: perfil esportivo `ProfileInput` | `{profile}`; campos e limites no OpenAPI |
-| GET `/coaches` | `sport`, `query`, `maxPrice`, `mode` opcionais | `{coaches}` aprovados, elegíveis e com motivos da nota |
+| POST `/auth/native/login` | `{email,password}` | 200 `{user,token,expiresAt}`, sem cookie |
+| GET `/auth/session` | Sessão opcional | 200 `{user:null\|AppUser}` |
+| POST `/auth/logout` | `{}` | 200 `{ok:true}`; invalida sessão cookie/Bearer e limpa cookie |
+| POST `/auth/forgot-password` | `{email}` | 200 `{ok:true,message}`; resposta genérica e outbox SMTP se conta ativa |
+| POST `/auth/reset-password` | `{token,password}` | 200 `{ok:true}`; token de uso único (30 min), invalida sessões e limpa `la_session` |
+| POST `/auth/native/forgot-password` | `{email}` | 200 `{ok:true,message}`; mesma recuperação por SMTP para o cliente nativo |
+| POST `/auth/native/reset-password` | `{token,password}` | 200 `{ok:true}`; mesma validação de uso único sem iniciar sessão |
+| GET/PUT `/profiles/me` | PUT: perfil esportivo `ProfileInput` | 200 `{profile}` com `verificationExpiresAt` quando aplicável; admin não possui perfil esportivo (`403`) |
+| GET `/coaches` | `sport`, `query`, `maxPrice`, `mode` opcionais | 200 `{coaches}` aprovados, vigentes e elegíveis, sem expor `email` nem `budget` |
 
-O cadastro exige `termsAccepted: true` e `termsVersion` com a versão dos Termos exibida no formulário. A API responde `400 TERMS_VERSION_REQUIRED` quando a versão está ausente ou desatualizada. O cliente obtém a versão pela definição dos Termos exibidos no formulário. O login das contas existentes usa e-mail e senha.
+O cadastro exige `termsAccepted: true` e `termsVersion` igual à versão vigente (`2026-11-27`), respondendo `400 TERMS_VERSION_REQUIRED` quando ausente ou desatualizada. [Fluxo de autenticação](../diagramas/sequencia-autenticacao.svg)
 
-Reset enviado para `/redefinir-senha#token=...`; o fragmento não integra a requisição HTTP. Senha não é enviada por e-mail. SMTP local Mailpit captura a mensagem sem encaminhamento externo.
+O link de redefinição usa `/redefinir-senha#token=...`; o fragmento não trafega na requisição HTTP de navegação. Senhas nunca são enviadas por e-mail, e o ambiente local captura mensagens no Mailpit sem entrega externa.
 
 ## Validação profissional, vínculo e treino
 
-O treinador submete o número de CREF com evidência textual ou documento privado. Um administrador confere o registro por consulta humana e registra a decisão em `PATCH /admin/verifications/:id`. A API própria persiste estado, perfil e auditoria. O registro só habilita descoberta e aceite enquanto a aprovação é válida. [Fluxo de CREF](../diagramas/sequencia-cref-manual.svg)
+O treinador submete o número de CREF com evidência textual e/ou comprovante privado. Um administrador realiza a conferência humana e registra a decisão em `PATCH /admin/verifications/:id`. A API própria persiste estado, validade, perfil e auditoria. O registro só habilita descoberta, aceite e checkout enquanto a aprovação estiver vigente. [Fluxo de CREF](../diagramas/sequencia-cref-manual.svg)
 
 | Método e rota | Entrada/retorno |
 |---|---|
-| GET `/verifications` | Histórico do treinador autenticado |
-| POST `/verifications` | `{cref,qualification?,evidence,documentId?}`; documento privado opcional do próprio treinador |
-| GET `/admin/verifications` | Admin: pendências/histórico, documento e prazo |
-| PATCH `/admin/verifications/:id` | `{status:'approved'\|'rejected',reason,expiresAt?}`; justificativa min. 5 e prazo futuro |
-| PATCH `/admin/coaches/:id/verification` | `{status:'suspended'\|'rejected',reason}`; auditoria e bloqueio profissional |
-| GET/POST `/contracts` | GET próprios; POST `{coachId}` cria ciclo pendente |
-| PATCH `/contracts/:id` | Treinador decide `{status:'active'\|'rejected'}` |
-| POST `/contracts/:id/cancel` | Participante `{reason}`; idempotente, respeita financeiro e vigência |
-| GET/POST `/workouts` | Lista autorizada; POST `WorkoutInput` cria ficha/blocos |
-| GET/PUT `/workouts/:id` | Conteúdo autorizado; PUT edita sem alterar ciclo nem ficha já executada |
-| PUT `/workouts/:id/execution` | `{completedBlocks,effort,notes,metrics}`; uma execução por ficha, valores validados |
-| GET `/metrics?sport=Corrida` | Catálogo de chave/label/unidade/limite |
-| GET `/dashboard` | `{contracts,workouts}` autorizados |
+| GET `/verifications` | 200 `{verifications}` do treinador autenticado (inclui `documentId`, `expiresAt`, `source`, `currentStatus`, `currentReason`) |
+| POST `/verifications` | `{cref,qualification?,evidence,documentId?}` -> 201 `{verification}` |
+| GET `/admin/verifications` | Admin: 200 `{verifications}` com pendências primeiro, documento e validade |
+| PATCH `/admin/verifications/:id` | Admin `{status:'approved'\|'rejected',reason,expiresAt?}` -> 200 `{verification}` auditada |
+| PATCH `/admin/coaches/:id/verification` | Admin `{status:'suspended'\|'rejected',reason}` -> 200 `{ok:true}` com auditoria e bloqueio imediato |
+| GET/POST `/contracts` | GET: 200 `{contracts}` próprios; POST `{coachId}`: 201 `{contract}` pendente |
+| PATCH `/contracts/:id` | Treinador decide `{status:'active'\|'rejected'}` -> 200 `{contract}` |
+| POST `/contracts/:id/cancel` | Participante `{reason}` -> 200 `{contract}`; idempotente, respeita financeiro e vigência |
+| GET/POST `/workouts` | GET: 200 `{workouts}` autorizados; POST `WorkoutInput`: 201 `{workout}` |
+| GET/PUT `/workouts/:id` | 200 `{workout}` autorizado; PUT impede transferir contrato ou editar ficha já executada (`409 WORKOUT_EXECUTED`) |
+| PUT `/workouts/:id/execution` | `{completedBlocks,effort,notes,metrics}` -> 200 `{workout}` com notas/métricas cifradas |
+| GET `/metrics?sport=Corrida` | 200 `{metrics}` com chave, rótulo, unidade e limites por modalidade |
+| GET `/dashboard` | 200 `{contracts,workouts}` autorizados |
 
 ## Arquivos privados
 
-Textos e chaves com byte nulo são recusados com 400 antes de alcançar o PostgreSQL. Texto semelhante a SQL ou HTML continua sendo dado: consultas parametrizadas e apresentação escapada são as proteções, não remover palavras do conteúdo do usuário.
+Textos e chaves com byte nulo são recusados com `400` antes de alcançar o PostgreSQL. Texto semelhante a SQL ou HTML permanece tratado como dado: consultas parametrizadas e renderização escapada são as defesas aplicadas.
 
-Referências externas de treinos e agenda exigem HTTPS sem credenciais, controles, IP literal, nome local ou porta alternativa. O servidor não visita esses endereços. Isso não verifica reputação, redirecionamento ou resolução DNS do domínio. Não transformar a referência em prévia ou download automático sem uma nova proteção de saída de rede.
+Referências externas de treinos e consultorias exigem `https://` sem credenciais, caracteres de controle, IP literal, host local ou porta alternativa; o servidor não faz requisição de saída para pré-visualizar esses endereços.
 
-Para arquivos maiores que 3 MiB, web e aplicativo usam sessões de envio:
+Para arquivos maiores que 3 MiB, Web e aplicativo usam sessões de upload cifradas em partes ([Fluxo de upload privado](../diagramas/sequencia-upload-privado.svg)):
 
 | Método e rota | Entrada e comportamento |
 |---|---|
-| POST `/media/uploads` | JSON `{purpose,resourceId,name,mimeType,size}`; `size` em bytes; retorna 201 `{upload:{id,partSize,parts,expiresAt}}` |
-| PUT `/media/uploads/:id/parts/:part` | `Content-Type: application/octet-stream`, parte binária do tamanho esperado; índices começam em zero; máximo 3 MiB por requisição |
-| POST `/media/uploads/:id/complete` | Recompõe, valida assinatura/tipo/extensão/limite, revalida autorização e consentimento, salva cifrado e retorna 201 `{media}`; repetição retorna o mesmo arquivo |
-| DELETE `/media/uploads/:id` | Titular cancela a sessão e elimina as partes temporárias; não exclui uma mídia já concluída |
+| POST `/media/uploads` | JSON `{purpose,resourceId,name,mimeType,size}` (`size` em bytes) -> 201 `{upload:{id,partSize,parts,expiresAt}}` |
+| PUT `/media/uploads/:id/parts/:part` | `Content-Type: application/octet-stream`, parte binária do tamanho esperado (índices `0..16`, até 3 MiB por parte) -> 200 `{ok:true}` |
+| POST `/media/uploads/:id/complete` | Recompõe partes, valida assinatura/MIME/extensão/limite, revalida autorização e consentimento, grava cifrado e retorna 201 `{media}` (idempotente se já concluído) |
+| DELETE `/media/uploads/:id` | Titular cancela a sessão pendente e elimina partes temporárias -> 200 `{ok:true}` |
+| POST `/media?purpose=...&resourceId=UUID` | `multipart/form-data` com campo `file` -> 201 `{media}` (`resourceId`: treinador em `verification`, treino em `instruction`/`performance`, contrato em `message`) |
+| GET `/media?resourceId=UUID` | 200 `{media:[...com feedback]}` após validar titularidade/vínculo inclusive em lista vazia |
+| PUT `/media/:id/accessibility` | Titular de vídeo grava `{alternativeText,captions?}` cifrados (validando cabeçalho e tempos WebVTT) -> 200 `{ok:true}` |
+| GET `/media/:id/captions` | Participante autorizado baixa legendas WebVTT (`200 text/vtt; charset=utf-8` ou `404`) |
+| GET `/media/:id/content` | Stream cifrado decifrado sob demanda; aceita `Range` (`200`, `206` com `Content-Range`, ou `416` sem corpo) |
+| DELETE `/media/:id` | Titular elimina objeto S3, feedbacks e metadados acessíveis -> 200 `{ok:true}` |
+| POST `/media/:id/feedback` | Treinador do vínculo ativo registra `{text}` cifrado em mídia `performance` -> 201 `{feedback}` |
 
-Sessões expiram em uma hora, com no máximo três envios incompletos por usuário. As partes também ficam cifradas. O job elimina sessões expiradas e seus objetos temporários; revogação de performance e encerramento da conta eliminam partes correspondentes. Downloads usam resposta em stream e aceitam `Range: bytes=inicio-fim`, retornando `206` e `Content-Range`. Faixa inválida retorna `416` com `Content-Range: bytes */tamanho` e corpo vazio. O suporte efetivo a arquivos grandes na Vercel exige o teste da implantação, além do teste local.
-
-Upload direto e conclusão admitem no máximo duas operações de mídia simultâneas por instância da API; excesso retorna 429 `MEDIA_BUSY`, com `Retry-After: 1`. O cliente pode tentar novamente após a resposta, sem presumir limite global entre instâncias. A checagem de formato não é antivírus. PDF é entregue como anexo; respostas de conteúdo têm sandbox CSP, nosniff e no-store.
-
-`POST /media?purpose=verification|instruction|performance|message&resourceId=UUID`: multipart com um campo `file`; retorna 201 `{media}`. `resourceId`: usuário treinador para verification, ficha para instruction/performance, contrato para message. API confere propriedade e finalidade; performance exige consentimento.
-
-`PUT /media/:id/accessibility` permite ao titular editar descrição e WebVTT de um vídeo. `GET /media/:id/captions` usa a autorização da mídia.
-
-`GET /media?resourceId=UUID` retorna `{media:[...com feedback]}`. `GET /media/:id/content` autoriza e recupera bytes originais de conteúdo cifrado S3. `DELETE /media/:id` exige titular. `POST /media/:id/feedback {text}` exige treinador do vínculo e arquivo de performance. Formatos JPEG/PNG/WebP/PDF até 10 MiB e MP4/WebM até 50 MiB; documento profissional não aceita vídeo. Assinatura real, MIME e extensão precisam coincidir. Não há bucket público nem chave fornecida pelo cliente.
+Sessões de upload expiram em 1 hora, com limite de 3 envios pendentes por usuário (`429 UPLOAD_LIMIT`). Upload direto e conclusão admitem até 2 operações pesadas simultâneas por instância (`429 MEDIA_BUSY` com `Retry-After: 1`). Limites de formato: JPEG/PNG/WebP/PDF até 10 MiB e MP4/WebM até 50 MiB (`verification` aceita apenas imagem ou PDF). Não há bucket público nem chave S3 exposta ao cliente.
 
 ## Comunicação, notificações, avaliações e agenda
 
 | Método e rota | Entrada/retorno |
 |---|---|
-| GET `/contracts/:id/messages` | Cursor opcional `before=UUID` e `limit=1..100` (padrão 50); `{messages,nextCursor}` em ordem cronológica |
-| POST `/contracts/:id/messages` | `{text,mediaId?}`; texto ou anexo do remetente/recurso; vínculo ativo |
-| PUT `/contracts/:id/messages/read` | `{throughId?}`; leitura até snapshot/cursor, sem marcar futuras |
-| GET `/notifications` | `{notifications,unread}` somente do destinatário |
-| PUT `/notifications` | `{ids?:UUID[],all?:boolean}` marca próprias |
-| GET `/reviews?coachId=UUID` | Filtro opcional; `{reviews,average,count}` sem ocultos |
-| POST `/reviews` | `{contractId,rating:1..5,text}`; elegibilidade e unicidade por ciclo |
-| PUT `/reviews/:id` | Autor `{rating,text}` |
-| POST `/reviews/:id/reply` | Treinador avaliado `{text}` |
-| POST `/reviews/:id/report` | `{reason}`; denúncia registrada |
-| GET `/admin/reviews` | Admin `{reviews,reports}` |
-| PATCH `/admin/reviews/:id` | Admin `{hidden,reason}`; histórico de moderação |
-| GET/POST `/consultations` | GET próprias; POST `{contractId,title,description,startsAt,durationMinutes,meetingUrl?}` |
-| PATCH `/consultations/:id` | `{startsAt?,durationMinutes?,status?,meetingUrl?,reason}`; motivo obrigatório; conflito/papel/horário conferidos |
-| GET `/consultations/:id/history` | Histórico autorizado de mudanças na consultoria |
-| POST `/consultations/:id/google-event` | `{eventId,meetingUrl:'https://meet.google.com/...'}` referência depois da ação Google autorizada |
+| GET `/contracts/:id/messages` | Cursor opcional `before=UUID` e `limit=1..100` (padrão 50) -> 200 `{messages,nextCursor}` em ordem cronológica |
+| POST `/contracts/:id/messages` | `{text,mediaId?}` em vínculo ativo -> 201 `{message}` cifrada |
+| PUT `/contracts/:id/messages/read` | `{throughId?}` marca mensagens recebidas até o cursor/snapshot -> 200 `{ok:true}` |
+| GET `/notifications` | 200 `{notifications,unread}` exclusivas do destinatário |
+| PUT `/notifications` | `{ids?:UUID[],all?:boolean}` -> 200 `{ok:true}` |
+| GET `/reviews?coachId=UUID` | Filtro opcional -> 200 `{reviews,average,count}` sem itens ocultos |
+| POST `/reviews` | `{contractId,rating:1..5,text}` após período mínimo de vínculo ativo -> 201 `{review}` |
+| PUT `/reviews/:id` | Autor `{rating,text}` -> 200 `{review}` |
+| POST `/reviews/:id/reply` | Treinador avaliado `{text}` -> 200 `{review}` |
+| POST `/reviews/:id/report` | `{reason}` -> 200 `{ok:true}` |
+| GET `/admin/reviews` | Admin -> 200 `{reviews,reports}` |
+| PATCH `/admin/reviews/:id` | Admin `{hidden,reason}` -> 200 `{review}` com registro em `review_moderation` |
+| GET/POST `/consultations` | GET: 200 `{consultations}`; POST `{contractId,title,description,startsAt,durationMinutes,meetingUrl?}`: 201 `{consultation}` |
+| PATCH `/consultations/:id` | `{startsAt?,durationMinutes?,status?,meetingUrl?,reason}` -> 200 `{consultation}` com trava de calendário |
+| GET `/consultations/:id/history` | Participante autorizado -> 200 `{history}` |
+| POST `/consultations/:id/google-event` | `{eventId,meetingUrl:'https://meet.google.com/...'}` após OAuth explícito -> 200 `{consultation}` |
 
-WebSocket `/api/events` autentica cookie/Bearer antes do upgrade e valida origem browser. Eventos definidos em `InteractionEvent`: `ready`, `message`, `notification`, `read`, `consultation`. Escritas usam REST validado; eventos só são publicados após persistência. A interface consulta o histórico pela API REST e atualiza periodicamente dados persistidos. O canal está fora da lista REST do Swagger. Sua disponibilidade depende do suporte a upgrade e conexões persistentes no ambiente. [Eventos compartilhados](../../shared/interaction-contracts.ts)
+O canal WebSocket `/api/events` autentica cookie ou Bearer antes do upgrade, exige `Origin` autorizado para clientes Web e publica apenas eventos já persistidos (`ready`, `message`, `notification`, `read`, `consultation`). Escritas ocorrem exclusivamente via REST, e o canal fica fora da listagem REST do Swagger. [Eventos compartilhados](../../shared/interaction-contracts.ts)
 
 ## Financeiro
 
 | Método e rota | Entrada/retorno |
 |---|---|
-| GET `/billing/config` | `BillingConfig` direto: mode/environment/available/commissionBps/graceDays |
-| GET/PUT `/billing/wallet` | Treinador: `{wallet}`; PUT `{walletId:UUID}` elegível no provedor |
-| GET/PUT `/billing/plan` | Treinador: `{plan}`; PUT `{name,amountCents:int,active}` |
-| GET `/billing/plans?coachId=UUID` | Planos ativos de treinadores com conta ativa e aprovação vigente; aprovação vencida ou conta encerrada não aparece |
-| PATCH `/admin/billing/settings` | Admin `{commissionBps:0..5000,graceDays:0..30}`; auditado |
-| POST `/billing/checkout` | Atleta `{contractId}`; `{subscription}` com checkout hospedado; academic retorna indisponibilidade |
-| GET `/billing/summary` | `BillingSummary` direto: assinaturas, pagamentos e totais |
-| POST `/billing/subscriptions/:id/cancel` | `{reason}`; intenção/confirmado/periodo pago preservados |
-| POST `/billing/webhook` | Evento Asaas com `id`, `event`, `dateCreated` e cabeçalho `asaas-access-token`; aceita com `200 {received:true}` quando modo e credencial estão válidos |
-| GET `/admin/billing/jobs` | Admin consulta filas e eventos financeiros |
-| POST `/admin/billing/reconcile` | Admin inicia conciliação sob auditoria |
+| GET `/billing/config` | Sessão autenticada -> 200 `BillingConfig` sem segredos (`mode`, `environment`, `available`, `commissionBps`, `graceDays`) |
+| GET/PUT `/billing/wallet` | Treinador: GET 200 `{wallet:null\|BillingWallet}`; PUT `{walletId:UUID}` 200 `{wallet}` |
+| GET/PUT `/billing/plan` | Treinador: GET 200 `{plan:null\|BillingPlan}`; PUT `{name,amountCents,active}` 200 `{plan}` |
+| GET `/billing/plans?coachId=UUID` | Sessão autenticada -> 200 `{plans}` ativos de treinadores com conta ativa e aprovação vigente |
+| PATCH `/admin/billing/settings` | Admin `{commissionBps:0..5000,graceDays:0..30}` -> 200 `{config}` auditado |
+| POST `/billing/checkout` | Atleta `{contractId}` -> 200 `{subscription}` com URL hospedada; `409` (`CONTRACT_STATE`, `UNAVAILABLE_COACH`, `PLAN_UNAVAILABLE`), `502` (`CHECKOUT_REFUSED`, `CHECKOUT_UNCERTAIN`) ou `503 BILLING_DISABLED` no modo acadêmico |
+| GET `/billing/summary` | 200 `BillingSummary` (`{subscriptions,payments,totals}`) |
+| POST `/billing/subscriptions/:id/cancel` | `{reason}` -> 200 `{subscription}` preservando período pago |
+| POST `/billing/webhook` | Evento Asaas (`id`, `event`, `dateCreated`) + cabeçalho `asaas-access-token` (`webhookToken`) -> 200 `{received:true}` ou `503` no modo acadêmico |
+| GET `/admin/billing/jobs` | Admin -> 200 `{jobs,pendingEvents}` sem payload sensível |
+| POST `/admin/billing/reconcile` | Admin -> 200 `{ok:true}` sob auditoria |
 
-API key Asaas somente no servidor. Webhook é protegido por token configurado distinto da API key, com comparação em tempo constante; não há alegação de assinatura HMAC fornecida pelo Asaas. Evento tem ID único, payload minimizado e processamento persistido. Partes calculadas sobre valor líquido são estimativas de participação; eventos de split são registros próprios e não certificam liquidação bancária. Teste HTTP controlado não equivale a sandbox real.
+A API key do Asaas existe apenas no servidor. O webhook exige token dedicado em `asaas-access-token` verificado em tempo constante (sem alegar assinatura HMAC inexistente no provedor), descarta atributos de cartão/CPF via schema estrito e registra idempotência por `id`. Em caso de timeout (`502 CHECKOUT_UNCERTAIN`), consulte o resumo e a conciliação antes de nova tentativa.
 
 ## Privacidade e Termos
 
-GET `/privacy/policy` é público e retorna `{policy:{version,text,retention}, document:PRIVACY_POLICY_DOCUMENT, terms:TERMS_OF_SERVICE_DOCUMENT}`. GET `/privacy/terms` é público e retorna `{terms:TERMS_OF_SERVICE_DOCUMENT}`. GET `/privacy/consents` retorna consentimentos do titular; PUT `{purpose:'performance'|'health'|'communications',granted:boolean}` registra versão/histórico e revogação. Saúde é eliminada conforme o fluxo de revogação. Mídias de performance perdem acesso na API após confirmar a alteração, e a exclusão física pendente pode ser retomada pelo agendador. GET/PUT `/privacy/health` usa `{notes,heightCm?,weightKg?}`, exige consentimento para gravar e cifra payload. GET `/privacy/export` retorna JSON só do titular (incluindo perfil, verificações submetidas, vínculos, treinos, execuções, saúde, consentimentos/histórico, mídias, feedbacks de mídia descriptografados, mensagens próprias, avaliações/respostas, consultorias, notificações e resumo financeiro), sem hashes/tokens. A exportação inclui denúncias enviadas e caminhos autenticados para download de anexos próprios ativos. POST `/privacy/delete {password}` reautentica, confere financeiro (registrando `status='retained-financial'` em `privacy_requests` caso retido com 409), elimina/anonimiza dados (inclusive `qualification`, `price`, `budget` e `media_feedback`), invalida sessões e limpa o cookie `la_session`. GET `/admin/privacy/requests` mostra pedidos/resultado a administrador; DTO usa os nomes SQL `user_id`, `requested_at`, `completed_at`.
+- `GET /privacy/policy` (público): retorna `200 {policy:{version,text,retention}, document:PRIVACY_POLICY_DOCUMENT, terms:TERMS_OF_SERVICE_DOCUMENT}`.
+- `GET /privacy/terms` (público): retorna `200 {terms:TERMS_OF_SERVICE_DOCUMENT}`.
+- `GET /privacy/consents` e `PUT /privacy/consents`: consultam e atualizam `{purpose:'performance'|'health'|'communications',granted:boolean}` com histórico em `consent_history`. Revogar `health` apaga `private_health`; revogar `performance` bloqueia imediatamente novos acessos na API e enfileira a remoção física dos objetos e partes S3.
+- `GET /privacy/health` e `PUT /privacy/health`: lê/grava `{notes,heightCm?,weightKg?}` cifrado em repouso e isolado por RLS, exigindo consentimento ativo (`403 CONSENT_REQUIRED` caso ausente).
+- `GET /privacy/export`: retorna `200` com pacote JSON estruturado exclusivo do titular (perfil, verificações, vínculos, treinos, execuções, saúde decifrada, consentimentos e histórico, mídias com `downloadPath`, feedbacks decifrados, mensagens enviadas, avaliações, respostas, denúncias, consultorias, notificações e resumo financeiro), sem hashes ou segredos.
+- `POST /privacy/delete`: exige `{password}`, reautentica sob trava, registra `status='retained-financial'` com `409 FINANCIAL_RETENTION` se houver assinatura não encerrada, ou anonimiza/elimina dados privados, invalida sessões, limpa `la_session` e retorna `200 {ok:true}`.
+- `GET /admin/privacy/requests`: exclusivo para administrador; retorna `200 {requests}` com os campos SQL `id`, `user_id`, `status`, `requested_at`, `completed_at`, `pending_objects` e `cleanup_attempts`.
 
 ## Rotas de operação
 
-`GET /api/internal/jobs` dispara tarefas em segundo plano sob trava. `GET /api/internal/queues` acompanha a saúde da fila de e-mail e pode retornar `503`. Ambas usam credencial de serviço exclusiva, configurada no servidor e no agendador. Essas rotas ficam fora da especificação pública e a credencial é distinta da sessão nativa e do token Asaas. [Operação do Neon e filas](../operacao/neon.md) · [Serviços externos](../operacao/servicos-externos.md)
+`GET /api/internal/jobs` dispara tarefas de manutenção sob trava distribuída e `GET /api/internal/queues` verifica a saúde da fila de e-mail (podendo responder `503`). Ambas exigem credencial exclusiva de serviço (`CRON_SECRET`), separada de sessões de usuário e do token Asaas, e permanecem omitidas da especificação pública OpenAPI. [Operação do Neon e filas](../operacao/neon.md) · [Serviços externos](../operacao/servicos-externos.md)
 
 ## Atualização e validação do contrato
 
-Rode `pnpm api:export` para exportar a especificação da aplicação e `pnpm docs:check` para verificar links e consistência com as sequências. A suíte do contrato compara o arquivo versionado com o JSON servido nos dois caminhos do Swagger e da API. [Teste do OpenAPI](../../tests/unit/openapi-document.test.ts) · [Especificação oficial OpenAPI 3.0.3](https://spec.openapis.org/oas/v3.0.3.html)
+Execute `pnpm api:export` para regenerar `docs/api/openapi.json` e `pnpm docs:check` para validar links relativos, presença dos endpoints críticos e aderência aos diagramas de sequência. A suíte automatizada compara o arquivo versionado com `/api/openapi.json` e `/api/docs/json` e verifica integridade de esquemas, resumos, tipos MIME e segurança. [Teste do OpenAPI](../../tests/unit/openapi-document.test.ts) · [Especificação oficial OpenAPI 3.0.3](https://spec.openapis.org/oas/v3.0.3.html)
 
 ## Fontes dos provedores
 
-[Asaas Checkout](https://docs.asaas.com/docs/introdu%C3%A7%C3%A3o-1), [webhooks](https://docs.asaas.com/docs/about-webhooks), [Google Calendar Events insert](https://developers.google.com/workspace/calendar/api/v3/reference/events/insert), [Expo SecureStore](https://docs.expo.dev/versions/latest/sdk/securestore/), [Mailpit](https://mailpit.axllent.org/docs/), [SeaweedFS S3](https://github.com/seaweedfs/seaweedfs/blob/master/weed/command/s3.go). Configuração externa permanece responsabilidade do proprietário; testes não enviam convites nem cobram terceiros.
+[Asaas Checkout](https://docs.asaas.com/docs/introdu%C3%A7%C3%A3o-1), [webhooks](https://docs.asaas.com/docs/about-webhooks), [Google Calendar Events insert](https://developers.google.com/workspace/calendar/api/v3/reference/events/insert), [Expo SecureStore](https://docs.expo.dev/versions/latest/sdk/securestore/), [Mailpit](https://mailpit.axllent.org/docs/), [SeaweedFS S3](https://github.com/seaweedfs/seaweedfs/blob/master/weed/command/s3.go). Configuração externa permanece sob responsabilidade do proprietário do ambiente; as suítes automatizadas não enviam convites reais nem cobram terceiros.
 
 ## Elegibilidade profissional nas operações
 
-Novo vínculo exige treinador com conta ativa e aprovação vigente. Aceitar pedido antigo revalida a validade profissional. Checkout revalida essas condições antes de retornar ou criar uma assinatura; caso contrário responde `409 UNAVAILABLE_COACH` sem iniciar cobrança. O catálogo de planos também exclui contas desativadas e aprovações vencidas.
+Solicitar vínculo exige treinador com conta ativa e aprovação vigente. Aceitar solicitação pendente revalida o estado e o prazo da aprovação profissional (`403 UNVERIFIED` se expirado ou suspenso). O checkout revalida essas condições antes de criar ou retornar assinatura, respondendo `409 UNAVAILABLE_COACH` sem iniciar cobrança caso o profissional esteja inelegível. O catálogo `GET /billing/plans` também filtra contas desativadas e aprovações vencidas.

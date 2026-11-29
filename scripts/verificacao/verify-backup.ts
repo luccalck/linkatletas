@@ -7,12 +7,15 @@ import {
   CreateBucketCommand,
   PutObjectCommand,
   GetObjectCommand,
+  HeadObjectCommand,
 } from '@aws-sdk/client-s3'
 import { createPool } from '../../server/db/pool.js'
 import { migrate } from '../../server/db/migrate.js'
 import { encryptPrivate, decryptPrivate } from '../../server/shared/crypto.js'
 import { hashPassword } from '../../server/shared/security.js'
 import { containerText, databaseUser, sha256 } from '../banco/backup-shared.js'
+import { applyPrivacyReplay, collectPrivacyReplay } from '../banco/privacy-replay.js'
+import { completePrivacyRequests, processPrivacyMediaCleanup } from '../../server/modules/privacy/media-cleanup.js'
 
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12)
 const source = `backup_source_${suffix}_test`,
@@ -33,9 +36,11 @@ await containerText(['createdb', '-U', databaseUser(), target])
 const pool = createPool(sourceUrl.toString())
 const objectId = randomUUID(),
   objectKey = `private/${objectId}`
+const performanceId = randomUUID()
+const performanceKey = `private/${performanceId}`
 const privateText = 'Documento fictício de teste: informação privada de backup.'
 const encrypted = encryptPrivate(privateText)
-const storage = new S3Client({
+const storageConfig = {
   region: process.env.S3_REGION ?? 'us-east-1',
   endpoint: process.env.S3_ENDPOINT ?? 'http://127.0.0.1:8333',
   forcePathStyle: true,
@@ -44,7 +49,8 @@ const storage = new S3Client({
     secretAccessKey:
       process.env.S3_SECRET_KEY ?? 'local-only-change-in-production',
   },
-})
+}
+const storage = new S3Client(storageConfig)
 async function run(file: string, args: string[], env: Record<string, string>) {
   const child = spawn(process.execPath, ['--import', 'tsx', file, ...args], {
     env: { ...process.env, ...env },
@@ -88,11 +94,22 @@ try {
     `INSERT INTO media(id,owner_id,purpose,resource_id,name,mime_type,size,object_key) VALUES($1,$2,'verification',$2,'fixture.pdf','application/pdf',$3,$4)`,
     [objectId, user.id, Buffer.byteLength(privateText), objectKey],
   )
+  const athlete = (await pool.query<{ id: string }>(
+    "INSERT INTO users(name,email,password_hash,role) VALUES($1,$2,$3,'athlete') RETURNING id",
+    ['Atleta ficticio', `athlete-${suffix}@example.invalid`, 'fixture'],
+  )).rows[0]
+  await pool.query("INSERT INTO consents(user_id,purpose,granted,version) VALUES($1,'performance',true,'fixture')", [athlete.id])
+  await pool.query(
+    "INSERT INTO media(id,owner_id,purpose,resource_id,name,mime_type,size,object_key) VALUES($1,$2,'performance',$2,'fixture.mp4','video/mp4',$3,$4)",
+    [performanceId, athlete.id, Buffer.byteLength(privateText), performanceKey],
+  )
   await storage.send(new CreateBucketCommand({ Bucket: bucket }))
   await storage.send(
     new PutObjectCommand({ Bucket: bucket, Key: objectKey, Body: encrypted }),
   )
+  await storage.send(new PutObjectCommand({ Bucket: bucket, Key: performanceKey, Body: encrypted }))
   const directory = `verified-${suffix}`
+  const snapshot = (await pool.query<{ observed: Date }>('SELECT now() AS observed')).rows[0].observed.toISOString()
   const backup = await run('scripts/banco/backup.ts', [directory], {
     BACKUP_DB_NAME: source,
     S3_BUCKET: bucket,
@@ -123,6 +140,53 @@ try {
     )
     if (encryptedDump.includes(Buffer.from(privateText)))
       throw new Error('Texto privado presente no backup cifrado.')
+    await pool.query('UPDATE users SET disabled_at=now() WHERE id=$1', [user.id])
+    await pool.query(
+      "INSERT INTO consent_history(user_id,purpose,granted,version) VALUES($1,'performance',false,'fixture')",
+      [athlete.id],
+    )
+    const journal = await collectPrivacyReplay(pool, snapshot)
+    const cutoff = journal.observedThrough
+    const olderSource = await collectPrivacyReplay(pool, snapshot, snapshot)
+    const refusedIncompleteSource = await applyPrivacyReplay(restored, olderSource, snapshot, cutoff)
+      .then(() => false, (error: Error) => error.message.includes('ponto de corte'))
+    if (!refusedIncompleteSource) throw new Error('Copia sem cobertura foi aceita na reaplicacao.')
+    if (await applyPrivacyReplay(restored, journal, snapshot, cutoff) !== 2)
+      throw new Error('Pedido posterior ao snapshot nao foi encontrado.')
+    await applyPrivacyReplay(restored, journal, snapshot, cutoff)
+    const isolatedFailure = {
+      async send() { throw new Error('Falha de armazenamento simulada.') },
+      destroy() {},
+    } as unknown as S3Client
+    const deferred = await processPrivacyMediaCleanup(restored, () => isolatedFailure, targetBucket)
+    if (deferred.deferred !== 2)
+      throw new Error('A falha de armazenamento nao foi registrada para retomada.')
+    await completePrivacyRequests(restored)
+    const pending = await restored.query("SELECT id FROM privacy_requests WHERE user_id=$1 AND status='pending'", [user.id])
+    if (pending.rowCount !== 1)
+      throw new Error('Pedido de privacidade deveria permanecer pendente.')
+    await restored.query('UPDATE privacy_media_cleanup SET next_attempt_at=now()')
+    const retry = await processPrivacyMediaCleanup(restored, () => new S3Client(storageConfig), targetBucket)
+    if (retry.removed !== 2) throw new Error('A retomada nao eliminou os objetos restaurados.')
+    await completePrivacyRequests(restored)
+    const confirmed = await restored.query(
+      "SELECT 1 FROM users u JOIN privacy_requests r ON r.user_id=u.id WHERE u.id=$1 AND u.disabled_at IS NOT NULL AND r.status='completed' AND NOT EXISTS (SELECT 1 FROM private_health h WHERE h.user_id=u.id)",
+      [user.id],
+    )
+    if (confirmed.rowCount !== 1) throw new Error('Conta ou dados privados sobreviveram a reaplicacao.')
+    const revoked = await restored.query(
+      "SELECT 1 FROM consents c JOIN media m ON m.owner_id=c.user_id WHERE c.user_id=$1 AND c.purpose='performance' AND NOT c.granted AND m.id=$2 AND m.deleted_at IS NOT NULL",
+      [athlete.id, performanceId],
+    )
+    if (revoked.rowCount !== 1) throw new Error('Midia revogada seguiu ativa na restauracao.')
+    for (const key of [objectKey, performanceKey]) {
+      const onStorage = await storage.send(new HeadObjectCommand({ Bucket: targetBucket, Key: key }))
+        .then(() => true, (error: { $metadata?: { httpStatusCode?: number } }) => {
+          if (error.$metadata?.httpStatusCode === 404) return false
+          throw error
+        })
+      if (onStorage) throw new Error('Objeto excluido segue disponivel no armazenamento de teste.')
+    }
     const evidence = {
       date: new Date().toISOString(),
       source,
@@ -132,6 +196,10 @@ try {
       privateFieldRoundtrip: true,
       mediaRoundtrip: true,
       dumpPlaintextAbsent: true,
+      privacyReplayVerified: true,
+      performanceRevocationReplayVerified: true,
+      incompleteReplaySourceRejected: true,
+      privacyCleanupRetryVerified: true,
       encryptedObjectSha256: sha256(bytes),
       testDatabasesPreserved: true,
       consistency:

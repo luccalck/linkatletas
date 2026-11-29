@@ -1,9 +1,9 @@
 # Requisitos do projeto
 
-- [ERS-LinkAtletas.pdf](ERS-LinkAtletas.pdf): documento oficial fornecido pela equipe; versão 2.6. Não há outras versões da ERS nesta pasta.
-- [backlog.md](backlog.md): prioridades, implementação e evoluções ainda dependentes de validação.
-- [rastreabilidade.md](rastreabilidade.md): relação de requisitos, implementação, testes e unidades curriculares.
+- [ERS-LinkAtletas.pdf](ERS-LinkAtletas.pdf): especificação oficial de requisitos de software (ERS) da equipe; único PDF canônico nesta pasta.
+- [backlog.md](backlog.md): backlog final da Sprint 3 com itens concluídos (`F01`–`F11`, `A01`–`A03` e núcleo do MVP), itens retirados ou substituídos com justificativa e evoluções futuras priorizadas.
+- [rastreabilidade.md](rastreabilidade.md): relação entre requisitos (`RF`, `RNF`, `RN`), módulos de código, testes, evidências e Unidades Curriculares.
 
-A ERS estabelece os requisitos; código e evidências demonstram o que foi implementado e verificado. O backlog não substitui o documento oficial.
+A ERS estabelece os requisitos formais; o código e o [relatório de testes](../evidencias/relatorio-testes.md) demonstram o que foi implementado e verificado na versão candidata.
 
 [Documentação](../README.md)

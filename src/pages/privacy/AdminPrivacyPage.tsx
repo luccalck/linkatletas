@@ -34,7 +34,7 @@ export function AdminPrivacyPage() {
           <h3>Fila e histórico de solicitações</h3>
           <p>
             O agendador retoma a limpeza dos arquivos quando o armazenamento falha.
-            Quando houver retencao financeira, o titular deve repetir o pedido apos a conciliacao.
+            Quando houver retenção financeira, o titular deve repetir o pedido após a conciliação.
           </p>
           {remote.data?.requests.map((r) => (
             <article className="live-row" key={r.id}>

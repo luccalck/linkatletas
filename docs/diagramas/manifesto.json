@@ -59,11 +59,11 @@
     },
     {
       "source": "sequencia-autenticacao.mmd",
-      "sourceSha256": "f04125b27b958ab40d97a98814d18727fc9099496b5e5963377bd917b99d16ff",
+      "sourceSha256": "50674c247be71511dfd8f841f901b2e9e78a1493c36bbb57ba6b364f1426d703",
       "svg": "sequencia-autenticacao.svg",
-      "svgSha256": "171a8c17c782dc51b7e98a7a378143ba98d8e44b0f8522b428ddc1727fbb7c49",
+      "svgSha256": "2b513ac04fdad8dcc674705aae97757b9c260dd5d163fc6287af07dcf3c1bd03",
       "png": "sequencia-autenticacao.png",
-      "pngSha256": "a294ee52fff7a2c6dd7b712729330f7a1fb84656671fab59b3bf00f1cfcf4a1b"
+      "pngSha256": "999cc356fb4fd6a0da75dc6f095b15f16eb6f2055e73760cfd23249349845b7b"
     },
     {
       "source": "sequencia-contratacao.mmd",

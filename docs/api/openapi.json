@@ -321,11 +321,16 @@
                     ]
                   },
                   "termsAccepted": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
                   },
                   "termsVersion": {
                     "type": "string",
-                    "maxLength": 40
+                    "maxLength": 40,
+                    "example": "2026-11-27",
+                    "description": "Versao exibida no formulario e exigida pela API."
                   }
                 },
                 "required": [
@@ -333,7 +338,8 @@
                   "password",
                   "name",
                   "role",
-                  "termsAccepted"
+                  "termsAccepted",
+                  "termsVersion"
                 ],
                 "additionalProperties": false
               }
@@ -386,6 +392,14 @@
                   ],
                   "additionalProperties": true,
                   "description": "Recurso criado."
+                }
+              }
+            },
+            "headers": {
+              "Set-Cookie": {
+                "description": "Cookie de sessao HttpOnly, SameSite=Lax e Secure em HTTPS.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -614,7 +628,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Cadastro de atleta ou treinador. O aceite dos Termos e os consentimentos opcionais sao registrados separadamente."
       }
     },
     "/api/auth/login": {
@@ -697,6 +712,14 @@
                   ],
                   "additionalProperties": true,
                   "description": "Operação concluída."
+                }
+              }
+            },
+            "headers": {
+              "Set-Cookie": {
+                "description": "Cookie de sessao HttpOnly, SameSite=Lax e Secure em HTTPS.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -965,11 +988,16 @@
                     ]
                   },
                   "termsAccepted": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
                   },
                   "termsVersion": {
                     "type": "string",
-                    "maxLength": 40
+                    "maxLength": 40,
+                    "example": "2026-11-27",
+                    "description": "Versao exibida no formulario e exigida pela API."
                   }
                 },
                 "required": [
@@ -977,7 +1005,8 @@
                   "password",
                   "name",
                   "role",
-                  "termsAccepted"
+                  "termsAccepted",
+                  "termsVersion"
                 ],
                 "additionalProperties": false
               }
@@ -986,6 +1015,61 @@
         },
         "security": [],
         "responses": {
+          "201": {
+            "description": "Sessao Bearer emitida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string",
+                          "format": "email"
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "athlete",
+                            "coach",
+                            "admin"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "email",
+                        "role"
+                      ]
+                    },
+                    "token": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "user",
+                    "token",
+                    "expiresAt"
+                  ]
+                }
+              }
+            }
+          },
           "400": {
             "description": "Default Response",
             "content": {
@@ -1209,19 +1293,9 @@
                 }
               }
             }
-          },
-          "2XX": {
-            "description": "Default Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
           }
-        }
+        },
+        "description": "Cadastro de atleta ou treinador. O aceite dos Termos e os consentimentos opcionais sao registrados separadamente."
       }
     },
     "/api/auth/native/login": {
@@ -1260,6 +1334,61 @@
         },
         "security": [],
         "responses": {
+          "200": {
+            "description": "Sessao Bearer emitida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string",
+                          "format": "email"
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "athlete",
+                            "coach",
+                            "admin"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "email",
+                        "role"
+                      ]
+                    },
+                    "token": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "user",
+                    "token",
+                    "expiresAt"
+                  ]
+                }
+              }
+            }
+          },
           "400": {
             "description": "Default Response",
             "content": {
@@ -1483,17 +1612,6 @@
                 }
               }
             }
-          },
-          "2XX": {
-            "description": "Default Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
           }
         }
       }
@@ -1504,7 +1622,15 @@
         "tags": [
           "Autenticação"
         ],
-        "security": [],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          },
+          {}
+        ],
         "responses": {
           "200": {
             "description": "Operação concluída.",
@@ -1779,7 +1905,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Retorna HTTP 200 com user nulo quando nao ha sessao ativa."
       }
     },
     "/api/auth/logout": {
@@ -7650,13 +7777,14 @@
                   },
                   "metrics": {
                     "type": "object",
-                    "propertyNames": {
+                    "additionalProperties": {
+                      "type": "number"
+                    },
+                    "x-propertyNames": {
                       "type": "string",
                       "maxLength": 50
                     },
-                    "additionalProperties": {
-                      "type": "number"
-                    }
+                    "description": "As chaves do mapa devem ter ate 50 caracteres e existir no catalogo da modalidade."
                   }
                 },
                 "required": [
@@ -12201,8 +12329,9 @@
                   },
                   "size": {
                     "type": "integer",
-                    "exclusiveMinimum": 0,
-                    "maximum": 52428800
+                    "exclusiveMinimum": true,
+                    "maximum": 52428800,
+                    "minimum": 0
                   }
                 },
                 "required": [
@@ -12218,13 +12347,42 @@
           }
         },
         "responses": {
-          "2XX": {
-            "description": "Default Response",
+          "201": {
+            "description": "Sessao de upload criada.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "properties": {
+                    "upload": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "partSize": {
+                          "type": "integer"
+                        },
+                        "parts": {
+                          "type": "integer"
+                        },
+                        "expiresAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "partSize",
+                        "parts",
+                        "expiresAt"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "upload"
+                  ]
                 }
               }
             }
@@ -12239,31 +12397,165 @@
         ],
         "parameters": [
           {
-            "schema": {
-              "type": "string"
-            },
-            "in": "path",
             "name": "id",
-            "required": true
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           },
           {
-            "schema": {
-              "type": "string"
-            },
-            "in": "path",
             "name": "part",
-            "required": true
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16
+            }
           }
         ],
         "responses": {
-          "2XX": {
-            "description": "Default Response",
+          "200": {
+            "description": "Parte registrada.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
                 }
+              }
+            }
+          },
+          "400": {
+            "description": "Parte ou tamanho invalido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessao exigida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Sessao de upload indisponivel.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Upload ja concluido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Parte acima de 3 MiB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
               }
             }
           }
@@ -12316,13 +12608,21 @@
           }
         ],
         "responses": {
-          "2XX": {
-            "description": "Default Response",
+          "201": {
+            "description": "Midia finalizada ou reapresentada em nova tentativa.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "properties": {
+                    "media": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "required": [
+                    "media"
+                  ]
                 }
               }
             }
@@ -12336,14 +12636,110 @@
           "Arquivos privados"
         ],
         "responses": {
-          "2XX": {
-            "description": "Default Response",
+          "201": {
+            "description": "Arquivo privado registrado.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "properties": {
+                    "media": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "required": [
+                    "media"
+                  ]
                 }
+              }
+            }
+          },
+          "413": {
+            "description": "Arquivo acima do limite.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de operacoes de midia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "purpose",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "verification",
+                "instruction",
+                "performance",
+                "message"
+              ]
+            }
+          },
+          {
+            "name": "resourceId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
               }
             }
           }
@@ -12365,7 +12761,18 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "resourceId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
       }
     },
     "/api/media/{id}/accessibility": {
@@ -12683,15 +13090,201 @@
         ],
         "parameters": [
           {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Range",
+            "in": "header",
+            "required": false,
             "schema": {
               "type": "string"
             },
-            "in": "path",
-            "name": "id",
-            "required": true
+            "example": "bytes=0-1023"
           }
         ],
-        "responses": {}
+        "responses": {
+          "200": {
+            "description": "Arquivo completo, com o tipo MIME original.",
+            "headers": {
+              "Accept-Ranges": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "bytes"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "video/mp4": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "video/webm": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "206": {
+            "description": "Faixa solicitada do arquivo.",
+            "headers": {
+              "Content-Range": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "video/mp4": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "video/webm": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Identificador invalido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessao exigida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Arquivo ausente ou fora do acesso autorizado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "416": {
+            "description": "Faixa invalida, com resposta sem corpo.",
+            "headers": {
+              "Content-Range": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/media/{id}": {
@@ -12790,6 +13383,26 @@
             "in": "path",
             "name": "id",
             "required": true
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
           }
         ],
         "responses": {
@@ -14341,7 +14954,18 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "coachId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
       },
       "post": {
         "summary": "Avaliar vínculo ativo após período mínimo",
@@ -17662,7 +18286,18 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "coachId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
       }
     },
     "/api/admin/billing/settings": {
@@ -17770,6 +18405,28 @@
                 "schema": {
                   "type": "object",
                   "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Checkout externo indisponivel no modo academico.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ]
                 }
               }
             }
@@ -17885,24 +18542,374 @@
         ],
         "responses": {
           "200": {
-            "description": "Default Response",
+            "description": "Evento aceito para processamento.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "properties": {
+                    "received": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "received"
+                  ]
                 }
               }
             }
           },
-          "201": {
-            "description": "Default Response",
+          "400": {
+            "description": "Evento invalido.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ]
                 }
+              }
+            }
+          },
+          "401": {
+            "description": "Notificacao nao autenticada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisicoes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Modo academico sem processamento externo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  "event": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "dateCreated": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 50
+                  },
+                  "payment": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "externalReference": {
+                        "nullable": true,
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "status": {
+                        "type": "string",
+                        "maxLength": 100
+                      },
+                      "subscription": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "customer": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "value": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "netValue": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "dueDate": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "paymentDate": {
+                        "nullable": true,
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "confirmedDate": {
+                        "nullable": true,
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "deleted": {
+                        "type": "boolean"
+                      },
+                      "split": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "maxLength": 200
+                            },
+                            "walletId": {
+                              "type": "string",
+                              "maxLength": 200
+                            },
+                            "status": {
+                              "type": "string",
+                              "maxLength": 100
+                            },
+                            "fixedValue": {
+                              "nullable": true,
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "percentualValue": {
+                              "nullable": true,
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 100
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "walletId",
+                            "status"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "id"
+                    ]
+                  },
+                  "subscription": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "externalReference": {
+                        "nullable": true,
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "status": {
+                        "type": "string",
+                        "maxLength": 100
+                      },
+                      "subscription": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "customer": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "value": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "netValue": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "dueDate": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "paymentDate": {
+                        "nullable": true,
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "confirmedDate": {
+                        "nullable": true,
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "deleted": {
+                        "type": "boolean"
+                      },
+                      "split": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "maxLength": 200
+                            },
+                            "walletId": {
+                              "type": "string",
+                              "maxLength": 200
+                            },
+                            "status": {
+                              "type": "string",
+                              "maxLength": 100
+                            },
+                            "fixedValue": {
+                              "nullable": true,
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "percentualValue": {
+                              "nullable": true,
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 100
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "walletId",
+                            "status"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "id"
+                    ]
+                  },
+                  "checkout": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "externalReference": {
+                        "nullable": true,
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "customer": {
+                        "nullable": true,
+                        "type": "string",
+                        "maxLength": 200
+                      }
+                    },
+                    "required": [
+                      "id"
+                    ]
+                  },
+                  "additionalInfo": {
+                    "type": "object",
+                    "properties": {
+                      "splitId": {
+                        "type": "string",
+                        "maxLength": 200
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "event",
+                  "dateCreated"
+                ]
               }
             }
           }

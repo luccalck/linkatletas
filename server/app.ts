@@ -18,6 +18,7 @@ import { contractsRoutes } from './modules/training/contracts.js'
 import { workoutsRoutes } from './modules/training/workouts.js'
 import type { AppUser } from '../shared/contracts.js'
 import { installResponseDocs } from './shared/openapi.js'
+import { describeOpenApi } from './shared/openapi-document.js'
 import { platformRoutes } from './modules/privacy/routes.js'
 import { mediaRoutes } from './modules/media/routes.js'
 import { interactionsRoutes } from './modules/interactions/routes.js'
@@ -69,6 +70,7 @@ export async function buildApp(
   })
   await app.register(rateLimit, { global: false })
   await app.register(swagger, {
+    transformObject: describeOpenApi,
     openapi: {
       info: {
         title: 'LinkAtletas — API ampliada',

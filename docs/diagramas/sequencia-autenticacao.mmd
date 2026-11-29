@@ -27,4 +27,4 @@ sequenceDiagram
   end
   W->>API: GET /auth/session
   API->>DB: Validar sessao e papel
-  API-->>W: Usuario autenticado ou 401
+  API-->>W: HTTP 200 com usuario ou null

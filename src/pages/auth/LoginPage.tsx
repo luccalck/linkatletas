@@ -205,15 +205,17 @@ export function LoginPage() {
                     required
                   />
                   <span>
-                    Li e aceito os{' '}
-                    <Link className="live-link" to="/termos">
-                      Termos de Serviço
-                    </Link>{' '}
-                    e declaro ciência da{' '}
-                    <Link className="live-link" to="/privacidade">
-                      Política de Privacidade
-                    </Link>
-                    .
+                    <span>
+                      Li e aceito os{' '}
+                      <Link className="live-link" to="/termos">
+                        Termos de Serviço
+                      </Link>{' '}
+                      e declaro ciência da{' '}
+                      <Link className="live-link" to="/privacidade">
+                        Política de Privacidade
+                      </Link>
+                      .
+                    </span>
                     <small>
                       Consentimentos opcionais (saúde, vídeos de performance e
                       comunicações) não são incluídos neste aceite e permanecem

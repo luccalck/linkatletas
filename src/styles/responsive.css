@@ -7,7 +7,7 @@
   .landing .public-header { width: 100%; padding-inline: 22px; background: rgba(10, 17, 15, .9); }
   .landing .public-header nav { display: none; }
   .landing .public-header nav.open { display: grid; position: absolute; top: 82px; left: 0; right: 0; margin: 0; padding: 18px; gap: 0; background: var(--ink); border: 1px solid var(--line); border-radius: 12px; }
-  .landing .public-header nav a { display: flex; align-items: center; min-height: 44px; }
+  .landing .public-header nav a, .landing .public-header nav a.nav-mobile-login { display: flex; align-items: center; min-height: 44px; }
   .landing .public-header__actions > .button { display: none; }
   .landing .menu-toggle { display: grid; place-items: center; min-width: 44px; min-height: 44px; border: 0; background: transparent; color: inherit; }
   .landing .benefit-grid, .landing .journey__grid, .landing .coach-band__grid, .landing .faq__grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }

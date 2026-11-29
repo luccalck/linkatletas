@@ -81,7 +81,7 @@ export const PRIVACY_POLICY_SUMMARY = {
   version: privacyPolicyVersion,
   text: 'O LinkAtletas coleta apenas os dados necessários para autenticação, perfil esportivo, conferência manual de CREF por administrador, gestão de vínculos, prescrição/execução de treinos, mensagens, consultorias e avaliações. Dados privados de saúde (isolados por titular no banco), vídeos de performance e comunicações não transacionais dependem de consentimento específico e separado dos Termos de Serviço. Não coletamos CPF nem dados de cartão na plataforma, não utilizamos pixels de publicidade ou analytics de rastreamento, e recursos externos opcionais do Google permanecem desativados até escolha explícita do usuário.',
   retention:
-    'Demonstracao academica (SENAI, ADS, SAGA 12871). O titular autenticado pode exportar dados em JSON, revogar consentimentos e solicitar o encerramento com a senha atual. A revogacao de performance interrompe o acesso assim que a alteracao e confirmada. Os arquivos sao eliminados do armazenamento em segundo plano, com novas tentativas em caso de falha. O encerramento revoga sessoes e tokens, elimina dados privados e anonimiza conta e perfil. Referencias minimas de contratos, registros financeiros conciliados e trilhas de auditoria seguem a retencao aplicavel. Backups cifrados tem retencao de sete dias.',
+    'Demonstração acadêmica (SENAI, ADS, SAGA 12871). O titular autenticado pode exportar dados em JSON, revogar consentimentos e solicitar o encerramento com a senha atual. A revogação de performance interrompe o acesso assim que a alteração é confirmada. Os arquivos são eliminados do armazenamento em segundo plano, com novas tentativas em caso de falha. O encerramento revoga sessões e tokens, elimina dados privados e anonimiza conta e perfil. Referências mínimas de contratos, registros financeiros conciliados e trilhas de auditoria seguem a retenção aplicável. Backups cifrados têm retenção de sete dias.',
 }
 
 export const PRIVACY_POLICY_DOCUMENT: LegalDocument = {
@@ -89,7 +89,7 @@ export const PRIVACY_POLICY_DOCUMENT: LegalDocument = {
   updatedAt: '28/11/2026',
   title: 'Política de Privacidade e Proteção de Dados (LGPD)',
   summary:
-    'Como o projeto academico LinkAtletas coleta, usa, protege, compartilha e elimina dados pessoais.',
+    'Como o projeto acadêmico LinkAtletas coleta, usa, protege, compartilha e elimina dados pessoais.',
   sections: [
     {
       id: 'identificacao',
@@ -97,7 +97,7 @@ export const PRIVACY_POLICY_DOCUMENT: LegalDocument = {
       paragraphs: [
         `${ACADEMIC_IDENTIFICATION.projectName} é um ${ACADEMIC_IDENTIFICATION.nature}, desenvolvido na ${ACADEMIC_IDENTIFICATION.institution} pela ${ACADEMIC_IDENTIFICATION.team}, atendendo à ${ACADEMIC_IDENTIFICATION.demand}.`,
         ACADEMIC_IDENTIFICATION.commercialStatus,
-        'A area autenticada de Privacidade oferece exportacao, gestao de preferencias e encerramento de conta. A equipe ainda precisa definir o canal de atendimento fora da conta e verificar a necessidade de designar um encarregado.',
+        'A área autenticada de Privacidade oferece exportação, gestão de preferências e encerramento de conta. A equipe ainda precisa definir o canal de atendimento fora da conta e verificar a necessidade de designar um encarregado.',
       ],
     },
     {
@@ -154,11 +154,11 @@ export const PRIVACY_POLICY_DOCUMENT: LegalDocument = {
         PRIVACY_POLICY_SUMMARY.retention,
       ],
       items: [
-        'A exportacao JSON inclui os registros disponibilizados ao titular, como denuncias de avaliacoes que enviou e a lista dos seus anexos ativos. O download de cada anexo exige sessao ativa e as permissoes aplicaveis. Conteudos de outras pessoas e registros de acesso restrito exigem analise individual.',
+        'A exportação JSON inclui os registros disponibilizados ao titular, como denúncias de avaliações que enviou e a lista dos seus anexos ativos. O download de cada anexo exige sessão ativa e as permissões aplicáveis. Conteúdos de outras pessoas e registros de acesso restrito exigem análise individual.',
         'Revogação de saúde: apaga imediatamente o registro cifrado em private_health.',
-        'Na revogacao de performance, a plataforma interrompe novos acessos aos arquivos, elimina os comentarios associados e agenda a remocao dos objetos e das partes temporarias do armazenamento privado.',
+        'Na revogação de performance, a plataforma interrompe novos acessos aos arquivos, elimina os comentários associados e agenda a remoção dos objetos e das partes temporárias do armazenamento privado.',
         'Sessões e tokens: sessões expiram em 12 horas; links de recuperação de senha valem por 30 minutos (uso único) e são expurgados após expiração; uploads incompletos expiram em 1 hora.',
-        'O encerramento exige a senha atual. Se houver assinatura pendente de conciliacao, a conta continua ativa e o titular pode repetir a solicitacao apos a regularizacao. Quando o pedido e aceito, a sessao termina e a conclusao e registrada apos a limpeza dos arquivos privados.',
+        'O encerramento exige a senha atual. Se houver assinatura pendente de conciliação, a conta continua ativa e o titular pode repetir a solicitação após a regularização. Quando o pedido é aceito, a sessão termina e a conclusão é registrada após a limpeza dos arquivos privados.',
         'Backups cifrados: snapshots diários cifrados (AES-256-GCM) têm retenção automática de 7 dias no bucket dedicado de recuperação; caso uma restauração operacional seja necessária, pedidos de exclusão posteriores ao snapshot devem ser reaplicados antes da reabertura.',
       ],
     },
@@ -223,7 +223,7 @@ export const TERMS_OF_SERVICE_DOCUMENT: LegalDocument = {
       paragraphs: [
         'Funcionamento na versão vigente: a solicitação de contratação enviada pelo atleta registra o interesse e inicia o vínculo somente após o aceite do treinador. Na demonstração atual (BILLING_MODE=academic, padrão em desenvolvimento, Preview e Produção acadêmica), não há cobrança financeira, captura de cartão nem repasse de valores — toda a jornada de vínculo e planos opera de forma gratuita/simulada para fins acadêmicos.',
         'Cancelamento de vínculo e assinatura: atleta e treinador podem encerrar o vínculo pela própria plataforma mediante registro do motivo. Quando o modo de pagamento externo (Asaas) estiver configurado e ativo, o titular pode acionar "Cancelar renovação" na própria tela Financeiro; o cancelamento interrompe cobranças futuras após confirmação do provedor e preserva o acesso durante o período já pago.',
-        'Em eventual oferta comercial, o direito de arrependimento deve seguir o art. 49 do CDC e o art. 5 do Decreto 7.962/2013. Quando aplicavel, o prazo de 7 (sete) dias corridos e contado da assinatura ou do recebimento do produto ou servico, conforme o caso, com devolucao dos valores pagos.',
+        'Em eventual oferta comercial, o direito de arrependimento deve seguir o art. 49 do CDC e o art. 5º do Decreto nº 7.962/2013. Quando aplicável, o prazo de 7 (sete) dias corridos é contado da assinatura ou do recebimento do produto ou serviço, conforme o caso, com devolução dos valores pagos.',
         'Aplicação prática atual: enquanto a plataforma permanecer em modo acadêmico sem cobrança real, não existem valores cobrados nem estornos financeiros a processar. Antes de qualquer ativação comercial em produção real, o responsável pela operação deverá publicar razão social/CNPJ, endereço e canal de atendimento (art. 2º do Decreto nº 7.962/2013) e homologar o fluxo operacional de estorno imediato junto ao provedor de pagamento.',
       ],
     },

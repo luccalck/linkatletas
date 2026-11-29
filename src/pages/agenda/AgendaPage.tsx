@@ -49,6 +49,7 @@ export function AgendaPage() {
   const completeButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({})
   const rescheduleInputRef = useRef<HTMLInputElement | null>(null)
   const completeTextareaRef = useRef<HTMLTextAreaElement | null>(null)
+  const confirmTriggerRef = useRef<HTMLButtonElement | null>(null)
 
   useEffect(() => {
     if (editing) rescheduleInputRef.current?.focus()
@@ -210,10 +211,11 @@ export function AgendaPage() {
                         type="button"
                         className="button button--outline"
                         disabled={busy}
-                        onClick={() => {
+                        onClick={(event) => {
                           if (googlePending[c.id]) {
                             void executeCreateGoogle(c)
                           } else {
+                            confirmTriggerRef.current = event.currentTarget
                             setConfirmGoogle(c)
                           }
                         }}
@@ -323,7 +325,10 @@ export function AgendaPage() {
                       type="button"
                       className="button button--outline"
                       disabled={busy || reason.trim().length < 5}
-                      onClick={() => setConfirmCancel(c)}
+                      onClick={(event) => {
+                        confirmTriggerRef.current = event.currentTarget
+                        setConfirmCancel(c)
+                      }}
                     >
                       Cancelar consultoria
                     </button>
@@ -466,6 +471,7 @@ export function AgendaPage() {
       </div>
       <ConfirmDialog
         open={confirmGoogle !== null}
+        triggerRef={confirmTriggerRef}
         title="Criar evento no Google Agenda e Meet"
         description="Criar um evento genérico e uma reunião Meet na sua própria agenda Google? A conexão solicitará sua autorização OAuth. Nenhum nome, e-mail ou convite automático do atleta será enviado pela plataforma."
         confirmLabel="Continuar com Google"
@@ -477,6 +483,7 @@ export function AgendaPage() {
       />
       <ConfirmDialog
         open={confirmCancel !== null}
+        triggerRef={confirmTriggerRef}
         title="Cancelar consultoria"
         description="Tem certeza de que deseja cancelar esta consultoria e registrar o motivo informado?"
         confirmLabel="Confirmar cancelamento"

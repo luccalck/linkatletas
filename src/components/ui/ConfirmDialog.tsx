@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useRef, type RefObject } from 'react'
 
 export interface ConfirmDialogProps {
   open: boolean
@@ -7,6 +7,7 @@ export interface ConfirmDialogProps {
   confirmLabel?: string
   cancelLabel?: string
   busy?: boolean
+  triggerRef: RefObject<HTMLButtonElement | null>
   onConfirm: () => void
   onCancel: () => void
 }
@@ -18,6 +19,7 @@ export function ConfirmDialog({
   confirmLabel = 'Confirmar',
   cancelLabel = 'Cancelar',
   busy = false,
+  triggerRef,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -30,18 +32,15 @@ export function ConfirmDialog({
   useEffect(() => {
     const dialog = dialogRef.current
     if (!open || !dialog) return
-    const previous =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null
+    const previous = triggerRef.current
     dialog.showModal()
     const initialFocus = cancelRef.current?.disabled ? headingRef.current : cancelRef.current
     initialFocus?.focus()
     return () => {
       dialog.close()
-      if (previous?.isConnected) previous.focus()
+      if (previous?.isConnected && !previous.disabled) previous.focus()
     }
-  }, [open])
+  }, [open, triggerRef])
 
   useEffect(() => {
     if (!open) return

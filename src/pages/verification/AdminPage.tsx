@@ -24,6 +24,7 @@ export function AdminPage() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const reasonRefs = useRef<Record<string, HTMLTextAreaElement | null>>({})
+  const confirmTriggerRef = useRef<HTMLButtonElement | null>(null)
 
   function setCardError(id: string, text: string) {
     setCardErrors((prev) => ({ ...prev, [id]: text }))
@@ -73,7 +74,7 @@ export function AdminPage() {
     }
   }
 
-  function requestSuspend(v: Verification, status: 'suspended' | 'rejected') {
+  function requestSuspend(v: Verification, status: 'suspended' | 'rejected', trigger: HTMLButtonElement) {
     setError('')
     setSuccess('')
     setCardError(v.id, '')
@@ -83,6 +84,7 @@ export function AdminPage() {
       setCardError(v.id, msg)
       return
     }
+    confirmTriggerRef.current = trigger
     setPendingSuspend({ verification: v, status })
   }
 
@@ -268,14 +270,14 @@ export function AdminPage() {
                       <button
                         className="button button--outline"
                         disabled={!!busy || v.currentStatus === 'suspended'}
-                        onClick={() => requestSuspend(v, 'suspended')}
+                        onClick={(event) => requestSuspend(v, 'suspended', event.currentTarget)}
                       >
                         Suspender profissional
                       </button>
                       <button
                         className="button button--outline"
                         disabled={!!busy}
-                        onClick={() => requestSuspend(v, 'rejected')}
+                        onClick={(event) => requestSuspend(v, 'rejected', event.currentTarget)}
                       >
                         Revogar aprovação
                       </button>
@@ -288,6 +290,7 @@ export function AdminPage() {
       </div>
       <ConfirmDialog
         open={pendingSuspend !== null}
+        triggerRef={confirmTriggerRef}
         title={
           pendingSuspend?.status === 'suspended'
             ? 'Suspender profissional'

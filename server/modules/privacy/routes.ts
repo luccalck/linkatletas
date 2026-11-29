@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify'
-import type { Pool } from 'pg'
+import type { Pool, PoolClient } from 'pg'
 import { z } from 'zod'
 import { transaction, userTransaction } from '../../db/pool.js'
 import { fail } from '../../shared/errors.js'
@@ -18,7 +18,9 @@ import {
 } from '../../services/mail.js'
 import { bodySchema } from '../../shared/validation.js'
 import { COOKIE } from '../accounts/auth.js'
-import { deleteMediaObjects } from '../media/routes.js'
+import { mediaBucket, mediaStorage } from '../media/routes.js'
+import { eraseAccount } from './account-erasure.js'
+import { completePrivacyRequests, processPrivacyMediaCleanup, queuePrivacyMediaCleanup } from './media-cleanup.js'
 import {
   PRIVACY_POLICY_DOCUMENT,
   PRIVACY_POLICY_SUMMARY,
@@ -34,13 +36,33 @@ const consent = z
   })
   .strict()
 const password = z.string().min(8).max(128)
-async function accountLock(client: import('pg').PoolClient, userId: string) {
+async function accountLock(client: PoolClient, userId: string, exclusive = false) {
   const account = await client.query(
-    'SELECT 1 FROM users WHERE id=$1 AND disabled_at IS NULL FOR SHARE',
+    `SELECT 1 FROM users WHERE id=$1 AND disabled_at IS NULL FOR ${exclusive ? 'UPDATE' : 'SHARE'}`,
     [userId],
   )
   if (!account.rowCount)
     fail(401, 'UNAUTHENTICATED', 'Esta conta foi encerrada.')
+}
+
+async function recordRequest(db: PoolClient, userId: string, status: 'pending' | 'retained-financial') {
+  const existing = await db.query<{ id: string }>(
+    `SELECT id FROM privacy_requests WHERE user_id=$1 AND status IN ('pending','retained-financial')
+     ORDER BY requested_at DESC LIMIT 1`,
+    [userId],
+  )
+  if (existing.rows[0]) {
+    await db.query(
+      'UPDATE privacy_requests SET status=$2,completed_at=NULL WHERE id=$1',
+      [existing.rows[0].id, status],
+    )
+    return existing.rows[0].id
+  }
+  const { rows } = await db.query<{ id: string }>(
+    'INSERT INTO privacy_requests(user_id,status) VALUES($1,$2) RETURNING id',
+    [userId, status],
+  )
+  return rows[0].id
 }
 export async function platformRoutes(
   app: FastifyInstance,
@@ -185,7 +207,15 @@ export async function platformRoutes(
       const user = requireUser(req),
         input = consent.parse(req.body)
       await userTransaction(pool, user.id, async (client) => {
-        await accountLock(client, user.id)
+        await accountLock(client, user.id, input.purpose === 'performance')
+        if (input.purpose === 'performance') {
+          const previous = await client.query(
+            "SELECT 1 FROM consents WHERE user_id=$1 AND purpose='performance' AND granted=true",
+            [user.id],
+          )
+          if (!input.granted || !previous.rowCount)
+            await queuePrivacyMediaCleanup(client, user.id, { purpose: 'performance' })
+        }
         await client.query(
           'INSERT INTO consents(user_id,purpose,granted,version) VALUES($1,$2,$3,$4) ON CONFLICT(user_id,purpose) DO UPDATE SET granted=EXCLUDED.granted,version=EXCLUDED.version,updated_at=now()',
           [user.id, input.purpose, input.granted, privacyPolicy.version],
@@ -200,7 +230,8 @@ export async function platformRoutes(
           ])
       })
       if (!input.granted && input.purpose === 'performance')
-        await deleteMediaObjects(pool, user.id, 'performance')
+        await processPrivacyMediaCleanup(pool, mediaStorage, mediaBucket(), user.id)
+          .catch(() => req.log.warn('Limpeza de midia adiada para as tarefas agendadas.'))
       return {
         consents: (
           await pool.query(
@@ -310,7 +341,7 @@ export async function platformRoutes(
         'SELECT id,purpose,resource_id,name,mime_type,size,created_at FROM media WHERE owner_id=$1 AND deleted_at IS NULL',
         [user.id],
       )
-    ).rows
+    ).rows.map((row) => ({ ...row, downloadPath: `/api/media/${row.id}/content` }))
     const mediaFeedback = (
       await pool.query(
         'SELECT mf.id,mf.media_id,mf.author_id,mf.encrypted_text,mf.created_at FROM media_feedback mf JOIN media m ON m.id=mf.media_id WHERE m.deleted_at IS NULL AND (mf.author_id=$1 OR m.owner_id=$1) ORDER BY mf.created_at ASC',
@@ -381,6 +412,12 @@ export async function platformRoutes(
         [user.id],
       )
     ).rows
+    const reviewReports = (
+      await pool.query(
+        'SELECT review_id,reason,created_at FROM review_reports WHERE reporter_id=$1 ORDER BY created_at',
+        [user.id],
+      )
+    ).rows
     const consentHistory = (
       await pool.query(
         'SELECT purpose,granted,version,created_at FROM consent_history WHERE user_id=$1',
@@ -403,6 +440,7 @@ export async function platformRoutes(
       messages,
       reviews,
       reviewReplies,
+      reviewReports,
       consultations,
       notifications,
       financial: { subscriptions, payments, wallet, plan },
@@ -436,75 +474,12 @@ export async function platformRoutes(
           )
         ).rowCount
         if (financial) {
-          await client.query(
-            "INSERT INTO privacy_requests(user_id,status,completed_at) VALUES($1,'retained-financial',now())",
-            [user.id],
-          )
+          await recordRequest(client, user.id, 'retained-financial')
           return 'retained-financial' as const
         }
-        // Objects are removed before completion. An S3 failure rolls back the account and is retryable.
-        await deleteMediaObjects(pool, user.id)
-        await client.query('INSERT INTO privacy_requests(user_id) VALUES($1)', [
-          user.id,
-        ])
-        await client.query('DELETE FROM sessions WHERE user_id=$1', [user.id])
-        await client.query('DELETE FROM password_resets WHERE user_id=$1', [
-          user.id,
-        ])
-        await client.query('DELETE FROM mail_outbox WHERE user_id=$1', [
-          user.id,
-        ])
-        await client.query('DELETE FROM private_health WHERE user_id=$1', [
-          user.id,
-        ])
-        await client.query('DELETE FROM consents WHERE user_id=$1', [user.id])
-        await client.query(
-          "UPDATE users SET name='Conta encerrada',email=$1,password_hash='',disabled_at=now() WHERE id=$2",
-          [`closed-${user.id}@deleted.local`, user.id],
-        )
-        await client.query(
-          "UPDATE profiles SET city='',bio='',sports='{}',goals='{}',levels='{}',availability='{}',budget=0,price=0,cref='',qualification='',verification_status='unsubmitted',verification_reason='',verification_expires_at=NULL WHERE user_id=$1",
-          [user.id],
-        )
-        await client.query(
-          "UPDATE contracts SET status='cancelled' WHERE (athlete_id=$1 OR coach_id=$1) AND status IN ('pending','active','suspended')",
-          [user.id],
-        )
-        await client.query(
-          'UPDATE messages SET body_ciphertext=$1 WHERE sender_id=$2',
-          [encryptPrivate('Conteúdo eliminado pelo titular.'), user.id],
-        )
-        await client.query(
-          'UPDATE media_feedback SET encrypted_text=$1 WHERE author_id=$2',
-          [encryptPrivate('Conteúdo eliminado pelo titular.'), user.id],
-        )
-        await client.query(
-          "UPDATE executions SET notes='',metrics='{}',private_payload=NULL WHERE workout_id IN (SELECT w.id FROM workouts w JOIN contracts c ON c.id=w.contract_id WHERE c.athlete_id=$1)",
-          [user.id],
-        )
-        await client.query(
-          "UPDATE verifications SET evidence='Eliminado pelo titular',cref='',qualification='',reason='' WHERE coach_id=$1",
-          [user.id],
-        )
-        await client.query('DELETE FROM notifications WHERE user_id=$1', [
-          user.id,
-        ])
-        await client.query(
-          "UPDATE reviews SET body='Conteúdo eliminado pelo titular.',reply=NULL,hidden=true WHERE athlete_id=$1",
-          [user.id],
-        )
-        await client.query('UPDATE reviews SET reply=NULL WHERE coach_id=$1', [
-          user.id,
-        ])
-        await client.query(
-          "UPDATE consultations SET description_ciphertext=$1,title='Consultoria encerrada',meeting_url=NULL,status='cancelled' WHERE contract_id IN (SELECT id FROM contracts WHERE athlete_id=$2 OR coach_id=$2)",
-          [encryptPrivate('Conteúdo eliminado pelo titular.'), user.id],
-        )
-        await client.query(
-          "UPDATE privacy_requests SET status='completed',completed_at=now() WHERE user_id=$1 AND status='pending'",
-          [user.id],
-        )
-        return 'completed' as const
+        const requestId = await recordRequest(client, user.id, 'pending')
+        await eraseAccount(client, user.id, requestId)
+        return 'accepted' as const
       })
       if (outcome === 'retained-financial')
         fail(
@@ -512,6 +487,10 @@ export async function platformRoutes(
           'FINANCIAL_RETENTION',
           'Encerre e concilie suas assinaturas antes de excluir a conta.',
         )
+      await processPrivacyMediaCleanup(pool, mediaStorage, mediaBucket(), user.id)
+        .catch(() => req.log.warn('Limpeza de midia adiada para as tarefas agendadas.'))
+      await completePrivacyRequests(pool, user.id)
+        .catch(() => req.log.warn('Conclusao do pedido adiada para as tarefas agendadas.'))
       if (typeof reply.clearCookie === 'function')
         reply.clearCookie(COOKIE, {
           path: '/',
@@ -530,7 +509,10 @@ export async function platformRoutes(
       return {
         requests: (
           await pool.query(
-            'SELECT * FROM privacy_requests ORDER BY requested_at DESC',
+            `SELECT p.id,p.user_id,p.status,p.requested_at,p.completed_at,
+               (SELECT count(*)::int FROM privacy_media_cleanup c WHERE c.request_id=p.id) AS pending_objects,
+               (SELECT COALESCE(max(c.attempts),0) FROM privacy_media_cleanup c WHERE c.request_id=p.id) AS cleanup_attempts
+             FROM privacy_requests p ORDER BY p.requested_at DESC`,
           )
         ).rows,
       }

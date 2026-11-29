@@ -107,7 +107,7 @@ const register = await call('/api/auth/register', 'POST', {
   email,
   password: 'SenhaTLSFicticia123!',
   role: 'athlete',
-  termsAccepted: true,
+  termsAccepted: true, termsVersion: '2026-11-27',
 })
 if (register.status !== 201)
   throw new Error(`Cadastro TLS falhou ${register.status}`)

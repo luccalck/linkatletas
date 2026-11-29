@@ -9,6 +9,7 @@ import { message } from '../../utils/errors'
 import { localDateTime, dateTime } from '../../utils/formatters'
 import {
   createGoogleMeetEvent,
+  clearGoogleCalendarSession,
   googleCalendarConfigured,
 } from '../../services/googleCalendar'
 import { openCookiePreferencesDialog } from '../../services/cookiePreferences'
@@ -82,6 +83,11 @@ export function AgendaPage() {
   async function executeCreateGoogle(c: Consultation) {
     setConfirmGoogle(null)
     await perform(async () => {
+      const session = await api<{ user: { id: string } | null }>('/auth/session')
+      if (!user || session.user?.id !== user.id) {
+        clearGoogleCalendarSession()
+        throw new Error('Sua sessao mudou. Entre novamente antes de criar o evento.')
+      }
       let reference = googlePending[c.id]
       if (!reference) {
         const date = localDateTime(c.startsAt)

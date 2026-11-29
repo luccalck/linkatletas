@@ -1,10 +1,10 @@
 {
-  "executedAt": "2026-11-28T17:53:27.010Z",
-  "relativeLinksChecked": 792,
-  "openapiPaths": 64,
+  "executedAt": "2026-11-29T11:38:55.743Z",
+  "relativeLinksChecked": 794,
+  "openapiPaths": 66,
   "brokenLinks": [],
-  "diagramColumnsChecked": 137,
+  "diagramColumnsChecked": 140,
   "sequenceCallsChecked": 22,
   "useCasesChecked": 16,
-  "foreignKeysDocumented": 48
+  "foreignKeysDocumented": 50
 }

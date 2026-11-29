@@ -62,8 +62,8 @@ afterEach(async () => {
 })
 
 describe('privilegios minimos efetivos do PostgreSQL', () => {
-  it('cobre exatamente as 37 tabelas e concede somente a matriz explicita', async () => {
-    expect(await configureRuntimePrivileges(db(), role)).toEqual({ role, tables: 37 })
+  it('cobre todas as tabelas e concede somente a matriz explicita', async () => {
+    expect(await configureRuntimePrivileges(db(), role)).toEqual({ role, tables: Object.keys(runtimePrivileges).length })
     const tables = await db().query("SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename")
     expect(tables.rows.map((table) => table.tablename)).toEqual(Object.keys(runtimePrivileges).sort())
     const permissions = await db().query(`

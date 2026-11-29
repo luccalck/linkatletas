@@ -17,6 +17,8 @@ export function AdminPrivacyScreen() {
       status: string
       requested_at: string
       completed_at?: string | null
+      pending_objects: number
+      cleanup_attempts: number
     }[]
   }>('/admin/privacy/requests')
   return (
@@ -28,9 +30,14 @@ export function AdminPrivacyScreen() {
           <Heading small>Pedido {item.id.slice(0, 8)}</Heading>
           <Body>Conta: {item.user_id}</Body>
           <Body>
-            {statusLabel[item.status] || item.status} | Solicitado em{' '}
+            {item.status === 'pending' && item.cleanup_attempts > 0
+              ? 'Aguardando nova tentativa'
+              : statusLabel[item.status] || item.status} | Solicitado em{' '}
             {datetime(item.requested_at)}
           </Body>
+          {item.status === 'pending' && item.pending_objects > 0 && (
+            <Body>Arquivos pendentes: {item.pending_objects}</Body>
+          )}
           {item.completed_at && (
             <Body>Registrado em {datetime(item.completed_at)}</Body>
           )}

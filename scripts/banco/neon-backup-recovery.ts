@@ -97,7 +97,7 @@ export async function verifyRestoredApplication(database: pg.Client, url: URL, a
     const actor = async (kind: 'athlete' | 'coach' | 'admin') => {
       const email = `${prefix}-${kind}@example.invalid`
       emails.push(email)
-      const signup = await app!.inject({ method: 'POST', url: '/api/auth/native/register', payload: { name: `Teste de recuperacao ${kind}`, email, password: fixturePassword, role: kind === 'admin' ? 'athlete' : kind, termsAccepted: true } })
+      const signup = await app!.inject({ method: 'POST', url: '/api/auth/native/register', payload: { name: `Teste de recuperacao ${kind}`, email, password: fixturePassword, role: kind === 'admin' ? 'athlete' : kind, termsAccepted: true, termsVersion: '2026-11-27' } })
       if (signup.statusCode !== 201 || !signup.json().user?.id) throw new Error('Cadastro isolado nao persistiu apos restauracao.')
       const id = signup.json().user.id as string
       if (kind === 'admin') await database.query("UPDATE users SET role='admin' WHERE id=$1 AND email=$2", [id, email])

@@ -70,6 +70,8 @@ const operations: Operation[] = [
   { method: 'POST', path: '/media' },
   { method: 'GET', path: '/media' },
   { method: 'GET', path: '/media/{id}/content' },
+  { method: 'GET', path: '/media/{id}/captions' },
+  { method: 'PUT', path: '/media/{id}/accessibility', payload: { alternativeText: 'Descricao ficticia' } },
   { method: 'DELETE', path: '/media/{id}' },
   { method: 'POST', path: '/media/{id}/feedback', roles: ['coach'], payload: { text: 'Correcao ficticia' } },
   { method: 'GET', path: '/contracts/{id}/messages' },
@@ -125,7 +127,7 @@ async function request(actor: Actor | null, method: InjectOptions['method'], pat
 async function signup(role: Role, label: string): Promise<Actor> {
   const email = `${role}-${randomUUID()}@permissions-test.local`
   const response = await request(null, 'POST', '/auth/native/register', {
-    name: label, email, password, role: role === 'admin' ? 'athlete' : role, termsAccepted: true,
+    name: label, email, password, role: role === 'admin' ? 'athlete' : role, termsAccepted: true, termsVersion: '2026-11-27',
   })
   expect(response.statusCode, response.body).toBe(201)
   const result = response.json()

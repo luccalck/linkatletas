@@ -52,7 +52,7 @@ export async function realJourney(
     const athleteUser = (
       await request(athleteContext, baseURL, 'POST', '/auth/register', {
         name: 'Atleta ' + unique,
-        email: 'athlete-' + unique + '@example.invalid', termsAccepted: true,
+        email: 'athlete-' + unique + '@example.invalid', termsAccepted: true, termsVersion: '2026-11-27',
         password: journeyPassword,
         role: 'athlete',
       })
@@ -60,7 +60,7 @@ export async function realJourney(
     const coachUser = (
       await request(coachContext, baseURL, 'POST', '/auth/register', {
         name: 'Treinador ' + unique,
-        email: 'coach-' + unique + '@example.invalid', termsAccepted: true,
+        email: 'coach-' + unique + '@example.invalid', termsAccepted: true, termsVersion: '2026-11-27',
         password: journeyPassword,
         role: 'coach',
       })

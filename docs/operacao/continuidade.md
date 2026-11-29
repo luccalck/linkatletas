@@ -7,7 +7,10 @@ Limitações, validações externas e próximos trabalhos do projeto. Este docum
 - Consultar o [registro da implantação](../evidencias/relatorios/implantacao-2026-10-26.md) para serviços configurados, verificações realizadas e limites da demonstração.
 - Manter credenciais nos provedores e no ambiente privado. Contas administrativas e redefinição de senha ficam sob responsabilidade de seus titulares.
 - Acompanhar as dependências com auditorias dos lockfiles da raiz e do aplicativo; resultados antigos não substituem uma nova análise.
-- Definir um canal oficial de atendimento ao titular fora da sessão autenticada e identificar o responsável pelo tratamento. Confirmar a necessidade de indicar encarregado e aprovar a política de retenção e o procedimento para reaplicar exclusões após restauração de backup.
+- Definir um canal oficial de atendimento ao titular fora da sessão autenticada, identificar o responsável pelo tratamento, confirmar a necessidade de indicar encarregado e aprovar prazos de retenção por categoria.
+- Executar a [reaplicação de exclusões](neon.md#reaplicação-de-exclusões-após-restauração) antes de reabrir um ambiente recuperado.
+- Ao publicar uma nova versão dos Termos, distribuir web e APK junto com a API e verificar o cadastro em ambos. Antes de mudanças materiais, a equipe define o aviso a contas existentes, a data de vigência e os casos em que será necessário novo aceite.
+- Para solicitações que exijam análise individual, autenticar o titular pelo procedimento aprovado pela equipe, verificar dados de terceiros, documentar eventuais restrições e usar um canal restrito para entregar os arquivos. A área de administração informa a fila de exclusão e os casos de conciliação pendente.
 
 ## Evoluções e validações externas
 

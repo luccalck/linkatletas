@@ -25,6 +25,7 @@ export function MediaPanel({
   const [file, setFile] = useState<File | null>(null)
   const [text, setText] = useState<Record<string, string>>({})
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
+  const [accessibilityId, setAccessibilityId] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -86,12 +87,59 @@ export function MediaPanel({
                   src={'/api/media/' + m.id + '/content'}
                   aria-label={'Vídeo ' + m.name}
                   aria-describedby={videoNoteId}
-                />
+                >
+                  {m.hasCaptions && (
+                    <track kind="captions" srcLang="pt-BR" label="portugues"
+                      src={'/api/media/' + m.id + '/captions'} />
+                  )}
+                </video>
                 <small id={videoNoteId} className="live-muted">
-                  Vídeo enviado pelo titular sem faixa de legenda embutida.
-                  Utilize as observações da execução ou os comentários escritos
-                  abaixo como descrição/retorno em texto.
+                  {m.alternativeText || 'Consulte as notas e os comentarios para acompanhar em texto.'}
                 </small>
+                {m.ownerId === user?.id && (
+                  <>
+                    <button type="button" className="button button--outline"
+                      aria-expanded={accessibilityId === m.id}
+                      onClick={() => setAccessibilityId(accessibilityId === m.id ? null : m.id)}>
+                      Editar descricao e legendas
+                    </button>
+                    {accessibilityId === m.id && (
+                      <form className="live-form" onSubmit={(event) => {
+                        event.preventDefault()
+                        const form = new FormData(event.currentTarget)
+                        const file = form.get('captions')
+                        void perform(async () => {
+                          if (file instanceof File && file.size > 65_536)
+                            throw new Error('O arquivo de legendas deve ter ate 64 KiB.')
+                          const captions = file instanceof File && file.size
+                            ? await file.text()
+                            : form.has('removeCaptions') ? '' : undefined
+                          await api('/media/' + m.id + '/accessibility', json('PUT', {
+                            alternativeText: form.get('alternativeText'),
+                            ...(captions !== undefined && { captions }),
+                          }))
+                          setAccessibilityId(null)
+                        }, 'Descricao e legendas atualizadas.')
+                      }}>
+                        <label>
+                          Descricao ou transcricao do video
+                          <textarea name="alternativeText" maxLength={4000} defaultValue={m.alternativeText ?? ''} />
+                        </label>
+                        <label>
+                          Legendas (.vtt)
+                          <input name="captions" type="file" accept=".vtt,text/vtt" />
+                        </label>
+                        {m.hasCaptions && (
+                          <label>
+                            <input name="removeCaptions" type="checkbox" />
+                            Remover legendas atuais
+                          </label>
+                        )}
+                        <button type="submit" className="button button--outline" disabled={busy}>Salvar acessibilidade do video</button>
+                      </form>
+                    )}
+                  </>
+                )}
               </>
             )}
             {m.feedback?.map((f) => (

@@ -61,7 +61,7 @@ export function clearGoogleCalendarSession() {
         // Ignore third-party revocation callback errors after local invalidation.
       }
     }
-    delete window.google
+    if (!optionalGoogleAllowed()) delete window.google
   }
 }
 
@@ -225,6 +225,12 @@ function validateMeetUrl(candidate: string | undefined): string | undefined {
 export async function createGoogleMeetEvent(input: CalendarConsultationInput) {
   if (!accessToken) await connectGoogleCalendar()
   requireGooglePreference()
+  const version = sessionVersion
+  const requireSession = () => {
+    if (version !== sessionVersion || !accessToken)
+      throw new Error('Autorizacao do Google interrompida.')
+    requireGooglePreference()
+  }
   const startDateTime = `${input.date}T${input.startTime}:00`
   const endDateTime = addMinutes(input.date, input.startTime, input.duration)
   const eventId = deterministicEventId(input.consultationId)
@@ -262,6 +268,7 @@ export async function createGoogleMeetEvent(input: CalendarConsultationInput) {
       body: JSON.stringify(eventBody),
     },
   )
+  requireSession()
   if (response.status === 409 && eventId) {
     response = await fetch(
       `https://www.googleapis.com/calendar/v3/calendars/primary/events/${eventId}?conferenceDataVersion=1`,
@@ -269,6 +276,7 @@ export async function createGoogleMeetEvent(input: CalendarConsultationInput) {
         headers: { Authorization: `Bearer ${accessToken}` },
       },
     )
+    requireSession()
   }
   if (!response.ok) {
     if (response.status === 401) accessToken = ''
@@ -292,14 +300,17 @@ export async function createGoogleMeetEvent(input: CalendarConsultationInput) {
     )?.uri
     if (videoUri) break
     await new Promise((resolve) => window.setTimeout(resolve, 700))
+    requireSession()
     event = await requestCalendarEvent(
       `https://www.googleapis.com/calendar/v3/calendars/primary/events/${event.id}?conferenceDataVersion=1`,
     )
+    requireSession()
   }
   const videoEntry = event.conferenceData?.entryPoints?.find(
     (item) => item.entryPointType === 'video',
   )
   const meetLink = validateMeetUrl(event.hangoutLink || videoEntry?.uri)
+  requireSession()
   return {
     googleEventId: event.id,
     calendarLink: event.htmlLink,

@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify'
 import type { Pool } from 'pg'
 import { buildApp, FRONTEND_CSP } from '../../server/app.js'
 import { hashPassword, newToken, tokenHash } from '../../server/shared/security.js'
-import { LEGAL_VERSION } from '../../shared/legal.js'
+import { LEGAL_VERSION, PRIVACY_POLICY_DOCUMENT } from '../../shared/legal.js'
 
 function createMockPool(options?: {
   activeUser?: {
@@ -35,6 +35,8 @@ function createMockPool(options?: {
           rowCount: 1,
         }
       }
+      if (sql.includes('INSERT INTO privacy_requests'))
+        return { rows: [{ id: '00000000-0000-4000-8000-000000000098' }], rowCount: 1 }
       if (sql.includes('SELECT password_hash FROM users')) {
         return options?.activeUser
           ? {
@@ -122,7 +124,7 @@ describe('cabecalhos de seguranca HTTP e contratos de privacidade/termos (sem Do
       url: '/api/privacy/policy',
     })
     expect(policyRes.statusCode).toBe(200)
-    expect(policyRes.json().document.version).toBe(LEGAL_VERSION)
+    expect(policyRes.json().document.version).toBe(PRIVACY_POLICY_DOCUMENT.version)
     expect(policyRes.json().terms.version).toBe(LEGAL_VERSION)
   })
 
@@ -163,6 +165,23 @@ describe('cabecalhos de seguranca HTTP e contratos de privacidade/termos (sem Do
       'Termos de Serviço',
     )
 
+    for (const termsVersion of [undefined, '2026-01-01']) {
+      const rejected = await app.inject({
+        method: 'POST',
+        url: '/api/auth/native/register',
+        payload: {
+          name: 'Versao dos Termos',
+          email: 'versao@unit.local',
+          password: 'SenhaTeste123!',
+          role: 'athlete',
+          termsAccepted: true,
+          termsVersion,
+        },
+      })
+      expect(rejected.statusCode).toBe(400)
+      expect(rejected.json().code).toBe('TERMS_VERSION_REQUIRED')
+    }
+
     const acceptedNative = await app.inject({
       method: 'POST',
       url: '/api/auth/native/register',
@@ -171,7 +190,7 @@ describe('cabecalhos de seguranca HTTP e contratos de privacidade/termos (sem Do
         email: 'aceitou@unit.local',
         password: 'SenhaTeste123!',
         role: 'athlete',
-        termsAccepted: true,
+        termsAccepted: true, termsVersion: LEGAL_VERSION,
       },
     })
     expect(acceptedNative.statusCode).toBe(201)
@@ -224,7 +243,7 @@ describe('cabecalhos de seguranca HTTP e contratos de privacidade/termos (sem Do
       pool.queries.some(
         (q) =>
           q.sql.includes('INSERT INTO privacy_requests') &&
-          q.sql.includes("'retained-financial'"),
+          q.params[1] === 'retained-financial',
       ),
     ).toBe(true)
   })

@@ -233,6 +233,7 @@ export function WorkoutDetail({
               : 'Arquivo de performance'}{' '}
             · {Math.round(media.size / 1024)} KiB
           </Body>
+          {media.alternativeText && <Body>{media.alternativeText}</Body>}
           <Row>
             <Button
               title="Abrir ou compartilhar arquivo"

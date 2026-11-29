@@ -206,3 +206,20 @@ it('solicita autorizacao novamente depois de resposta de sessao expirada', async
   })
   expect(init).toHaveBeenCalledTimes(2)
 })
+
+it('descarta a autorizacao pendente da conta anterior ao trocar de sessao', async () => {
+  const { init } = identity()
+  const fetch = vi.fn(async () => new Response(JSON.stringify(event)))
+  vi.stubGlobal('fetch', fetch)
+  init.mockReturnValueOnce({ requestAccessToken: vi.fn() })
+  const calendar = await import('../../src/services/googleCalendar.js')
+  const pending = expect(calendar.createGoogleMeetEvent(input)).rejects.toThrow('Autorizacao do Google interrompida')
+  await vi.waitFor(() => expect(init).toHaveBeenCalledTimes(1))
+  calendar.clearGoogleCalendarSession()
+  init.mock.calls[0][0].callback({ access_token: 'token-conta-anterior' })
+  await pending
+  expect(fetch).not.toHaveBeenCalled()
+  await expect(calendar.createGoogleMeetEvent(input)).resolves.toMatchObject({ googleEventId: expectedEventId })
+  expect(init).toHaveBeenCalledTimes(2)
+  expect(fetch).toHaveBeenCalledTimes(1)
+})

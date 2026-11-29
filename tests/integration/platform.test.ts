@@ -6,6 +6,7 @@ import { buildApp } from '../../server/app.js'
 import { drainMailDeliveries } from '../../server/services/mail.js'
 import { expireVerifications } from '../../server/modules/accounts/verification.js'
 import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3'
+import { PRIVACY_POLICY_DOCUMENT } from '../../shared/legal.js'
 
 const testUrl =
   process.env.PLATFORM_TEST_DATABASE_URL ||
@@ -39,7 +40,7 @@ const signup = async (name: string, role = 'athlete') => {
     payload: {
       name,
       role,
-      email: `${name}@platform-test.local`, termsAccepted: true,
+      email: `${name}@platform-test.local`, termsAccepted: true, termsVersion: '2026-11-27',
       password: 'SenhaTeste123!',
     },
   })
@@ -362,7 +363,16 @@ describe.sequential('Plataforma, SMTP e S3 reais locais', () => {
     const content = await call(coach, 'GET', `/media/${id}/content`)
     expect(content.statusCode).toBe(200)
     expect(content.rawPayload.equals(bytes)).toBe(true)
+    const captions = 'WEBVTT\n\n00:00.000 --> 00:04.000\nOrientacao ficticia.'
+    const accessibility = { alternativeText: 'Orientacao em texto.', captions }
+    expect((await call(coach, 'PUT', `/media/${id}/accessibility`, accessibility)).statusCode).toBe(404)
+    expect((await call(athlete, 'PUT', `/media/${id}/accessibility`, accessibility)).statusCode).toBe(200)
+    const track = await call(coach, 'GET', `/media/${id}/captions`)
+    expect(track.statusCode).toBe(200)
+    expect(track.headers['content-type']).toContain('text/vtt')
+    expect(track.body).toBe(captions)
     expect((await call(athlete, 'DELETE', `/media/${id}`)).statusCode).toBe(200)
+    expect((await call(coach, 'GET', `/media/${id}/captions`)).statusCode).toBe(404)
   }, 60_000)
   it('partes invalidas, sessao expirada e assinatura falsa sao recusadas', async () => {
     const started = await call(athlete, 'POST', '/media/uploads', {
@@ -415,13 +425,29 @@ describe.sequential('Plataforma, SMTP e S3 reais locais', () => {
       (await call(stranger, 'GET', `/media?resourceId=${workoutId}`))
         .statusCode,
     ).toBe(404)
-    await call(athlete, 'PUT', '/privacy/consents', {
+    const ownerExport = await call(athlete, 'GET', '/privacy/export')
+    expect(ownerExport.json().media).toContainEqual(
+      expect.objectContaining({ id: mediaId, downloadPath: `/api/media/${mediaId}/content` }),
+    )
+    const thirdPartyExport = await call(stranger, 'GET', '/privacy/export')
+    expect(thirdPartyExport.json().media).not.toContainEqual(expect.objectContaining({ id: mediaId }))
+    const revoked = await call(athlete, 'PUT', '/privacy/consents', {
       purpose: 'performance',
       granted: false,
     })
+    expect(revoked.statusCode, revoked.body).toBe(200)
     expect(
       (await call(athlete, 'GET', `/media/${mediaId}/content`)).statusCode,
     ).toBe(404)
+    expect((await call(coach, 'GET', `/media?resourceId=${workoutId}`)).json().media).toEqual([])
+    expect((await call(coach, 'POST', `/media/${mediaId}/feedback`, { text: 'Feedback apos revogacao' })).statusCode).toBe(404)
+    expect((await pool.query('SELECT id FROM media_feedback WHERE media_id=$1', [mediaId])).rowCount).toBe(0)
+    const granted = await call(athlete, 'PUT', '/privacy/consents', {
+      purpose: 'performance',
+      granted: true,
+    })
+    expect(granted.statusCode, granted.body).toBe(200)
+    expect((await call(coach, 'GET', `/media/${mediaId}/content`)).statusCode).toBe(404)
   })
   it('execução mantém notas e métricas cifradas em SQL', async () => {
     const response = await call(
@@ -591,7 +617,7 @@ describe.sequential('Plataforma, SMTP e S3 reais locais', () => {
   it('publica politica e termos, registra aceite de termos separado de consentimentos e limpa dados residuais na exclusao', async () => {
     const policyRes = await call(null, 'GET', '/privacy/policy')
     expect(policyRes.statusCode).toBe(200)
-    expect(policyRes.json().policy.version).toBe('2026-11-27')
+    expect(policyRes.json().policy.version).toBe(PRIVACY_POLICY_DOCUMENT.version)
     expect(policyRes.json().document.sections.length).toBeGreaterThanOrEqual(5)
     const termsRes = await call(null, 'GET', '/privacy/terms')
     expect(termsRes.statusCode).toBe(200)
@@ -622,7 +648,7 @@ describe.sequential('Plataforma, SMTP e S3 reais locais', () => {
         email: 'termos-coach@platform-test.local',
         password: 'SenhaTeste123!',
         role: 'coach',
-        termsAccepted: true,
+        termsAccepted: true, termsVersion: '2026-11-27',
       },
     })
     expect(accepted.statusCode).toBe(201)

@@ -24,7 +24,9 @@ Entrada JSON validada no servidor; upload usa multipart ou partes binárias aute
 | POST `/auth/native/reset-password` | `{token,password}` | Mesma validação de uso único; não inicia sessão automaticamente |
 | GET/PUT `/profiles/me` | PUT: perfil esportivo `ProfileInput` | `{profile}`; campos/limites em contracts/runtime |
 
-O cadastro passa a exigir `termsAccepted: true` na web e no aplicativo. Versões antigas do APK precisam ser atualizadas para criar contas. O login das contas existentes continua com e-mail e senha.
+O cadastro exige `termsAccepted: true` e `termsVersion` com a versão dos Termos exibida no formulário. A API responde `400 TERMS_VERSION_REQUIRED` quando a versão está ausente ou desatualizada. Versões antigas do APK precisam ser atualizadas para criar contas. O login das contas existentes continua com e-mail e senha.
+
+O JSON de `GET /privacy/export` inclui denúncias enviadas e anexos próprios ativos com caminhos de download autenticados. A revogação da mídia interrompe o acesso na API na confirmação da alteração. A limpeza física é retomada pelo agendador. `PUT /media/:id/accessibility` permite ao titular editar descrição e WebVTT de um vídeo. `GET /media/:id/captions` usa a autorização do vídeo.
 | GET `/coaches` | `sport`, `query`, `maxPrice`, `mode` opcionais | `{coaches}` aprovados, elegíveis e com motivos da nota |
 
 Reset enviado para `/redefinir-senha#token=...`; o fragmento não integra a requisição HTTP. Senha não é enviada por e-mail. SMTP local Mailpit captura a mensagem sem encaminhamento externo.

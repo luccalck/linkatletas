@@ -18,6 +18,8 @@ export function AdminPrivacyPage() {
       status: string
       requested_at: string
       completed_at?: string | null
+      pending_objects: number
+      cleanup_attempts: number
     }[]
   }>('/admin/privacy/requests')
   return (
@@ -31,11 +33,8 @@ export function AdminPrivacyPage() {
         <section className="live-panel">
           <h3>Fila e histórico de solicitações</h3>
           <p>
-            A exclusão e anonimização de conta ocorrem automaticamente no envio
-            do titular após validação de senha e conciliação financeira. Pedidos
-            bloqueados por assinatura financeira ativa ficam auditados como
-            retidos até o encerramento. Em caso de restauração operacional de
-            backup, reaplique eventuais pedidos posteriores ao snapshot.
+            O agendador retoma a limpeza dos arquivos quando o armazenamento falha.
+            Quando houver retencao financeira, o titular deve repetir o pedido apos a conciliacao.
           </p>
           {remote.data?.requests.map((r) => (
             <article className="live-row" key={r.id}>
@@ -43,11 +42,16 @@ export function AdminPrivacyPage() {
                 <strong>Pedido {r.id.slice(0, 8)}</strong>
                 <p>{new Date(r.requested_at).toLocaleString('pt-BR')}</p>
                 <small>Conta {r.user_id}</small>
+                {r.status === 'pending' && r.pending_objects > 0 && (
+                  <p>Arquivos pendentes: {r.pending_objects}</p>
+                )}
               </div>
               <span
-                className={`live-badge ${r.status === 'retained-financial' ? 'live-badge--pending' : 'live-badge--approved'}`}
+                className={`live-badge ${r.status === 'completed' ? 'live-badge--approved' : 'live-badge--pending'}`}
               >
-                {requestStatusLabel[r.status] || r.status}
+                {r.status === 'pending' && r.cleanup_attempts > 0
+                  ? 'Aguardando nova tentativa'
+                  : requestStatusLabel[r.status] || r.status}
               </span>
             </article>
           ))}

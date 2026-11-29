@@ -3,6 +3,7 @@ import * as SecureStore from 'expo-secure-store'
 import * as FileSystem from 'expo-file-system/legacy'
 import { File } from 'expo-file-system'
 import * as Sharing from 'expo-sharing'
+import { TERMS_OF_SERVICE_DOCUMENT } from '../../../shared/legal'
 import type { DocumentPickerAsset } from 'expo-document-picker'
 import type { AppUser } from '../../../shared/contracts'
 import { nativeConfiguration } from '../config/api'
@@ -113,7 +114,7 @@ export async function authenticate(
   }>(`/auth/native/${registering ? 'register' : 'login'}`, 'POST', {
     email,
     password,
-    ...(registering ? { name, role, termsAccepted } : {}),
+    ...(registering ? { name, role, termsAccepted, termsVersion: TERMS_OF_SERVICE_DOCUMENT.version } : {}),
   })
   if (
     !response.user ||
@@ -232,6 +233,8 @@ export interface Media {
   mimeType: string
   size: number
   createdAt: string
+  alternativeText?: string
+  hasCaptions?: boolean
 }
 /** Explicit user action writes a decrypted copy to this app's cache and opens the share sheet. */
 export async function shareMedia(media: Media) {

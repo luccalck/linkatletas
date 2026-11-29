@@ -25,6 +25,7 @@
     "metric_types",
     "notifications",
     "password_resets",
+    "privacy_media_cleanup",
     "privacy_requests",
     "private_health",
     "profiles",
@@ -1185,6 +1186,22 @@
     },
     {
       "table_name": "media",
+      "column_name": "encrypted_alternative",
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "media",
+      "column_name": "encrypted_captions",
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "media",
       "column_name": "id",
       "data_type": "uuid",
       "udt_name": "uuid",
@@ -1581,6 +1598,46 @@
       "data_type": "uuid",
       "udt_name": "uuid",
       "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "privacy_media_cleanup",
+      "column_name": "attempts",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "is_nullable": "NO",
+      "column_default": "0"
+    },
+    {
+      "table_name": "privacy_media_cleanup",
+      "column_name": "next_attempt_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "now()"
+    },
+    {
+      "table_name": "privacy_media_cleanup",
+      "column_name": "object_key",
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "privacy_media_cleanup",
+      "column_name": "owner_id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "privacy_media_cleanup",
+      "column_name": "request_id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "YES",
       "column_default": null
     },
     {
@@ -3245,6 +3302,36 @@
       "foreign_table": "users"
     },
     {
+      "table_name": "privacy_media_cleanup",
+      "name": "privacy_media_cleanup_owner_id_fkey",
+      "type": "f",
+      "definition": "FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE",
+      "columns": [
+        "owner_id"
+      ],
+      "foreign_table": "users"
+    },
+    {
+      "table_name": "privacy_media_cleanup",
+      "name": "privacy_media_cleanup_pkey",
+      "type": "p",
+      "definition": "PRIMARY KEY (object_key)",
+      "columns": [
+        "object_key"
+      ],
+      "foreign_table": null
+    },
+    {
+      "table_name": "privacy_media_cleanup",
+      "name": "privacy_media_cleanup_request_id_fkey",
+      "type": "f",
+      "definition": "FOREIGN KEY (request_id) REFERENCES privacy_requests(id)",
+      "columns": [
+        "request_id"
+      ],
+      "foreign_table": "privacy_requests"
+    },
+    {
       "table_name": "privacy_requests",
       "name": "privacy_requests_pkey",
       "type": "p",
@@ -4069,6 +4156,26 @@
       "tablename": "password_resets",
       "indexname": "password_resets_pkey",
       "indexdef": "CREATE UNIQUE INDEX password_resets_pkey ON public.password_resets USING btree (token_hash)"
+    },
+    {
+      "tablename": "privacy_media_cleanup",
+      "indexname": "privacy_media_cleanup_due",
+      "indexdef": "CREATE INDEX privacy_media_cleanup_due ON public.privacy_media_cleanup USING btree (next_attempt_at)"
+    },
+    {
+      "tablename": "privacy_media_cleanup",
+      "indexname": "privacy_media_cleanup_owner",
+      "indexdef": "CREATE INDEX privacy_media_cleanup_owner ON public.privacy_media_cleanup USING btree (owner_id)"
+    },
+    {
+      "tablename": "privacy_media_cleanup",
+      "indexname": "privacy_media_cleanup_pkey",
+      "indexdef": "CREATE UNIQUE INDEX privacy_media_cleanup_pkey ON public.privacy_media_cleanup USING btree (object_key)"
+    },
+    {
+      "tablename": "privacy_media_cleanup",
+      "indexname": "privacy_media_cleanup_request",
+      "indexdef": "CREATE INDEX privacy_media_cleanup_request ON public.privacy_media_cleanup USING btree (request_id)"
     },
     {
       "tablename": "privacy_requests",

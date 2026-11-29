@@ -27,6 +27,7 @@ const registerSchema = loginSchema
         (value) => value === true,
         'Aceite os Termos de Serviço para criar a conta.',
       ),
+    termsVersion: z.string().max(40).optional(),
   })
   .strict()
 export async function authRoutes(
@@ -85,6 +86,8 @@ export async function authRoutes(
       },
       async (req, reply) => {
         const input = registerSchema.parse(req.body)
+        if (input.termsVersion !== LEGAL_VERSION)
+          fail(400, 'TERMS_VERSION_REQUIRED', 'Atualize a pagina ou o aplicativo e aceite os Termos vigentes.')
         const password = await hashPassword(input.password)
         const user = await transaction(pool, async (client) => {
           const { rows } = await client.query<AppUser>(
@@ -101,7 +104,7 @@ export async function authRoutes(
           ])
           await client.query(
             "INSERT INTO consent_history(user_id,purpose,granted,version) VALUES($1,'terms',true,$2)",
-            [rows[0].id, LEGAL_VERSION],
+            [rows[0].id, input.termsVersion],
           )
           return rows[0]
         })

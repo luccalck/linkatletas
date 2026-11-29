@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { journeyPassword, realJourney, request } from './helpers/real-journey.js'
 
 type GoogleTestWindow = Window & {
-  calendarTest: {
+  calendarTest?: {
     callbacks: Array<(response: { access_token: string }) => void>
   }
 }
@@ -68,7 +68,9 @@ test('outra conta na mesma aba precisa autorizar o calendario novamente', async 
     }
     const callbacks = () => page.evaluate(() => (window as GoogleTestWindow).calendarTest?.callbacks.length ?? 0)
     const authorize = (index: number, token: string) => page.evaluate(({ index, token }) => {
-      (window as GoogleTestWindow).calendarTest.callbacks[index]({ access_token: token })
+      const callback = (window as GoogleTestWindow).calendarTest?.callbacks[index]
+      if (!callback) throw new Error('Autorizacao simulada indisponivel.')
+      callback({ access_token: token })
     }, { index, token })
 
     await page.goto('/treinador/consultorias')

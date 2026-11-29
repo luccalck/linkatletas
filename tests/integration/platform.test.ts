@@ -5,7 +5,8 @@ import { migrate } from '../../server/db/migrate.js'
 import { buildApp } from '../../server/app.js'
 import { drainMailDeliveries } from '../../server/services/mail.js'
 import { expireVerifications } from '../../server/modules/accounts/verification.js'
-import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3'
+import { GetObjectCommand } from '@aws-sdk/client-s3'
+import { mediaBucket, mediaStorage } from '../../server/modules/media/routes.js'
 import { PRIVACY_POLICY_DOCUMENT } from '../../shared/legal.js'
 
 const testUrl =
@@ -195,18 +196,11 @@ describe.sequential('Plataforma, SMTP e S3 reais locais', () => {
     const key = (
       await pool.query('SELECT object_key FROM media WHERE id=$1', [mediaId])
     ).rows[0].object_key
-    const s3 = new S3Client({
-      endpoint: 'http://127.0.0.1:8333',
-      region: 'us-east-1',
-      forcePathStyle: true,
-      credentials: {
-        accessKeyId: 'linkatletas-local',
-        secretAccessKey: 'local-only-change-in-production',
-      },
-    })
+    const s3 = mediaStorage()
+    const bucket = mediaBucket()
     try {
       const object = await s3.send(
-        new GetObjectCommand({ Bucket: 'linkatletas-private', Key: key }),
+        new GetObjectCommand({ Bucket: bucket, Key: key }),
       )
       const bytes = await object.Body!.transformToByteArray()
       expect(Buffer.from(bytes).equals(png)).toBe(false)
@@ -215,7 +209,7 @@ describe.sequential('Plataforma, SMTP e S3 reais locais', () => {
       s3.destroy()
     }
     const unauthorized = await fetch(
-      `http://127.0.0.1:8333/linkatletas-private/${key}`,
+      `${process.env.S3_ENDPOINT || 'http://127.0.0.1:8333'}/${bucket}/${key}`,
     )
     expect(unauthorized.status).toBe(403)
     const response = await call(coach, 'GET', `/media/${mediaId}/content`)

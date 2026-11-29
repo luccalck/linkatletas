@@ -22,3 +22,5 @@ __pycache__/
 *.pyc
 docs/evidencias/**/playwright-artifacts/
 docs/evidencias/**/playwright-report/
+trabalho-local/
+emulator-evidence/

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 
 export interface ConfirmDialogProps {
   open: boolean
@@ -21,71 +21,62 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
-  const dialogRef = useRef<HTMLDivElement | null>(null)
+  const dialogRef = useRef<HTMLDialogElement | null>(null)
   const cancelRef = useRef<HTMLButtonElement | null>(null)
-  const triggerRef = useRef<HTMLElement | null>(null)
+  const headingRef = useRef<HTMLHeadingElement | null>(null)
+  const titleId = useId()
+  const descriptionId = useId()
 
   useEffect(() => {
-    if (!open) return
-    triggerRef.current =
+    const dialog = dialogRef.current
+    if (!open || !dialog) return
+    const previous =
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null
-    cancelRef.current?.focus()
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape' && !busy) {
-        event.preventDefault()
-        onCancel()
-        return
-      }
-      if (event.key !== 'Tab' || !dialogRef.current) return
-      const focusable = Array.from(
-        dialogRef.current.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
-        ),
-      )
-      if (!focusable.length) return
-      const first = focusable[0]
-      const last = focusable[focusable.length - 1]
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault()
-        last.focus()
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault()
-        first.focus()
-      }
-    }
-    window.addEventListener('keydown', onKeyDown)
+    dialog.showModal()
+    const initialFocus = cancelRef.current?.disabled ? headingRef.current : cancelRef.current
+    initialFocus?.focus()
     return () => {
-      window.removeEventListener('keydown', onKeyDown)
-      const previous = triggerRef.current
-      window.setTimeout(() => {
-        if (previous && document.contains(previous)) previous.focus()
-      }, 0)
+      dialog.close()
+      if (previous?.isConnected) previous.focus()
     }
-  }, [open, busy, onCancel])
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
+    if (busy) headingRef.current?.focus()
+    else if (document.activeElement === headingRef.current) cancelRef.current?.focus()
+  }, [open, busy])
 
   if (!open) return null
 
   return (
-    <div
-      className="cookie-modal-backdrop"
+    <dialog
+      ref={dialogRef}
+      role="alertdialog"
+      aria-modal="true"
+      aria-busy={busy}
+      aria-labelledby={titleId}
+      aria-describedby={descriptionId}
+      className="cookie-modal"
+      onCancel={(event) => {
+        event.preventDefault()
+        if (!busy) onCancel()
+      }}
       onClick={(event) => {
-        if (event.target === event.currentTarget && !busy) onCancel()
+        const bounds = event.currentTarget.getBoundingClientRect()
+        if (
+          event.target === event.currentTarget && !busy &&
+          (event.clientX < bounds.left || event.clientX >= bounds.right ||
+            event.clientY < bounds.top || event.clientY >= bounds.bottom)
+        ) onCancel()
       }}
     >
-      <div
-        ref={dialogRef}
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="confirm-dialog-title"
-        aria-describedby="confirm-dialog-description"
-        className="cookie-modal"
-      >
         <div className="cookie-modal__head">
-          <h2 id="confirm-dialog-title">{title}</h2>
+          <h2 id={titleId} ref={headingRef} tabIndex={-1}>{title}</h2>
         </div>
-        <p id="confirm-dialog-description" className="cookie-modal__lead">
+        <p id={descriptionId} className="cookie-modal__lead">
           {description}
         </p>
         <div className="cookie-modal__actions">
@@ -107,7 +98,6 @@ export function ConfirmDialog({
             {confirmLabel}
           </button>
         </div>
-      </div>
-    </div>
+    </dialog>
   )
 }

@@ -269,6 +269,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .cookie-banner__actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .cookie-modal-backdrop { position: fixed; inset: 0; z-index: 150; background: rgba(10, 17, 15, .68); display: grid; place-items: center; padding: 20px; }
 .cookie-modal { width: min(640px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; background: #fff; border: 1px solid var(--control-border); border-radius: 18px; padding: 26px; box-shadow: var(--shadow); display: grid; gap: 16px; }
+dialog.cookie-modal { width: min(640px, calc(100% - 40px)); color: var(--ink); }
+dialog.cookie-modal:not([open]) { display: none; }
+dialog.cookie-modal::backdrop { background: rgba(10, 17, 15, .68); }
 .cookie-modal__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
 .cookie-modal__head h2 { font-size: 22px; margin: 0; letter-spacing: -.03em; }
 .cookie-modal__lead { color: var(--muted); margin: 0; line-height: 1.65; }

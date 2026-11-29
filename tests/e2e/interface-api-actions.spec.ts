@@ -197,13 +197,17 @@ test('agenda permite reagendar cancelar e concluir encontros pela interface', as
     await cancelCard
       .getByLabel(/Motivo da mudan/)
       .fill('Cancelamento ficticio da consultoria.')
-    await cancelCard
-      .getByRole('button', { name: 'Cancelar consultoria', exact: true })
-      .click()
-    await flow.athlete
-      .getByRole('alertdialog')
-      .getByRole('button', { name: 'Confirmar cancelamento', exact: true })
-      .click()
+    const cancelTrigger = cancelCard.getByRole('button', { name: 'Cancelar consultoria', exact: true })
+    await cancelTrigger.focus()
+    await cancelTrigger.click()
+    const confirmation = flow.athlete.getByRole('alertdialog')
+    const back = confirmation.getByRole('button', { name: 'Cancelar', exact: true })
+    await expect(back).toBeFocused()
+    await flow.athlete.keyboard.press('Escape')
+    await expect(confirmation).toHaveCount(0)
+    await expect(cancelTrigger).toBeFocused()
+    await cancelTrigger.click()
+    await confirmation.getByRole('button', { name: 'Confirmar cancelamento', exact: true }).click()
     await expect(
       flow.athlete.getByText('Consultoria cancelada.', { exact: true }),
     ).toBeVisible()

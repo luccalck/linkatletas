@@ -79,8 +79,17 @@ test('avaliacao resposta denuncia moderacao e edicao apos encerramento persistem
     await flow.athlete.goto('/atleta/avaliacoes?treinador=' + flow.coachUser.id)
     await flow.athlete.getByRole('button', { name: /Editar avalia/ }).click()
     await flow.athlete.getByLabel(/Sua experi/).fill(updated)
-    await flow.athlete.getByRole('button', { name: /Salvar edi/ }).click()
-    await expect(flow.athlete.getByText(updated, { exact: true })).toBeVisible()
+    const [saved] = await Promise.all([
+      flow.athlete.waitForResponse((response) =>
+        response.request().method() === 'PUT' &&
+        /^\/api\/reviews\/[^/]+$/.test(new URL(response.url()).pathname),
+      ),
+      flow.athlete.getByRole('button', { name: /Salvar edi/ }).click(),
+    ])
+    expect(saved.ok()).toBe(true)
+    await expect(
+      flow.athlete.locator('article').getByText(updated, { exact: true }),
+    ).toBeVisible()
     const stored = await request(
       flow.athleteContext,
       baseURL!,

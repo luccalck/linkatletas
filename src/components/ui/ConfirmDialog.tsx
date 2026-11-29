@@ -25,6 +25,7 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null)
   const cancelRef = useRef<HTMLButtonElement | null>(null)
+  const confirmRef = useRef<HTMLButtonElement | null>(null)
   const headingRef = useRef<HTMLHeadingElement | null>(null)
   const titleId = useId()
   const descriptionId = useId()
@@ -59,6 +60,21 @@ export function ConfirmDialog({
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
       className="cookie-modal"
+      onKeyDown={(event) => {
+        if (event.key !== 'Tab') return
+        const first = cancelRef.current
+        const last = confirmRef.current
+        if (busy) {
+          event.preventDefault()
+          return
+        }
+        const from = event.shiftKey ? first : last
+        const to = event.shiftKey ? last : first
+        if (document.activeElement === from) {
+          event.preventDefault()
+          to?.focus()
+        }
+      }}
       onCancel={(event) => {
         event.preventDefault()
         if (!busy) onCancel()
@@ -89,6 +105,7 @@ export function ConfirmDialog({
             {cancelLabel}
           </button>
           <button
+            ref={confirmRef}
             type="button"
             className="button button--dark"
             disabled={busy}

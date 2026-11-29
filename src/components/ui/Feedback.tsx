@@ -1,5 +1,5 @@
 import { RefreshCw } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 
 export function State({
   loading,
@@ -33,19 +33,25 @@ export function State({
 export function Notice({
   error,
   success,
+  focusResult = false,
 }: {
   error?: string
   success?: string
+  focusResult?: boolean
 }) {
+  const result = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
+    if (focusResult) result.current?.focus()
+  }, [error, success, focusResult])
   return (
     <>
       {error && (
-        <div role="alert" className="form-error">
+        <div ref={focusResult ? result : undefined} tabIndex={focusResult ? -1 : undefined} role="alert" className="form-error">
           {error}
         </div>
       )}
       {success && (
-        <div role="status" className="live-success">
+        <div ref={focusResult && !error ? result : undefined} tabIndex={focusResult ? -1 : undefined} role="status" className="live-success">
           {success}
         </div>
       )}

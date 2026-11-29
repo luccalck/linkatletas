@@ -44,6 +44,7 @@ export function AgendaPage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [focusResult, setFocusResult] = useState(false)
 
   const editButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({})
   const completeButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({})
@@ -65,7 +66,8 @@ export function AgendaPage() {
   usePersistedRefresh(remote.reload)
   const active =
     contracts.data?.contracts.filter((c) => c.status === 'active') || []
-  async function perform(action: () => Promise<unknown>, result: string) {
+  async function perform(action: () => Promise<unknown>, result: string, focusNotice = false) {
+    setFocusResult(focusNotice)
     setBusy(true)
     setError('')
     setSuccess('')
@@ -122,7 +124,7 @@ export function AgendaPage() {
         title="Reserve um momento para evoluir"
         description="Agende consultorias, acompanhe os próximos encontros e organize seu tempo."
       />
-      <Notice error={error} success={success} />
+      <Notice error={error} success={success} focusResult={focusResult} />
       {error.includes('Preferências de cookies') && (
         <div className="live-actions">
           <button
@@ -500,6 +502,7 @@ export function AgendaPage() {
                 json('PATCH', { status: 'cancelled', reason }),
               ),
             'Consultoria cancelada.',
+            true,
           )
         }}
       />

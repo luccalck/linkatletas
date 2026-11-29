@@ -202,15 +202,33 @@ test('agenda permite reagendar cancelar e concluir encontros pela interface', as
     await cancelTrigger.click()
     const confirmation = flow.athlete.getByRole('alertdialog')
     const back = confirmation.getByRole('button', { name: 'Cancelar', exact: true })
+    const confirm = confirmation.getByRole('button', { name: 'Confirmar cancelamento', exact: true })
+    await expect(back).toBeFocused()
+    await flow.athlete.keyboard.press('Shift+Tab')
+    await expect(confirm).toBeFocused()
+    await flow.athlete.keyboard.press('Tab')
     await expect(back).toBeFocused()
     await flow.athlete.keyboard.press('Escape')
     await expect(confirmation).toHaveCount(0)
     await expect(cancelTrigger).toBeFocused()
     await cancelTrigger.click()
-    await confirmation.getByRole('button', { name: 'Confirmar cancelamento', exact: true }).click()
-    await expect(
-      flow.athlete.getByText('Consultoria cancelada.', { exact: true }),
-    ).toBeVisible()
+    const box = (await confirmation.boundingBox())!
+    await flow.athlete.mouse.click(box.x / 2, box.y + box.height / 2)
+    await expect(confirmation).toHaveCount(0)
+    await expect(cancelTrigger).toBeFocused()
+    const cancellationUrl = '**/api/consultations/' + second.id
+    await flow.athlete.route(cancellationUrl, (route) => route.fulfill({
+      status: 503,
+      json: { code: 'TEMPORARY', message: 'Cancelamento indisponivel. Tente novamente.' },
+    }), { times: 1 })
+    await cancelTrigger.click()
+    await confirm.click()
+    await expect(flow.athlete.getByRole('alert').filter({
+      hasText: 'Cancelamento indisponivel. Tente novamente.',
+    })).toBeFocused()
+    await cancelTrigger.click()
+    await confirm.click()
+    await expect(flow.athlete.getByText('Consultoria cancelada.', { exact: true })).toBeFocused()
     const records = (
       await request(flow.athleteContext, baseURL!, 'GET', '/consultations')
     ).consultations

@@ -103,6 +103,8 @@ Configurar no repositório conforme os arquivos dos workflows, sem colar valores
 
 Preservar cópias seguras das três chaves, separadas dos dumps e do Git. O fingerprint não recupera a chave original: sem ela, o banco pode ser restaurado e os campos privados continuarem ilegíveis. Se houver rotação, preservar as versões necessárias para as cópias retidas. A chave do bucket não substitui nenhuma chave de cifra ou de validação.
 
+Aplicar as migrations 012 e 013 antes da publicação da fila de exclusão de mídia. A migration 013 acrescenta somente leitura da fila à conta de backup existente. Conferir a próxima cópia cifrada e a validação de restauração após a mudança.
+
 ### Recuperação, monitor e objetivos
 
 Para testar uma cópia autorizada, configurar `NEON_BACKUP_RESTORE_URL` para PostgreSQL 18 **local, vazio e com sufixo `_test`**. O S3 de recuperação usa `NEON_BACKUP_RESTORE_S3_ENDPOINT`, `NEON_BACKUP_RESTORE_S3_BUCKET`, `NEON_BACKUP_RESTORE_S3_ACCESS_KEY` e `NEON_BACKUP_RESTORE_S3_SECRET_KEY`; o endpoint deve ser local e o bucket vazio, exclusivo e terminado em `-test`, conforme o validador.

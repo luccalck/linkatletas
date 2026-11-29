@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
 import pg, { type Pool, type PoolClient } from 'pg'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { createPool } from '../../server/db/pool.js'
@@ -62,6 +63,24 @@ afterEach(async () => {
 })
 
 describe('privilegios minimos efetivos do PostgreSQL', () => {
+  it('preserva a leitura da nova fila no backup sem permitir escrita', async () => {
+    await db().query(`DO $$ BEGIN
+      IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='linkatletas_backup_reader') THEN
+        CREATE ROLE linkatletas_backup_reader NOLOGIN;
+      END IF;
+    END $$`)
+    const migration = await readFile(
+      new URL('../../server/db/migrations/013_privacy_cleanup_backup_reader.sql', import.meta.url),
+      'utf8',
+    )
+    await db().query(migration)
+    const { rows: [permissions] } = await db().query(`
+      SELECT has_table_privilege('linkatletas_backup_reader','privacy_media_cleanup','SELECT') AS readable,
+        has_table_privilege('linkatletas_backup_reader','privacy_media_cleanup','INSERT,UPDATE,DELETE,TRUNCATE') AS writable
+    `)
+    expect(permissions).toEqual({ readable: true, writable: false })
+  })
+
   it('cobre todas as tabelas e concede somente a matriz explicita', async () => {
     expect(await configureRuntimePrivileges(db(), role)).toEqual({ role, tables: Object.keys(runtimePrivileges).length })
     const tables = await db().query("SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename")

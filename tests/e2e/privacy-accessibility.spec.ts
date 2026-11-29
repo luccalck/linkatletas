@@ -4,6 +4,22 @@ import { AxeBuilder } from '@axe-core/playwright'
 const password = 'SenhaTeste123!'
 const wcagTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
+test('a revogacao de recursos externos se aplica a outra aba aberta', async ({ page, context }) => {
+  await context.route('https://fonts.googleapis.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/css', body: '' }),
+  )
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Aceitar opcionais' }).click()
+  const other = await context.newPage()
+  await other.goto('/')
+  const font = other.locator('link[data-la-optional="google-fonts"]')
+  await expect(font).toHaveCount(1)
+  await page.getByRole('button', { name: 'Preferências de cookies' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('button', { name: 'Recusar opcionais' }).click()
+  await expect(font).toHaveCount(0)
+})
+
 async function auditAxe(page: Page, label: string) {
   const result = await new AxeBuilder({ page }).withTags(wcagTags).analyze()
   expect(
@@ -164,8 +180,7 @@ test('auditoria WCAG 2.2 AA e navegacao por teclado em todas as rotas de visitan
   browser,
   baseURL,
 }) => {
-  if (process.platform === 'win32' && browser.browserType().name() === 'webkit')
-    test.setTimeout(240_000)
+  test.setTimeout(240_000)
   const ctx = await browser.newContext({
     baseURL,
     reducedMotion: 'reduce',

@@ -21,6 +21,7 @@ export type CookiePreferenceInput =
     }
 
 let revokeListeners: Array<() => void> = []
+let volatilePreference: CookiePreference | null = null
 
 export function onOptionalExternalRevoked(listener: () => void) {
   revokeListeners.push(listener)
@@ -30,11 +31,13 @@ export function onOptionalExternalRevoked(listener: () => void) {
 }
 
 export function readCookiePreferences(): CookiePreference | null {
-  if (typeof localStorage === 'undefined') return null
+  if (volatilePreference) return volatilePreference
   try {
     const raw = localStorage.getItem(COOKIE_PREFERENCES_KEY)
     if (!raw) return null
     const parsed = JSON.parse(raw) as Partial<CookiePreference>
+    if (typeof parsed.version === 'string' && parsed.version !== LEGAL_VERSION)
+      return null
     const hasCombined = typeof parsed.optionalExternal === 'boolean'
     const hasGranular =
       typeof parsed.optionalFonts === 'boolean' ||
@@ -118,8 +121,11 @@ export function saveCookiePreferences(
     optionalExternal: optionalFonts || optionalGoogle,
     updatedAt: new Date().toISOString(),
   }
-  if (typeof localStorage !== 'undefined') {
+  try {
     localStorage.setItem(COOKIE_PREFERENCES_KEY, JSON.stringify(next))
+    volatilePreference = null
+  } catch {
+    volatilePreference = next
   }
   applyCookiePreferences(next)
   if (

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Shield, SlidersHorizontal, X } from 'lucide-react'
 import {
   COOKIE_PREFERENCES_EVENT,
+  COOKIE_PREFERENCES_KEY,
   applyCookiePreferences,
   readCookiePreferences,
   saveCookiePreferences,
@@ -25,7 +26,7 @@ export function CookiePreferencesManager({
   const [draftGoogle, setDraftGoogle] = useState<boolean>(
     () => readCookiePreferences()?.optionalGoogle ?? false,
   )
-  const dialogRef = useRef<HTMLDivElement | null>(null)
+  const dialogRef = useRef<HTMLDialogElement | null>(null)
   const closeButtonRef = useRef<HTMLButtonElement | null>(null)
   const bannerConfigureRef = useRef<HTMLButtonElement | null>(null)
   const triggerElementRef = useRef<HTMLElement | null>(null)
@@ -50,14 +51,24 @@ export function CookiePreferencesManager({
     }
     window.addEventListener(COOKIE_PREFERENCES_EVENT, onChanged)
     window.addEventListener('la-open-cookie-dialog', onOpen)
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== null && event.key !== COOKIE_PREFERENCES_KEY) return
+      applyCookiePreferences()
+      onChanged()
+      window.dispatchEvent(new Event(COOKIE_PREFERENCES_EVENT))
+    }
+    window.addEventListener('storage', onStorage)
     return () => {
       window.removeEventListener(COOKIE_PREFERENCES_EVENT, onChanged)
       window.removeEventListener('la-open-cookie-dialog', onOpen)
+      window.removeEventListener('storage', onStorage)
     }
   }, [])
 
   useEffect(() => {
-    if (!dialogOpen) return
+    const dialog = dialogRef.current
+    if (!dialogOpen || !dialog) return
+    dialog.showModal()
     closeButtonRef.current?.focus()
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
@@ -83,7 +94,10 @@ export function CookiePreferencesManager({
       }
     }
     window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      dialog.close()
+    }
   }, [dialogOpen])
 
   function closeDialog() {
@@ -159,7 +173,7 @@ export function CookiePreferencesManager({
               </button>
               <button
                 type="button"
-                className="button button--dark"
+                className="button button--outline"
                 onClick={() => decide(true)}
               >
                 Aceitar opcionais
@@ -170,20 +184,25 @@ export function CookiePreferencesManager({
       )}
 
       {dialogOpen && (
-        <div
-          className="cookie-modal-backdrop"
+        <dialog
+          ref={dialogRef}
+          aria-modal="true"
+          aria-labelledby="cookie-dialog-title"
+          aria-describedby="cookie-dialog-description"
+          className="cookie-modal"
+          onCancel={(event) => {
+            event.preventDefault()
+            closeDialog()
+          }}
           onClick={(event) => {
-            if (event.target === event.currentTarget) closeDialog()
+            const bounds = event.currentTarget.getBoundingClientRect()
+            if (
+              event.target === event.currentTarget &&
+              (event.clientX < bounds.left || event.clientX >= bounds.right ||
+                event.clientY < bounds.top || event.clientY >= bounds.bottom)
+            ) closeDialog()
           }}
         >
-          <div
-            ref={dialogRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="cookie-dialog-title"
-            aria-describedby="cookie-dialog-description"
-            className="cookie-modal"
-          >
             <div className="cookie-modal__head">
               <h2 id="cookie-dialog-title">
                 Preferências de cookies e recursos externos
@@ -283,14 +302,13 @@ export function CookiePreferencesManager({
               </button>
               <button
                 type="button"
-                className="button button--dark"
+                className="button button--outline"
                 onClick={() => decide(true)}
               >
                 Aceitar opcionais
               </button>
             </div>
-          </div>
-        </div>
+        </dialog>
       )}
     </>
   )

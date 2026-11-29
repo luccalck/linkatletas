@@ -475,6 +475,43 @@ describe.sequential('Plataforma, SMTP e S3 reais locais', () => {
     expect(row.metrics).toEqual({})
     expect(row.private_payload).not.toContain('confidencial')
   })
+  it('revogar e autorizar novamente invalida o envio em partes iniciado antes da revogacao', async () => {
+    const start = () => call(athlete, 'POST', '/media/uploads', {
+      purpose: 'performance',
+      resourceId: workoutId,
+      name: 'performance.png',
+      mimeType: 'image/png',
+      size: png.length,
+    })
+    const granted = (value: boolean) => call(athlete, 'PUT', '/privacy/consents', {
+      purpose: 'performance',
+      granted: value,
+    })
+    const send = (id: string) => app.inject({
+      method: 'PUT',
+      url: `/api/media/uploads/${id}/parts/0`,
+      headers: { origin, authorization: `Bearer ${athlete.token}`, 'content-type': 'application/octet-stream' },
+      payload: png,
+    })
+    const finish = (id: string) => call(athlete, 'POST', `/media/uploads/${id}/complete`, {})
+    const old = await start()
+    expect(old.statusCode, old.body).toBe(201)
+    const oldId = old.json().upload.id
+    expect((await send(oldId)).statusCode).toBe(200)
+    expect((await granted(false)).statusCode).toBe(200)
+    expect((await start()).statusCode).toBe(403)
+    expect((await granted(true)).statusCode).toBe(200)
+    expect((await finish(oldId)).statusCode).toBe(404)
+    expect((await send(oldId)).statusCode).toBe(404)
+    const current = await start()
+    expect(current.statusCode, current.body).toBe(201)
+    const currentId = current.json().upload.id
+    expect((await send(currentId)).statusCode).toBe(200)
+    const completed = await finish(currentId)
+    expect(completed.statusCode, completed.body).toBe(201)
+    const download = await call(coach, 'GET', `/media/${completed.json().media.id}/content`)
+    expect(download.rawPayload.equals(png)).toBe(true)
+  })
   it('expiração e suspensão profissional removem descoberta e registram auditoria', async () => {
     const verificationId = (
       await pool.query(

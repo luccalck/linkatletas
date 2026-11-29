@@ -26,7 +26,7 @@ try {
     })
     try {
       await page.goto(pathToFileURL(path.resolve(root, svgFile)).href)
-      await page.evaluate(() => document.fonts.ready)
+      await page.evaluate('document.fonts.ready.then(() => undefined)')
       const image = await page.locator('svg').first().screenshot({ path: path.join(root, pngFile) })
       diagrams.push({
         source,

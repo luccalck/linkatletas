@@ -1,0 +1,58 @@
+{
+  "theme": "base",
+  "deterministicIds": true,
+  "deterministicIDSeed": "linkatletas",
+  "fontFamily": "Arial, sans-serif",
+  "htmlLabels": false,
+  "flowchart": {
+    "useMaxWidth": false,
+    "nodeSpacing": 24,
+    "rankSpacing": 42,
+    "padding": 7
+  },
+  "sequence": {
+    "useMaxWidth": false,
+    "actorMargin": 20,
+    "diagramMarginX": 14,
+    "mirrorActors": false,
+    "messageMargin": 17,
+    "width": 116,
+    "actorFontSize": 18,
+    "messageFontSize": 18,
+    "noteFontSize": 17
+  },
+  "er": {
+    "useMaxWidth": false,
+    "minEntityWidth": 90,
+    "layoutDirection": "TB",
+    "entityPadding": 9,
+    "fontSize": 13
+  },
+  "class": {
+    "useMaxWidth": false
+  },
+  "themeVariables": {
+    "fontFamily": "Arial, sans-serif",
+    "primaryColor": "#edf5ef",
+    "primaryTextColor": "#17362b",
+    "primaryBorderColor": "#4c7460",
+    "lineColor": "#355b48",
+    "secondaryColor": "#f1f5f3",
+    "secondaryTextColor": "#17362b",
+    "tertiaryColor": "#f7faf8",
+    "actorBkg": "#e9f2eb",
+    "actorBorder": "#4c7460",
+    "actorTextColor": "#17362b",
+    "actorLineColor": "#658476",
+    "signalColor": "#264b39",
+    "signalTextColor": "#17362b",
+    "labelBoxBkgColor": "#edf5ef",
+    "labelBoxBorderColor": "#6c8e7b",
+    "labelTextColor": "#17362b",
+    "loopTextColor": "#17362b",
+    "noteBkgColor": "#e8f0ed",
+    "noteTextColor": "#17362b",
+    "noteBorderColor": "#648575",
+    "classText": "#17362b"
+  }
+}

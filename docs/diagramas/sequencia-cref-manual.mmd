@@ -1,24 +1,24 @@
 sequenceDiagram
   actor T as Treinador
   actor A as Administrador
-  participant API as API LinkAtletas
+  participant API as API
   participant DB as PostgreSQL
-  participant C as Portal oficial do conselho
-  T->>API: POST /verifications
-  API->>DB: Validar perfil e salvar submissao pendente
-  API-->>T: Submissao registrada
-  A->>API: GET /admin/verifications
-  API->>DB: Listar pendencias autorizadas
-  API-->>A: CREF e evidencia do treinador
-  A->>C: Consulta humana de registro, titular e situacao
-  C-->>A: Informacao para conferencia
-  alt Fonte acessivel e decisao possivel
-    A->>API: PATCH /admin/verifications/:id
-    API->>DB: Decisao, revisor e auditoria na mesma transacao
-    DB-->>API: Estado atualizado
-    API-->>A: Decisao registrada
-    Note over API,DB: Somente aprovacao vigente habilita descoberta
-  else Consulta indisponivel ou insuficiente
-    A-->>A: Manter pendente e retomar analise
+  participant C as Conselho
+  opt Anexar documento privado
+    T->>API: POST /media?purpose=verification
+    API-->>T: ID da midia
   end
-  Note over A,C: Nao existe chamada automatica da API ao conselho
+  T->>API: POST /verifications
+  Note over T,API: CREF e evidencia ou documento autorizado
+  API->>DB: Salvar submissao pending
+  A->>API: GET /admin/verifications
+  API-->>A: Pendencias para conferencia
+  A->>C: Consultar titular, registro e situacao
+  alt Conferencia suficiente
+    A->>API: PATCH /admin/verifications/:id
+    Note over A,API: status, reason e expiresAt opcional
+    API->>DB: Decisao, perfil e auditoria na mesma transacao
+    API-->>A: Aprovacao ou rejeicao registrada
+  else Conferencia insuficiente
+    A-->>A: Manter pendente
+  end

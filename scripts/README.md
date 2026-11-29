@@ -11,7 +11,7 @@ Executar a partir da **raiz do repositório**, com as dependências instaladas. 
 | [banco](banco/README.md) | Backup/restauração Docker e Neon, helpers e metadados | Comandos e destinos no guia da pasta. |
 | [operacao](operacao/README.md) | Dois arquivos: configuração e entrada do contêiner | `pnpm production:init`; Docker usa o script de entrada. |
 | [verificacao](verificacao/README.md) | Cinco arquivos: smoke, carga, backup e TLS | `pnpm test:smoke`, `pnpm test:load`, `pnpm test:backup`, `pnpm test:tls` |
-| [documentacao](documentacao/README.md) | Quatro arquivos: links, OpenAPI e diagramas | `pnpm docs:check`, `pnpm api:export` |
+| [documentacao](documentacao/README.md) | Links, OpenAPI e exportação de diagramas | `pnpm docs:check`, `pnpm api:export` |
 | [android](android/README.md) | Três arquivos: conexão USB, emulador e ensaio do APK | `pnpm mobile:connect` e workflow Android. |
 
 ## Comandos e efeitos

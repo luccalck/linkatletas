@@ -104,6 +104,9 @@ class Pagamento {
 class EventoFinanceiro {
   string provedorEventoId
   datetime processadoEm
+}
+class TrabalhoFinanceiro {
+  string estado
   int tentativas
 }
 class Consentimento {
@@ -137,7 +140,8 @@ Avaliacao "1" -- "0..*" Moderacao
 Contrato "1" -- "0..*" Consultoria
 Contrato "1" -- "0..1" Assinatura
 Assinatura "1" -- "0..*" Pagamento
-EventoFinanceiro ..> Assinatura : concilia
+EventoFinanceiro ..> Assinatura : concilia por referencia
+Assinatura "1" -- "0..*" TrabalhoFinanceiro : concilia
 Usuario "1" -- "0..*" Consentimento
 Usuario "1" -- "0..1" SaudePrivada
 Usuario "1" -- "0..*" PedidoPrivacidade

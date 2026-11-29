@@ -1,16 +1,20 @@
+---
+config:
+  flowchart:
+    rankSpacing: 23
+---
 flowchart TD
-  A([Inicio]) --> B[Atleta consulta treinadores elegiveis]
-  B --> C[Solicita vinculo]
-  C --> D{Treinador aceita?}
-  D -- Nao --> E[Registrar recusa]
-  E --> B
-  D -- Sim --> F{Modo academico?}
-  F -- Sim --> G[Vinculo ativo sem cobranca]
-  F -- Nao --> H[Aguardar confirmacao financeira do provedor]
-  H --> I{Acesso financeiro liberado?}
-  I -- Nao --> H
-  I -- Sim --> G
-  G --> J[Treinador prescreve e publica ficha]
-  J --> K[Atleta consulta e registra execucao]
-  K --> L[Treinador acompanha feedback]
-  L --> M([Fim])
+  A([Inicio]) --> B[Atleta solicita vinculo]
+  B --> C{Treinador aceita?}
+  C -- Nao --> D[Encerrar solicitacao como rejeitada]
+  C -- Sim --> E{Acesso ao treino liberado?}
+  E -- Modo academico --> G[Treinador publica treino]
+  E -- Asaas pendente --> F[Aguardar conciliacao financeira]
+  F -- Liberado --> G
+  G --> H[Atleta registra execucao]
+  H --> I{Envia midia com consentimento?}
+  I -- Nao --> K[Consultar acompanhamento]
+  I -- Sim --> J[Treinador envia feedback da midia]
+  J --> K
+  D --> L([Fim])
+  K --> L

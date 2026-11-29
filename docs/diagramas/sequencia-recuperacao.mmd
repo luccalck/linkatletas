@@ -1,21 +1,20 @@
 sequenceDiagram
   actor U as Usuario
-  participant W as Web
-  participant API as API LinkAtletas
+  participant API as API
   participant DB as PostgreSQL
-  participant J as Jobs protegidos
-  participant SMTP as Brevo SMTP
-  U->>W: Solicitar recuperacao de senha
-  W->>API: POST /auth/forgot-password
-  API->>DB: Para conta elegivel, token e outbox cifrada
-  API-->>W: Resposta generica
-  J->>DB: Buscar envio pendente
-  J->>SMTP: Enviar link de recuperacao
-  SMTP-->>J: Aceite SMTP ou erro
-  J->>DB: Atualizar tentativa e resultado
-  Note over J,SMTP: Aceite SMTP nao comprova chegada a caixa de entrada
-  U->>W: Abrir link e informar nova senha
-  W->>API: POST /auth/reset-password
-  API->>DB: Validar token, alterar senha e revogar sessoes
-  API-->>W: Resultado da redefinicao
-  Note over API,DB: Token expirado ou ja utilizado e rejeitado
+  participant E as SMTP
+  U->>API: POST /auth/forgot-password
+  opt Conta ativa
+    API->>DB: Gravar hash do token e outbox cifrada
+    API--)E: Tentar envio apos commit
+    Note over API,E: Cron tenta novamente se houver falha
+  end
+  API-->>U: Resposta generica
+  U->>API: POST /auth/reset-password
+  Note over U,API: Token de uso unico valido por 30 min
+  alt Token valido e nao usado
+    API->>DB: Alterar senha e revogar sessoes
+    API-->>U: Redefinicao confirmada
+  else Token invalido, expirado ou usado
+    API-->>U: 400
+  end

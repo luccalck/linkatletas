@@ -3,34 +3,25 @@ sequenceDiagram
   actor A as Atleta
   participant API as API
   participant DB as PostgreSQL
-  participant S3 as S3 privado
-  participant WS as Eventos autenticados
-  T->>API: POST /workouts publicado
-  API->>DB: Autorizar ciclo, profissional e financeiro
-  API->>DB: Gravar ficha/blocos em transação
-  API-->>T: Ficha publicada
+  T->>API: POST /workouts
+  API->>DB: Validar acesso e gravar treino e blocos
+  opt Publicar um rascunho
+    T->>API: PUT /workouts/:id
+    API->>DB: Alterar status para published
+  end
   A->>API: GET /workouts/:id
-  API->>DB: Conferir titularidade e publicação
-  API-->>A: Ficha autorizada
+  API-->>A: Treino publicado do vinculo
   A->>API: PUT /workouts/:id/execution
-  API->>DB: Validar catálogo, cifrar notes/metrics
-  API-->>A: Execução persistida
-  A->>API: PUT /privacy/consents purpose=performance, granted=true
-  API->>DB: Versão, finalidade e histórico
-  A->>API: POST /media?purpose=performance multipart
-  API->>DB: Verificar usuário, ciclo e consentimento
-  API->>API: MIME, assinatura, extensão e limite
-  API->>S3: AES-256-GCM ciphertext
-  API->>DB: Metadados privados
-  API-->>A: Media ID
-  T->>API: GET /media/:id/content
-  API->>DB: Autorizar participante e recurso
-  API->>S3: Recuperar ciphertext
-  API-->>T: Bytes decifrados
-  T->>API: POST /media/:id/feedback
-  API->>DB: Correção técnica cifrada
-  A->>API: POST /contracts/:id/messages
-  API->>DB: Commit mensagem cifrada
-  API->>WS: Publicar depois do commit
-  WS-->>T: Mensagem em tempo real
-  Note over A,S3: Revogação performance elimina mídia própria conforme política
+  API->>DB: Validar metricas e cifrar dados privados
+  API-->>A: Execucao persistida
+  opt Atleta envia arquivo
+    A->>API: PUT /privacy/consents
+    Note over A,API: purpose=performance e granted=true
+    A->>API: POST /media?purpose=performance
+    Note over A,API: Query inclui resourceId do treino
+    API-->>A: Midia autorizada e cifrada no S3
+    T->>API: GET /media/:id/content
+    API-->>T: Conteudo decifrado para o autorizado
+    T->>API: POST /media/:id/feedback
+    API->>DB: Persistir correcao cifrada
+  end

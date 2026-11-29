@@ -4,7 +4,8 @@ skinparam packageStyle rectangle
 actor Atleta
 actor Treinador
 actor Administrador
-actor "SMTP / S3" as Servicos
+actor SMTP
+actor "S3 privado" as Armazenamento
 actor "Asaas" as Gateway
 actor "Google Agenda" as Google
 rectangle LinkAtletas {
@@ -52,9 +53,10 @@ Treinador -- Encerrar
 Atleta -- Privacidade
 Treinador -- Privacidade
 Administrador -- Privacidade
-Servicos -- Conta
-Servicos -- Execucao
-Servicos -- Credencial
+SMTP -- Conta
+Armazenamento -- Execucao
+Armazenamento -- Credencial
+Armazenamento -- Correcao
 note bottom of Gateway
   Exige configuração; teste HTTP controlado
   não comprova sandbox real.

@@ -33,6 +33,8 @@ type MediaRow = {
   object_key: string
   created_at: string
   deleted_at: string | null
+  encrypted_alternative?: string | null
+  encrypted_captions?: string | null
 }
 export function mediaStorage() {
   return new S3Client({
@@ -122,6 +124,9 @@ async function authorize(
       )
   }
 }
+const visibleMedia = `m.deleted_at IS NULL AND (m.purpose<>'performance' OR EXISTS (
+  SELECT 1 FROM consents c WHERE c.user_id=m.owner_id AND c.purpose='performance' AND c.granted=true
+))`
 function fileType(
   bytes: Buffer,
 ): { mime: string; extensions: string[] } | null {
@@ -160,6 +165,8 @@ function dto(row: MediaRow) {
     mimeType: row.mime_type,
     size: row.size,
     createdAt: row.created_at,
+    ...(row.encrypted_alternative && { alternativeText: decryptPrivate(row.encrypted_alternative) }),
+    ...(row.encrypted_captions && { hasCaptions: true }),
   }
 }
 export async function deleteMediaObjects(
@@ -207,6 +214,7 @@ export async function mediaRoutes(app: FastifyInstance, pool: Pool) {
     resourceId: string,
     file: { filename: string; mimetype: string; bytes: Buffer },
     connection?: PoolClient,
+    consentRevision?: string,
   ) {
     const access = connection ?? pool
     await authorize(access, user, purpose, resourceId, true)
@@ -258,8 +266,9 @@ export async function mediaRoutes(app: FastifyInstance, pool: Pool) {
             fail(401, 'UNAUTHENTICATED', 'Conta encerrada durante o envio.')
           if (purpose === 'performance') {
             const consent = await db.query(
-              "SELECT 1 FROM consents WHERE user_id=$1 AND purpose='performance' AND granted=true FOR SHARE",
-              [user.id],
+              `SELECT 1 FROM consents WHERE user_id=$1 AND purpose='performance' AND granted=true
+               AND ($2::text IS NULL OR updated_at::text=$2) FOR SHARE`,
+              [user.id, consentRevision ?? null],
             )
             if (!consent.rowCount)
               fail(
@@ -320,6 +329,14 @@ export async function mediaRoutes(app: FastifyInstance, pool: Pool) {
       .strict()
       .parse(req.query)
     await authorize(pool, user, purpose, resourceId, true)
+    const consentRevision = purpose === 'performance'
+      ? (await pool.query<{ revision: string }>(
+          "SELECT updated_at::text AS revision FROM consents WHERE user_id=$1 AND purpose='performance' AND granted=true",
+          [user.id],
+        )).rows[0]?.revision
+      : undefined
+    if (purpose === 'performance' && !consentRevision)
+      fail(403, 'CONSENT_REQUIRED', 'Consentimento de performance indisponivel.')
     const file = await req.file()
     if (!file || file.fieldname !== 'file')
       fail(400, 'FILE_REQUIRED', 'Envie um arquivo no campo file.')
@@ -327,7 +344,7 @@ export async function mediaRoutes(app: FastifyInstance, pool: Pool) {
       filename: file.filename,
       mimetype: file.mimetype,
       bytes: await file.toBuffer(),
-    })
+    }, undefined, consentRevision)
     return reply.code(201).send(result)
   })
   app.get('/media', { schema }, async (req) => {
@@ -337,7 +354,7 @@ export async function mediaRoutes(app: FastifyInstance, pool: Pool) {
         .strict()
         .parse(req.query)
     const { rows } = await pool.query<MediaRow>(
-      'SELECT * FROM media WHERE resource_id=$1 AND deleted_at IS NULL ORDER BY created_at',
+      `SELECT m.* FROM media m WHERE m.resource_id=$1 AND ${visibleMedia} ORDER BY m.created_at`,
       [resourceId],
     )
     // An empty list must also verify ownership to avoid resource enumeration.
@@ -375,7 +392,7 @@ export async function mediaRoutes(app: FastifyInstance, pool: Pool) {
   async function get(id: string, user: { id: string; role: string }) {
     const row = (
       await pool.query<MediaRow>(
-        'SELECT * FROM media WHERE id=$1 AND deleted_at IS NULL',
+        `SELECT m.* FROM media m WHERE m.id=$1 AND ${visibleMedia}`,
         [idSchema.parse(id)],
       )
     ).rows[0]
@@ -383,6 +400,42 @@ export async function mediaRoutes(app: FastifyInstance, pool: Pool) {
     await authorize(pool, user, row.purpose, row.resource_id)
     return row
   }
+  const accessibilityInput = z.object({
+    alternativeText: z.string().trim().max(4000),
+    captions: z.string().max(65_536).optional(),
+  }).strict()
+  app.put<{ Params: { id: string } }>('/media/:id/accessibility', {
+    schema: { ...schema, body: bodySchema(accessibilityInput) },
+  }, async (req) => {
+    const user = requireUser(req)
+    const media = await get(req.params.id, user)
+    if (media.owner_id !== user.id || !media.mime_type.startsWith('video/'))
+      fail(404, 'NOT_FOUND', 'Video indisponivel.')
+    const input = accessibilityInput.parse(req.body)
+    const captions = input.captions?.replaceAll('\r\n', '\n').trim()
+    if (captions && (!/^WEBVTT(?:[^\S\n].*)?\n/.test(captions) ||
+        !/^\d{2}:\d{2}(?::\d{2})?\.\d{3} --> \d{2}:\d{2}(?::\d{2})?\.\d{3}/m.test(captions)))
+      fail(400, 'INVALID_CAPTIONS', 'Informe legendas no formato WebVTT com tempos validos.')
+    const updated = await pool.query(
+      `UPDATE media SET encrypted_alternative=$3,
+         encrypted_captions=CASE WHEN $4::boolean THEN $5 ELSE encrypted_captions END
+       WHERE id=$1 AND owner_id=$2 AND deleted_at IS NULL`,
+      [media.id, user.id, input.alternativeText ? encryptPrivate(input.alternativeText) : null,
+        captions !== undefined, captions ? encryptPrivate(captions) : null],
+    )
+    if (!updated.rowCount) fail(404, 'NOT_FOUND', 'Video indisponivel.')
+    return { ok: true }
+  })
+  app.get<{ Params: { id: string } }>('/media/:id/captions', {
+    schema: { tags: ['Arquivos privados'] },
+  }, async (req, reply) => {
+    const media = await get(req.params.id, requireUser(req))
+    if (!media.encrypted_captions) fail(404, 'NOT_FOUND', 'Legendas indisponiveis.')
+    return reply
+      .type('text/vtt; charset=utf-8')
+      .header('Content-Security-Policy', "sandbox; default-src 'none'")
+      .send(decryptPrivate(media.encrypted_captions))
+  })
   app.get<{ Params: { id: string } }>(
     '/media/:id/content',
     { schema: { tags: ['Arquivos privados'], response: {} } },
@@ -427,12 +480,13 @@ export async function mediaRoutes(app: FastifyInstance, pool: Pool) {
             Key: row.object_key,
           }),
         )
-        await pool.query('UPDATE media SET deleted_at=now() WHERE id=$1', [
-          row.id,
-        ])
-        await pool.query('DELETE FROM media_feedback WHERE media_id=$1', [
-          row.id,
-        ])
+        await transaction(pool, async (db) => {
+          await db.query(
+            "UPDATE media SET deleted_at=now(),name='Arquivo eliminado',encrypted_alternative=NULL,encrypted_captions=NULL WHERE id=$1",
+            [row.id],
+          )
+          await db.query('DELETE FROM media_feedback WHERE media_id=$1', [row.id])
+        })
       } finally {
         client.destroy()
       }

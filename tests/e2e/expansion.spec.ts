@@ -99,7 +99,7 @@ test('chat ao vivo → agenda → avaliação → consentimento e mídia → fin
       name: `Atleta ${unique}`,
       email,
       password,
-      role: 'athlete', termsAccepted: true,
+      role: 'athlete', termsAccepted: true, termsVersion: '2026-11-27',
     })
     await api(athleteContext, baseURL!, 'PUT', '/profiles/me', {
       name: `Atleta ${unique}`,
@@ -296,7 +296,7 @@ test('recuperação pela interface usa SMTP local e permite senha nova', async (
 }, info) => {
   const email = `recovery-${info.project.name}-${Date.now()}@e2e.local`
   await api(page.context(), baseURL!, 'POST', '/auth/register', {
-    name: 'Recuperação teste', termsAccepted: true,
+    name: 'Recuperação teste', termsAccepted: true, termsVersion: '2026-11-27',
     email,
     password,
     role: 'athlete',

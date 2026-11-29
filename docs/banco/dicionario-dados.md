@@ -472,6 +472,8 @@ Restrições:
 | object_key | text | Não | UNIQUE |
 | created_at | timestamp with time zone | Não | — |
 | deleted_at | timestamp with time zone | Sim | — |
+| encrypted_alternative | text | Sim | — |
+| encrypted_captions | text | Sim | — |
 
 Restrições:
 
@@ -633,6 +635,29 @@ Restrições:
 - `password_resets_expiry`: `CREATE INDEX password_resets_expiry ON public.password_resets USING btree (expires_at)`.
 - `password_resets_pkey`: `CREATE UNIQUE INDEX password_resets_pkey ON public.password_resets USING btree (token_hash)`.
 
+## privacy_media_cleanup
+
+| Coluna | Tipo PostgreSQL | Nulo | Chave/restrição |
+|---|---|---|---|
+| object_key | text | Não | PK |
+| owner_id | uuid | Não | FK → users |
+| request_id | uuid | Sim | FK → privacy_requests |
+| attempts | integer | Não | — |
+| next_attempt_at | timestamp with time zone | Não | — |
+
+Restrições:
+
+- `privacy_media_cleanup_owner_id_fkey`: `FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE`.
+- `privacy_media_cleanup_pkey`: `PRIMARY KEY (object_key)`.
+- `privacy_media_cleanup_request_id_fkey`: `FOREIGN KEY (request_id) REFERENCES privacy_requests(id)`.
+
+Índices:
+
+- `privacy_media_cleanup_due`: `CREATE INDEX privacy_media_cleanup_due ON public.privacy_media_cleanup USING btree (next_attempt_at)`.
+- `privacy_media_cleanup_owner`: `CREATE INDEX privacy_media_cleanup_owner ON public.privacy_media_cleanup USING btree (owner_id)`.
+- `privacy_media_cleanup_pkey`: `CREATE UNIQUE INDEX privacy_media_cleanup_pkey ON public.privacy_media_cleanup USING btree (object_key)`.
+- `privacy_media_cleanup_request`: `CREATE INDEX privacy_media_cleanup_request ON public.privacy_media_cleanup USING btree (request_id)`.
+
 ## privacy_requests
 
 | Coluna | Tipo PostgreSQL | Nulo | Chave/restrição |
@@ -791,8 +816,8 @@ Restrições:
 | Coluna | Tipo PostgreSQL | Nulo | Chave/restrição |
 |---|---|---|---|
 | version | text | Não | PK |
-| applied_at | timestamp with time zone | Não | — |
 | checksum | text | Não | — |
+| applied_at | timestamp with time zone | Não | — |
 
 Restrições:
 

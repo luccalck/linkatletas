@@ -9,6 +9,8 @@ export interface MediaItem {
   resourceId: string
   ownerId: string
   createdAt: string
+  alternativeText?: string
+  hasCaptions?: boolean
   feedback: {
     id: string
     text: string

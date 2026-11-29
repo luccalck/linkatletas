@@ -1,5 +1,7 @@
 import type { ApiErrorBody } from '../../shared/contracts.js'
 
+export const AUTH_SESSION_EXPIRED = 'la-auth-session-expired'
+
 export async function api<T>(
   path: string,
   options: RequestInit = {},
@@ -38,6 +40,8 @@ export async function api<T>(
       throw new DOMException('Consulta cancelada.', 'AbortError')
     if (!response.ok) {
       const error = body as ApiErrorBody | null
+      if (response.status === 401 && error?.code === 'UNAUTHENTICATED')
+        window.dispatchEvent(new Event(AUTH_SESSION_EXPIRED))
       throw new Error(
         error?.message ||
           `Não foi possível concluir a operação (${response.status}).`,

@@ -56,7 +56,7 @@ async function register(
 ): Promise<Actor> {
   const result = await request(null, 'POST', '/auth/register', {
     name,
-    email: `${name.toLowerCase()}@interaction-test.local`, termsAccepted: true,
+    email: `${name.toLowerCase()}@interaction-test.local`, termsAccepted: true, termsVersion: '2026-11-27',
     password: 'SenhaTeste123!',
     role,
   })
@@ -416,6 +416,14 @@ describe.sequential('Comunicação, avaliações e agenda persistidas', () => {
         reason: 'Solicito revisão desta publicação.',
       }),
     )
+    const reporterExport = await request(stranger, 'GET', '/privacy/export')
+    success(reporterExport)
+    expect(reporterExport.json().reviewReports).toEqual([
+      expect.objectContaining({ review_id: reviewId, reason: 'Solicito revisão desta publicação.' }),
+    ])
+    const athleteExport = await request(athlete, 'GET', '/privacy/export')
+    success(athleteExport)
+    expect(athleteExport.json().reviewReports).toEqual([])
     expect(
       (
         await request(athlete, 'PATCH', `/admin/reviews/${reviewId}`, {

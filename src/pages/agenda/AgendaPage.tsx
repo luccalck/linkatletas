@@ -9,6 +9,7 @@ import { message } from '../../utils/errors'
 import { localDateTime, dateTime } from '../../utils/formatters'
 import {
   createGoogleMeetEvent,
+  clearGoogleCalendarSession,
   googleCalendarConfigured,
 } from '../../services/googleCalendar'
 import { openCookiePreferencesDialog } from '../../services/cookiePreferences'
@@ -43,11 +44,13 @@ export function AgendaPage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [focusResult, setFocusResult] = useState(false)
 
   const editButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({})
   const completeButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({})
   const rescheduleInputRef = useRef<HTMLInputElement | null>(null)
   const completeTextareaRef = useRef<HTMLTextAreaElement | null>(null)
+  const confirmTriggerRef = useRef<HTMLButtonElement | null>(null)
 
   useEffect(() => {
     if (editing) rescheduleInputRef.current?.focus()
@@ -63,7 +66,8 @@ export function AgendaPage() {
   usePersistedRefresh(remote.reload)
   const active =
     contracts.data?.contracts.filter((c) => c.status === 'active') || []
-  async function perform(action: () => Promise<unknown>, result: string) {
+  async function perform(action: () => Promise<unknown>, result: string, focusNotice = false) {
+    setFocusResult(focusNotice)
     setBusy(true)
     setError('')
     setSuccess('')
@@ -82,6 +86,11 @@ export function AgendaPage() {
   async function executeCreateGoogle(c: Consultation) {
     setConfirmGoogle(null)
     await perform(async () => {
+      const session = await api<{ user: { id: string } | null }>('/auth/session')
+      if (!user || session.user?.id !== user.id) {
+        clearGoogleCalendarSession()
+        throw new Error('Sua sessao mudou. Entre novamente antes de criar o evento.')
+      }
       let reference = googlePending[c.id]
       if (!reference) {
         const date = localDateTime(c.startsAt)
@@ -115,7 +124,7 @@ export function AgendaPage() {
         title="Reserve um momento para evoluir"
         description="Agende consultorias, acompanhe os próximos encontros e organize seu tempo."
       />
-      <Notice error={error} success={success} />
+      <Notice error={error} success={success} focusResult={focusResult} />
       {error.includes('Preferências de cookies') && (
         <div className="live-actions">
           <button
@@ -204,10 +213,11 @@ export function AgendaPage() {
                         type="button"
                         className="button button--outline"
                         disabled={busy}
-                        onClick={() => {
+                        onClick={(event) => {
                           if (googlePending[c.id]) {
                             void executeCreateGoogle(c)
                           } else {
+                            confirmTriggerRef.current = event.currentTarget
                             setConfirmGoogle(c)
                           }
                         }}
@@ -317,7 +327,10 @@ export function AgendaPage() {
                       type="button"
                       className="button button--outline"
                       disabled={busy || reason.trim().length < 5}
-                      onClick={() => setConfirmCancel(c)}
+                      onClick={(event) => {
+                        confirmTriggerRef.current = event.currentTarget
+                        setConfirmCancel(c)
+                      }}
                     >
                       Cancelar consultoria
                     </button>
@@ -460,6 +473,7 @@ export function AgendaPage() {
       </div>
       <ConfirmDialog
         open={confirmGoogle !== null}
+        triggerRef={confirmTriggerRef}
         title="Criar evento no Google Agenda e Meet"
         description="Criar um evento genérico e uma reunião Meet na sua própria agenda Google? A conexão solicitará sua autorização OAuth. Nenhum nome, e-mail ou convite automático do atleta será enviado pela plataforma."
         confirmLabel="Continuar com Google"
@@ -471,6 +485,7 @@ export function AgendaPage() {
       />
       <ConfirmDialog
         open={confirmCancel !== null}
+        triggerRef={confirmTriggerRef}
         title="Cancelar consultoria"
         description="Tem certeza de que deseja cancelar esta consultoria e registrar o motivo informado?"
         confirmLabel="Confirmar cancelamento"
@@ -487,6 +502,7 @@ export function AgendaPage() {
                 json('PATCH', { status: 'cancelled', reason }),
               ),
             'Consultoria cancelada.',
+            true,
           )
         }}
       />

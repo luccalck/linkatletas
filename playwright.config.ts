@@ -78,6 +78,7 @@ export default defineConfig({
           BILLING_MODE: 'academic',
           REVIEW_MIN_DAYS: '0',
           JOBS_INTERVAL_MS: '1000',
+          VITE_GOOGLE_CLIENT_ID: 'linkatletas-e2e.apps.googleusercontent.com',
         },
         stdout: 'pipe',
         stderr: 'pipe',

@@ -128,7 +128,7 @@ export function LegalPage({ kind }: { kind: 'privacy' | 'terms' }) {
             <p>
               <strong>Exercer direitos agora:</strong> titulares com conta ativa
               podem gerenciar consentimentos, exportar cópia estruturada em JSON
-              e encerrar/anonimizar a conta imediatamente em{' '}
+              e solicitar o encerramento da conta em{' '}
               <Link
                 className="live-link"
                 to={

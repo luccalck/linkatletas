@@ -104,7 +104,7 @@ async function register(
     role,
     password,
     email: `${name.toLowerCase()}@api-test.local`,
-    termsAccepted: true,
+    termsAccepted: true, termsVersion: '2026-11-27',
   })
   expect(response.statusCode, response.body).toBe(201)
   const cookie = response.cookies.find((item) => item.name === 'la_session')
@@ -171,7 +171,7 @@ describe.sequential('API integrada com PostgreSQL exclusivo de testes', () => {
     assertError(
       await request(null, 'POST', '/auth/register', {
         name: 'Duplicado',
-        email: athlete.user.email.toUpperCase(), termsAccepted: true,
+        email: athlete.user.email.toUpperCase(), termsAccepted: true, termsVersion: '2026-11-27',
         password,
         role: 'athlete',
       }),

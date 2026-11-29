@@ -28,7 +28,7 @@ async function actor(name: string, role = 'athlete') {
     payload: {
       name,
       role,
-      email: `${name}@privacy-test.local`, termsAccepted: true,
+      email: `${name}@privacy-test.local`, termsAccepted: true, termsVersion: '2026-11-27',
       password: 'SenhaTeste123!',
     },
   })
@@ -160,6 +160,10 @@ describe.sequential(
         )
       ).rows[0].id
       const media = randomUUID()
+      await pool.query(
+        "INSERT INTO consents(user_id,purpose,granted,version) VALUES($1,'performance',true,'fixture')",
+        [athlete.user.id],
+      )
       await pool.query(
         "INSERT INTO media(id,owner_id,purpose,resource_id,name,mime_type,size,object_key) VALUES($1,$2,'performance',$3,'fixture.png','image/png',68,$4)",
         [media, athlete.user.id, workout, `race-fixture/${media}`],

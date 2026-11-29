@@ -8,7 +8,7 @@ Conexão e manutenção do PostgreSQL. Neon hospeda o banco remoto; o PostgreSQL
 | [migrate.ts](migrate.ts) | Verifica todas as migrations aplicadas antes de executar novos SQLs; usa transação, trava concorrente e `schema_migrations`. Também protege conteúdo legado de execuções em cifra. |
 | [migration-checksum.ts](migration-checksum.ts) | Calcula SHA-256 com finais de linha LF e recusa divergências ou migrations legadas sem baseline aprovado. |
 | [migration-baseline.ts](migration-baseline.ts) | Hashes auditados das migrations 001–007 para completar registros antigos sem checksum. |
-| [runtime-privileges.ts](runtime-privileges.ts) | Allowlist das operações permitidas nas 37 tabelas; remove concessões antigas e valida privilégios efetivos, inclusive herdados. |
+| [runtime-privileges.ts](runtime-privileges.ts) | Operações permitidas por tabela. Remove concessões antigas e valida privilégios efetivos, inclusive os herdados. |
 | [migrations](migrations) | Evolução do esquema: base esportiva, privacidade, comunicação, financeiro e uploads. |
 | [seed.ts](seed.ts) | Dados fictícios locais sem sobrescrever contas existentes; recusa `NODE_ENV=production`. |
 | [admin.ts](admin.ts) | Cria administrador com os dados fornecidos por variáveis de ambiente. |

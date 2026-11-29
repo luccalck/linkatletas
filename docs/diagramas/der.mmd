@@ -30,6 +30,8 @@ erDiagram
   users ||--o{ messages : sender_id
   users ||--o{ notifications : user_id
   users ||--o{ password_resets : user_id
+  users ||--o{ privacy_media_cleanup : owner_id
+  privacy_requests o|--o{ privacy_media_cleanup : request_id
   users ||--o{ privacy_requests : user_id
   users ||--o| private_health : user_id
   users ||--o| profiles : user_id
@@ -195,6 +197,11 @@ erDiagram
     text token_hash PK
     uuid user_id FK
     timestamp_with_time_zone used_at
+  }
+  privacy_media_cleanup {
+    text object_key PK
+    uuid owner_id FK
+    uuid request_id FK
   }
   privacy_requests {
     uuid id PK

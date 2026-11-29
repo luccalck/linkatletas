@@ -9,6 +9,7 @@ Os utilitários locais e os do Neon têm configurações separadas. Conferir o d
 | [backup-shared.ts](backup-shared.ts) | Chaves, caminhos, comandos Docker e acesso S3 dos utilitários locais. Não é comando independente. |
 | [neon-backup.ts](neon-backup.ts) | Snapshot consistente e somente leitura do Neon; formato v2 com dump, checksums, extensões, política de privilégios e cópia dos arquivos privados ativos. |
 | [neon-restore-test.ts](neon-restore-test.ts) | Restaura o formato v2 em PostgreSQL 18 e S3 locais exclusivos; confere banco, objetos, decriptação e operações sintéticas da API antes de publicar validação. |
+| [privacy-replay.ts](privacy-replay.ts) | Exporta um registro cifrado de encerramentos e revogações e reaplica os eventos em uma restauração isolada. |
 | [neon-backup-check.ts](neon-backup-check.ts) | Confere no Tigris um marcador autenticado de recuperação completa com no máximo 26 horas. Não conecta ao Neon. |
 | [neon-backup-objects.ts](neon-backup-objects.ts) | Acesso aos buckets de origem, backup e restauração; cópia de objetos cifrados com limites e hashes. |
 | [neon-backup-recovery.ts](neon-backup-recovery.ts) | Verifica dados privados e arquivos com a chave original; exercita a API restaurada com conta fictícia e role local limitada. |

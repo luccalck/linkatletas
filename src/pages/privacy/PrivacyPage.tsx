@@ -158,7 +158,7 @@ export function PrivacyPage() {
         <CookiePreferencesInlinePanel />
         <section className="live-panel">
           <h3>Uma cópia para você</h3>
-          <p>Baixe suas informações em formato JSON.</p>
+          <p>Baixe suas informacoes em JSON. O arquivo inclui a lista de anexos ativos, com links que exigem sessao e permissao.</p>
           <button
             type="button"
             className="button button--outline"
@@ -182,9 +182,8 @@ export function PrivacyPage() {
         >
           <h3>Encerrar e solicitar exclusão da conta</h3>
           <p>
-            Sua sessão será encerrada. Os dados serão eliminados ou anonimizados
-            conforme a política; registros que precisarem ser retidos serão
-            minimizados.
+            Sua sessao sera encerrada quando o pedido for aceito. A limpeza dos arquivos continua em segundo plano.
+            Se houver uma cobranca em conciliacao, refaca o pedido depois da regularizacao.
           </p>
           <label>
             Confirme sua senha

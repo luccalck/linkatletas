@@ -157,4 +157,20 @@ describe('preferencias granulares de cookies e recursos externos (sem Docker)', 
       optionalExternal: true,
     })
   })
+
+  it('ignora versao antiga e respeita recusa quando o armazenamento esta bloqueado', () => {
+    const { headNodes } = setupMockBrowser(JSON.stringify({
+      version: '2000-01-01',
+      optionalExternal: true,
+    }))
+    expect(readCookiePreferences()).toBeNull()
+    const denied = () => { throw new Error('Armazenamento indisponivel') }
+    vi.stubGlobal('localStorage', { getItem: denied, setItem: denied })
+    expect(readCookiePreferences()).toBeNull()
+    saveCookiePreferences(false)
+    expect(optionalGoogleAllowed()).toBe(false)
+    expect(headNodes).toEqual([])
+    setupMockBrowser()
+    saveCookiePreferences(false)
+  })
 })

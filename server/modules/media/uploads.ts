@@ -167,9 +167,14 @@ export async function mediaUploadRoutes(
           'INVALID_FILE',
           'Tipo ou tamanho nao permitido para esta finalidade.',
         )
-      await dependencies.authorize(user, data.purpose, data.resourceId)
       const upload = await transaction(pool, async (db) => {
-        await db.query('SELECT id FROM users WHERE id=$1 FOR UPDATE', [user.id])
+        const account = await db.query(
+          'SELECT id FROM users WHERE id=$1 AND disabled_at IS NULL FOR UPDATE',
+          [user.id],
+        )
+        if (!account.rowCount)
+          fail(401, 'UNAUTHENTICATED', 'Conta encerrada durante o envio.')
+        await dependencies.authorize(user, data.purpose, data.resourceId, db)
         const active = (
           await db.query<{ count: number }>(
             'SELECT count(*)::int AS count FROM media_uploads WHERE owner_id=$1 AND media_id IS NULL AND expires_at>now()',

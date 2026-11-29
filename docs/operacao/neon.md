@@ -11,7 +11,7 @@ O Neon hospeda o PostgreSQL da aplicação publicada. O PostgreSQL do Docker per
 
 A aplicação não possui o banco nem as tabelas. O navegador acessa a API, que autoriza cada usuário e recurso; a conexão PostgreSQL não é entregue ao cliente. O projeto não usa Neon Auth para autenticação: contas e sessões são gerenciadas pela API do LinkAtletas.
 
-A [allowlist de privilégios](../../server/db/runtime-privileges.ts) define as operações necessárias nas 37 tabelas:
+A [allowlist de privilégios](../../server/db/runtime-privileges.ts) define as operações necessárias em cada tabela:
 
 - `schema_migrations` e `metric_types`: somente `SELECT`.
 - `administrative_audit`, `billing_audit`, `consent_history`, `consultation_history`, `review_moderation` e `verification_audit`: apenas `SELECT` e `INSERT`, sem edição ou exclusão pela aplicação.
@@ -103,6 +103,8 @@ Configurar no repositório conforme os arquivos dos workflows, sem colar valores
 
 Preservar cópias seguras das três chaves, separadas dos dumps e do Git. O fingerprint não recupera a chave original: sem ela, o banco pode ser restaurado e os campos privados continuarem ilegíveis. Se houver rotação, preservar as versões necessárias para as cópias retidas. A chave do bucket não substitui nenhuma chave de cifra ou de validação.
 
+Aplicar as migrations 012 e 013 antes da publicação da fila de exclusão de mídia. A migration 013 acrescenta somente leitura da fila à conta de backup existente. Conferir a próxima cópia cifrada e a validação de restauração após a mudança.
+
 ### Recuperação, monitor e objetivos
 
 Para testar uma cópia autorizada, configurar `NEON_BACKUP_RESTORE_URL` para PostgreSQL 18 **local, vazio e com sufixo `_test`**. O S3 de recuperação usa `NEON_BACKUP_RESTORE_S3_ENDPOINT`, `NEON_BACKUP_RESTORE_S3_BUCKET`, `NEON_BACKUP_RESTORE_S3_ACCESS_KEY` e `NEON_BACKUP_RESTORE_S3_SECRET_KEY`; o endpoint deve ser local e o bucket vazio, exclusivo e terminado em `-test`, conforme o validador.
@@ -137,3 +139,15 @@ A migration 011 limita a tabela de saúde privada ao titular para as conexões d
 Publique a versão da API que define o contexto da transação antes de aplicar a migration 011 em um banco que já atende a aplicação. Em Preview, confira leitura e gravação de saúde, exportação e revogação com contas fictícias. Depois da migração de produção, confira o backup cifrado com restauração, além do monitor de atualidade. Se uma versão antiga da API precisar voltar, desative o RLS nessa tabela antes de direcionar tráfego à versão antiga. Registre a exceção e reative após corrigir a implantação.
 
 O backup copia objetos privados nos formatos original e por blocos. Preserve a chave de cifra e use uma versão da API que entenda ambos os formatos ao restaurar ou reverter código depois que arquivos novos tiverem sido gravados.
+
+## Reaplicação de exclusões após restauração
+
+O operador do banco registra o instante UTC do snapshot, pausa as escritas e registra o ponto de corte. A origem da reaplicação deve ser a base autoritativa preservada, ou uma cópia independente e verificada com cobertura integral até o ponto de corte. Uma cópia anterior ao corte deixa uma lacuna. Nesse caso, mantenha o ambiente isolado até a equipe reconciliar os pedidos.
+
+1. Configure `PRIVACY_REPLAY_SOURCE_URL` com acesso de leitura à origem verificada. Use a chave de cifragem do ambiente e grave o arquivo fora do Git, em local restrito.
+2. Rode `pnpm exec tsx scripts/banco/privacy-replay.ts export <arquivo-cifrado> <snapshot-ISO>` na origem autoritativa preservada. Quando a origem for uma cópia, passe também o instante UTC até o qual os dados dessa cópia foram verificados. Confira se `observedThrough` cobre o ponto de corte.
+3. Configure `NEON_BACKUP_RESTORE_URL` e as variáveis `NEON_BACKUP_RESTORE_S3_*` da restauração isolada. Rode `pnpm exec tsx scripts/banco/privacy-replay.ts apply <arquivo-cifrado> <snapshot-ISO> <corte-ISO>`.
+4. Confira a fila vazia, as contas encerradas indisponíveis e a ausência de saúde e arquivos revogados. Revogações posteriores ao snapshot exigem novo consentimento depois da recuperação. Em caso de erro, mantenha o ambiente isolado, corrija a causa e repita o comando com o mesmo registro. Um novo lote é elegível no horário de nova tentativa gravado na fila.
+5. O operador registra o resultado, os pontos de corte e a conferência antes da reabertura. Preserve o arquivo cifrado somente pelo prazo aprovado para a operação.
+
+Teste o fluxo com `pnpm test:backup` no PostgreSQL e no S3 locais.

@@ -8,8 +8,11 @@ import { readMailQueueHealth } from './services/mail-queue-health.js'
 import { expireVerifications } from './modules/accounts/verification.js'
 import { processBillingEvents } from './modules/billing/events.js'
 import { expireBillingAccess, reconcileBilling } from './modules/billing/lifecycle.js'
+import { completePrivacyRequests, processPrivacyMediaCleanup } from './modules/privacy/media-cleanup.js'
 
 export async function runJobs(pool: Pool) {
+  const privacy = await processPrivacyMediaCleanup(pool, mediaStorage, mediaBucket())
+  await completePrivacyRequests(pool)
   const verifications = await expireVerifications(pool)
   await processBillingEvents(pool)
   await reconcileBilling(pool)
@@ -21,7 +24,7 @@ export async function runJobs(pool: Pool) {
     "DELETE FROM password_resets WHERE expires_at<now()-interval '1 day'",
   )
   const mailHealth = await readMailQueueHealth(pool)
-  return { verifications, mail, mailHealth, uploads, completedAt: new Date().toISOString() }
+  return { verifications, mail, mailHealth, uploads, privacy, completedAt: new Date().toISOString() }
 }
 if (
   process.argv[1] &&

@@ -75,16 +75,18 @@ export const CREF_VERIFICATION_GUIDE = {
   ],
 } as const
 
+const privacyPolicyVersion = '2026-11-28'
+
 export const PRIVACY_POLICY_SUMMARY = {
-  version: LEGAL_VERSION,
+  version: privacyPolicyVersion,
   text: 'O LinkAtletas coleta apenas os dados necessários para autenticação, perfil esportivo, conferência manual de CREF por administrador, gestão de vínculos, prescrição/execução de treinos, mensagens, consultorias e avaliações. Dados privados de saúde (isolados por titular no banco), vídeos de performance e comunicações não transacionais dependem de consentimento específico e separado dos Termos de Serviço. Não coletamos CPF nem dados de cartão na plataforma, não utilizamos pixels de publicidade ou analytics de rastreamento, e recursos externos opcionais do Google permanecem desativados até escolha explícita do usuário.',
   retention:
-    'Demonstração acadêmica (SENAI Félix Guisard · ADS · SAGA nº 12871): o titular autenticado pode exportar seus dados em JSON, revogar consentimentos (com exclusão imediata dos dados de saúde ou vídeos de performance) e encerrar a conta mediante confirmação de senha. O encerramento remove sessões, tokens, saúde, mídias privadas e conteúdos próprios, anonimiza conta e perfil e conserva apenas referências mínimas de contratos, registros financeiros conciliados e trilhas de auditoria sem exclusão automática. Backups cifrados têm retenção automática de 7 dias; eventual operação comercial exige definição formal de prazos de retenção, canal externo oficial e encarregado (DPO) pela equipe.',
+    'Demonstracao academica (SENAI, ADS, SAGA 12871). O titular autenticado pode exportar dados em JSON, revogar consentimentos e solicitar o encerramento com a senha atual. A revogacao de performance interrompe o acesso assim que a alteracao e confirmada. Os arquivos sao eliminados do armazenamento em segundo plano, com novas tentativas em caso de falha. O encerramento revoga sessoes e tokens, elimina dados privados e anonimiza conta e perfil. Referencias minimas de contratos, registros financeiros conciliados e trilhas de auditoria seguem a retencao aplicavel. Backups cifrados tem retencao de sete dias.',
 }
 
 export const PRIVACY_POLICY_DOCUMENT: LegalDocument = {
-  version: LEGAL_VERSION,
-  updatedAt: '27/11/2026',
+  version: privacyPolicyVersion,
+  updatedAt: '28/11/2026',
   title: 'Política de Privacidade e Proteção de Dados (LGPD)',
   summary:
     'Como o projeto academico LinkAtletas coleta, usa, protege, compartilha e elimina dados pessoais.',
@@ -152,10 +154,11 @@ export const PRIVACY_POLICY_DOCUMENT: LegalDocument = {
         PRIVACY_POLICY_SUMMARY.retention,
       ],
       items: [
+        'A exportacao JSON inclui os registros disponibilizados ao titular, como denuncias de avaliacoes que enviou e a lista dos seus anexos ativos. O download de cada anexo exige sessao ativa e as permissoes aplicaveis. Conteudos de outras pessoas e registros de acesso restrito exigem analise individual.',
         'Revogação de saúde: apaga imediatamente o registro cifrado em private_health.',
-        'Revogação de performance: remove imediatamente os vídeos/arquivos de performance do armazenamento privado S3/Tigris e respectivos comentários.',
+        'Na revogacao de performance, a plataforma interrompe novos acessos aos arquivos, elimina os comentarios associados e agenda a remocao dos objetos e das partes temporarias do armazenamento privado.',
         'Sessões e tokens: sessões expiram em 12 horas; links de recuperação de senha valem por 30 minutos (uso único) e são expurgados após expiração; uploads incompletos expiram em 1 hora.',
-        'Encerramento de conta: exige confirmação da senha atual e ausência de assinaturas financeiras pendentes de conciliação; elimina mídias privadas, saúde, sessões e notificações, anonimiza credenciais, perfil e conteúdos textuais e registra a conclusão auditável do pedido.',
+        'O encerramento exige a senha atual. Se houver assinatura pendente de conciliacao, a conta continua ativa e o titular pode repetir a solicitacao apos a regularizacao. Quando o pedido e aceito, a sessao termina e a conclusao e registrada apos a limpeza dos arquivos privados.',
         'Backups cifrados: snapshots diários cifrados (AES-256-GCM) têm retenção automática de 7 dias no bucket dedicado de recuperação; caso uma restauração operacional seja necessária, pedidos de exclusão posteriores ao snapshot devem ser reaplicados antes da reabertura.',
       ],
     },

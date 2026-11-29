@@ -3,10 +3,13 @@ import {
   createContext,
   type ReactNode,
   useState,
+  useRef,
   useEffect,
   useContext,
 } from 'react'
-import { api, json } from '../services/api'
+import { api, AUTH_SESSION_EXPIRED, json } from '../services/api'
+import { clearGoogleCalendarSession } from '../services/googleCalendar'
+import { TERMS_OF_SERVICE_DOCUMENT } from '../../shared/legal'
 
 interface AuthContextValue {
   user: AppUser | null
@@ -26,6 +29,13 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
+const sessionChangeKey = 'la_session_changed'
+
+function signalSessionChange() {
+  try {
+    localStorage.setItem(sessionChangeKey, crypto.randomUUID())
+  } catch {}
+}
 
 export const homeFor = (role: Role) =>
   role === 'admin' ? '/admin' : role === 'coach' ? '/treinador' : '/atleta'
@@ -34,28 +44,61 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AppUser | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const currentUser = useRef<string | null>(null)
+  const sessionRevision = useRef(0)
+  function setSession(next: AppUser | null) {
+    if (currentUser.current !== next?.id && currentUser.current !== null) {
+      clearGoogleCalendarSession()
+      if (!next) signalSessionChange()
+    }
+    currentUser.current = next?.id ?? null
+    setUser(next)
+  }
   async function refresh() {
+    const revision = ++sessionRevision.current
     setLoading(true)
     setError('')
     try {
       const data = await api<{ user: AppUser | null }>('/auth/session')
-      setUser(data.user)
+      if (revision === sessionRevision.current) setSession(data.user)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Falha ao recuperar sessão.')
+      if (revision === sessionRevision.current)
+        setError(e instanceof Error ? e.message : 'Falha ao recuperar sessão.')
     } finally {
-      setLoading(false)
+      if (revision === sessionRevision.current) setLoading(false)
     }
   }
   useEffect(() => {
-    localStorage.removeItem('linkatletas.session')
+    try {
+      localStorage.removeItem('linkatletas.session')
+    } catch {}
     void refresh()
+    const expire = () => {
+      sessionRevision.current += 1
+      setSession(null)
+      setLoading(false)
+    }
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== sessionChangeKey) return
+      clearGoogleCalendarSession()
+      void refresh()
+    }
+    window.addEventListener(AUTH_SESSION_EXPIRED, expire)
+    window.addEventListener('storage', onStorage)
+    return () => {
+      window.removeEventListener(AUTH_SESSION_EXPIRED, expire)
+      window.removeEventListener('storage', onStorage)
+    }
   }, [])
   async function login(email: string, password: string) {
     const data = await api<{ user: AppUser }>(
       '/auth/login',
       json('POST', { email, password }),
     )
-    setUser(data.user)
+    sessionRevision.current += 1
+    setSession(data.user)
+    signalSessionChange()
+    setLoading(false)
     setError('')
     return data.user
   }
@@ -68,15 +111,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   ) {
     const data = await api<{ user: AppUser }>(
       '/auth/register',
-      json('POST', { name, email, password, role, termsAccepted }),
+      json('POST', { name, email, password, role, termsAccepted, termsVersion: TERMS_OF_SERVICE_DOCUMENT.version }),
     )
-    setUser(data.user)
+    sessionRevision.current += 1
+    setSession(data.user)
+    signalSessionChange()
+    setLoading(false)
     setError('')
     return data.user
   }
   async function logout() {
+    clearGoogleCalendarSession()
     await api('/auth/logout', json('POST', {}))
-    setUser(null)
+    sessionRevision.current += 1
+    setSession(null)
+    setLoading(false)
   }
   function updateName(name: string) {
     setUser((current) => (current ? { ...current, name } : null))

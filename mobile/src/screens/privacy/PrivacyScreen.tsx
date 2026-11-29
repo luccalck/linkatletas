@@ -195,8 +195,7 @@ export function PrivacyScreen({ onClosed }: { onClosed: () => void }) {
       <Panel>
         <Heading small>Exportar meus dados</Heading>
         <Body muted>
-          A exportação contém dados privados. Compartilhe apenas com destinos
-          escolhidos por você.
+          O JSON inclui dados privados e uma lista de anexos ativos com acesso autenticado.
         </Body>
         <Button
           title="Gerar e compartilhar exportação"

@@ -35,6 +35,13 @@ async function auditAxe(page: Page, label: string) {
   ).toEqual([])
 }
 
+async function expectNoHorizontalScroll(page: Page) {
+  expect(await page.evaluate(() => {
+    const width = document.documentElement.clientWidth
+    return Math.max(document.body.scrollWidth, document.documentElement.scrollWidth) <= width + 1
+  })).toBe(true)
+}
+
 test('paginas legais, preferencias granulares de cookies sem scripts indevidos e sessao preservada apos recusa', async ({
   page,
   browserName,
@@ -99,6 +106,8 @@ test('paginas legais, preferencias granulares de cookies sem scripts indevidos e
     }),
   ).toBeVisible()
   await auditAxe(page, '/privacidade')
+  await page.setViewportSize({ width: 320, height: 860 })
+  await expectNoHorizontalScroll(page)
 
   await page.goto('/termos')
   await expect(
@@ -107,6 +116,8 @@ test('paginas legais, preferencias granulares de cookies sem scripts indevidos e
     }),
   ).toBeVisible()
   await expect(page.getByText(/BILLING_MODE=academic/)).toBeVisible()
+  await expectNoHorizontalScroll(page)
+  await page.setViewportSize({ width: 1440, height: 1000 })
   await auditAxe(page, '/termos')
 
   // Register requires separate Terms acceptance while keeping optional consents unchecked

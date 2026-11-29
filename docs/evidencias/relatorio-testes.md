@@ -1,8 +1,65 @@
 # Relatório de testes do LinkAtletas
 
+## Sprint 3 — versão candidata
+
+**Data das verificações** 29/11/2026 · **Código testado** [`d2c6b8f`](https://github.com/luccalck/linkatletas/tree/d2c6b8ff47dbf564692e1763747132b5633bce3d). O MVP foi auditado nesse SHA. O fechamento da submissão deve referenciar esse código e a versão do pacote documental.
+
+**Para avaliar** · Use a tabela abaixo para identificar o resultado de cada suíte. A seção de casos mostra as condições e as asserções representativas. O CSV lista pelo nome todos os testes e etapas selecionados para o relatório, inclusive os executados em cada navegador. [Casos executados em CSV](execucoes/sprint-3-2026-11-29/casos-executados.csv) · [Resumo em JSON](execucoes/sprint-3-2026-11-29/resumo.json) · [Procedência e acesso às evidências](execucoes/sprint-3-2026-11-29/README.md)
+
+### Resultados por ambiente
+
+| Suíte | Ambiente | Resultado | O que foi verificado |
+|---|---|---|---|
+| Unitários | GitHub Actions, Vitest com dependências controladas conforme o caso | **207 de 207**, em 33 arquivos | Contratos, matching, validações, autorização, cifra, tarefas e lógica de backup. |
+| Integração | GitHub Actions, API própria com PostgreSQL `_test`, Mailpit e S3 compatível em Docker | **316 de 316**, em 17 arquivos | Contas, papéis, CREF manual, vínculo, treino, arquivos, interações, financeiro acadêmico, privacidade e regras do banco. |
+| Web E2E e interface | GitHub Actions, Playwright com integração local ou respostas controladas nos cenários de regressão | **34 cenários por navegador**. Chromium **34/34**, Firefox **34/34**, WebKit **34/34** | Fluxo completo, responsividade, erros, atalhos de navegação, acessibilidade, integrações e regressões. São **102 execuções** de 34 cenários, sem falhas, pulos ou casos instáveis na tentativa aprovada. |
+| Aplicativo · testes e bundle | Vitest com API e componentes controlados e build em CI | **125 de 125**, em 9 arquivos, na CI e em reexecução local. Tipagem, checagem e bundles Android e iOS aprovados na CI. | Navegação, telas por papel, contratos da API, hooks, dependências e recursos externos simulados. A reexecução local emitiu avisos de depreciação de `react-test-renderer`. |
+| Android · APK local da candidata | Emulador API 35, API e PostgreSQL 17 isolados | **17 de 17 etapas** em `d2c6b8f` | Jornada de atleta, treinador e administrador. [Execução integrada](https://github.com/luccalck/linkatletas/actions/runs/46293335857) |
+| Android · APK nuvem da candidata | Emulador API 35 com URL pública configurada | **Instalação e tela de login verificadas** em `d2c6b8f` | Inicialização e exibição da tela. [Execução de inicialização](https://github.com/luccalck/linkatletas/actions/runs/46293338408) |
+| API e persistência · verificação complementar | API por HTTP e PostgreSQL local isolado | Cadastro **201**, gravação e nova leitura **200**. Valor recuperado em nova instância e confirmado no SQL. | Prova de persistência da versão candidata, com dados fictícios. Os 115 testes focados do banco reexecutam parte da cobertura e ficam fora das contagens da CI. |
+| TLS e backup | Pilha local da CI e workflow separado de produção | TLS local **1.3**, health **200**, perfil preservado após reinício. Restauração isolada local e do snapshot cifrado de produção aprovadas. | TLS local com certificado confiado explicitamente, restauração de banco e arquivos, leitura de dados cifrados e validação de exclusões posteriores no ensaio local. [Backup e restauração de produção](https://github.com/luccalck/linkatletas/actions/runs/46280261025) |
+| Carga do matching | HTTP loopback, API e PostgreSQL 17 em instância isolada, 500 treinadores fictícios | **200 HTTP 200** com concorrência 10. **p95 166,92 ms** e **p99 191,28 ms**. | Mesma consulta e conjunto sintético, medidos em 29/11. Os indicadores descrevem esse ambiente. [Medição](execucoes/sprint-3-2026-11-29/resumo.json) |
+
+Unitários e integração somam **523/523** na mesma execução Vitest. Desktops e dispositivos móveis da suíte Web são tamanhos de tela simulados. A recuperação de senha usa captura de e-mail no Mailpit. API significa o serviço próprio do LinkAtletas, que registra a conferência **manual** de CREF pela administração. [Tentativa aprovada da CI](https://github.com/luccalck/linkatletas/actions/runs/46274819651/attempts/2)
+
+### Reteste da primeira tentativa
+
+A primeira tentativa da mesma CI aprovou os 523 testes Vitest e **101 de 102 execuções Web**. Uma asserção falhou em Chromium no caso de publicação, resposta, denúncia, moderação e edição de avaliação após encerramento do vínculo. A segunda tentativa no mesmo SHA aprovou o caso e a suíte inteira. As duas tentativas estão registradas separadamente e a revisão encontrou uma condição de corrida no teste. A leitura da API podia ocorrer enquanto a edição ainda estava em andamento. O ajuste faz o teste aguardar a resposta do `PUT` e conferir o texto na avaliação exibida antes de comparar o registro da API. O teste ajustado passou **três vezes em cada navegador**, totalizando **9 de 9** em PostgreSQL isolado. A tipagem dos testes também passou. A reexecução da jornada, do login, da privacidade e da acessibilidade passou em **15 de 15 execuções**, cinco por navegador. [Commit do teste](https://github.com/luccalck/linkatletas/commit/524eb8c804c88217f30b34375fa34448642d49a1) · [Reteste](execucoes/sprint-3-2026-11-29/mvp.json) · [Tentativa 1](https://github.com/luccalck/linkatletas/actions/runs/46274819651/attempts/1) · [Tentativa 2](https://github.com/luccalck/linkatletas/actions/runs/46274819651/attempts/2)
+
+### Casos representativos e rastreabilidade
+
+IDs conforme a [matriz publicada](../requisitos/rastreabilidade.md). As referências serão reconferidas com a matriz e a ERS finais. Use a coluna de código para a asserção completa e o [CSV](execucoes/sprint-3-2026-11-29/casos-executados.csv) para localizar o nome e resultado de cada execução.
+
+| Requisito e caso | Pré-condição e ação | Resultado esperado | Resultado observado e evidência |
+|---|---|---|---|
+| RF-01, RF-02, RF-05 · cadastro e sessão | Visitante tenta criar conta com papel administrativo ou senha fraca. Atleta cadastrado entra com a senha correta. | Cadastro inválido recusado. Conta válida recebe sessão. A senha fica em hash com sal. | Aprovado na integração. [Casos de autenticação](../../tests/integration/api.test.ts) |
+| RF-03, RF-04, RF-A05 · conferência manual do CREF | Treinador envia comprovação fictícia. Administrador analisa. Atleta tenta abrir a fila administrativa. | Decisão registrada e auditada. Atleta recebe recusa. Treinador ainda não aprovado fica fora da descoberta. | Aprovado na integração, incluindo recusa HTTP 403 e persistência da decisão. [Casos de CREF e papéis](../../tests/integration/api.test.ts) |
+| RF-06 a RF-10 e RF-14 a RF-18 · jornada do treino | Atleta e treinador elegível com dados fictícios. Buscar, solicitar e aceitar vínculo, publicar treino e registrar a execução. | Treino chega ao atleta correto e a execução fica gravada. | Jornada aprovada em Chromium, Firefox e WebKit. [Fluxo de treino](../../tests/e2e/training-flow.spec.ts) |
+| RF-19, RF-A02 e RF-A03 · interações | Duas sessões vinculadas trocam mensagens e mudam um compromisso. Caso adicional simula a autorização do Google Calendar e a troca de conta. | Entrega e persistência dentro do vínculo. A outra conta precisa de nova autorização no cenário simulado. | Aprovado em integração e navegador. [Interações](../../tests/integration/interactions.test.ts) · [Google controlado](../../tests/e2e/google-session.spec.ts) |
+| RF-20, RF-21, RF-A08 · avaliação | Vínculo elegível. Atleta avalia, treinador responde e administração trata denúncia. | Ações autorizadas persistem e a moderação é aplicada. | Aprovado nos três navegadores na segunda tentativa. [Fluxo e asserções](../../tests/e2e/interface-api-actions.spec.ts) |
+| RF-11 a RF-13, RF-24 · financeiro acadêmico | Treinador edita plano e carteira com ambiente em modo acadêmico. | Parâmetros ficam gravados e o fluxo não inicia cobrança externa. | Aprovado no cenário web. Adaptador também tem testes com respostas externas controladas. [Interface](../../tests/e2e/interface-api-actions.spec.ts) · [Integração financeira](../../tests/integration/billing.test.ts) |
+| RF-A04, RNF-01 e RNF-02 · privacidade | Conta fictícia com dados de saúde e consentimentos. Consultar, rever consentimento e pedir exportação ou encerramento. | Escopo de acesso respeitado e ações refletidas nos dados. | Aprovação na integração e no navegador. [Privacidade integrada](../../tests/integration/platform.test.ts) · [Privacidade na interface](../../tests/e2e/interface-api-actions.spec.ts) |
+| Acessibilidade e responsividade · quatro perfis | Rotas públicas e telas selecionadas autenticadas em desktop e mobile. Operar controles por teclado. | Páginas auditadas atendem às regras automatizadas selecionadas e o foco retorna ao controle no cenário de navegação. | Aprovado em Chromium, Firefox e WebKit. A inspeção de contraste anterior registrou 13 de 13 pares dentro do limite medido. [Axe e teclado](../../tests/e2e/privacy-accessibility.spec.ts) · [Resumo](execucoes/sprint-3-2026-11-29/resumo.json) |
+| RF-A06 · navegação móvel por papel | Sessões controladas de atleta, treinador e administrador em testes de componentes. | Cada papel vê apenas seu menu e as operações previstas. | Casos aprovados nos testes móveis. [Telas nativas](../../mobile/tests/screens.test.tsx) · [Ensaio integrado da candidata](https://github.com/luccalck/linkatletas/actions/runs/46293335857) |
+| RF-A07 · infraestrutura | Instância local com tráfego sintético e ensaio separado de restauração. | Respostas HTTP sem erro na carga e dados recuperáveis no destino isolado. | 200 de 200 requisições HTTP 200 e ensaios de recuperação aprovados. [Script de carga](../../scripts/verificacao/load-matching.ts) · [Medição](execucoes/sprint-3-2026-11-29/resumo.json) · [Restauração](https://github.com/luccalck/linkatletas/actions/runs/46280261025) |
+
+### Evidências do MVP e dos APKs
+
+- A jornada local com Chromium e serviços Docker registrou **10 etapas** e zero erros de página. O percurso combinou ações de interface e chamadas à API para conferir cadastro com Termos, CREF manual, vínculo, treino, execução, mídia privada, feedback e persistência após recarregar. O seed restaurou o cenário de demonstração fictício. [Evidências consolidadas](execucoes/sprint-3-2026-11-29/mvp.json)
+- Produção respondeu 200 em sete endereços públicos. A CSP foi observada em `/`, `/privacidade` e `/termos`. Todos os endereços conferidos devolveram `X-Frame-Options: DENY`. Os logs da Vercel registraram **12 chamadas do cron-job.org com HTTP 200**, em intervalos de cerca de 15 minutos. O disparo manual autenticado fica identificado à parte. [Health publicado](https://link-atletas.vercel.app/api/health) · [Extrato da auditoria](execucoes/sprint-3-2026-11-29/mvp.json)
+- Para demonstrar os três perfis no Android, a referência é o **`LinkAtletas-local.apk`** com serviços locais. Seu SHA-256 é `1a84b6ce8d725a559cd22fe390bb8f308d210f90f56f2542a5158f5d3bb25e7c`. O **`LinkAtletas.apk`** aponta para a nuvem e foi validado até a tela de login, com SHA-256 `3fcc44b18801aa36c3a73b673d22fb1f723d1e4f506ec8c10bcc2d70c94f29a5`. Os hashes foram reconferidos nos arquivos baixados. Ambos contêm bibliotecas `arm64-v8a` e `x86_64`. O ensaio de instalação usou emulador `x86_64`. [Artefatos e acesso](execucoes/sprint-3-2026-11-29/README.md)
+
+### Limites e envio
+
+- Google OAuth real, cobrança externa, leitores de tela em aparelhos físicos e homologação integral de iOS permanecem fora do ensaio. O contraste e a simulação anterior de texto a 200% são evidências históricas. A conferência de 320 px da candidata cobre as telas iniciais dos três perfis.
+- Os links do código, do relatório e dos resultados entram no pacote final. Caso a entrega inclua o APK, use o binário cujo hash consta aqui e anexe-o pelo canal da turma se o avaliador não puder baixar o artefato do GitHub Actions.
+- Reexecutar os casos afetados se o código executável do MVP mudar após esta auditoria. O ajuste do teste de avaliações não altera o produto nem os binários identificados.
+
+## Histórico de 28/10/2026
+
 Referência de unidade/API e navegador: execução de 28/10/2026. Este documento foi organizado a partir dos resultados preservados; não representa uma nova execução.
 
-## Escopo e resultados
+### Escopo e resultados
 
 | Conjunto | Resultado e significado | Fonte |
 |---|---|---|
@@ -14,7 +71,7 @@ Referência de unidade/API e navegador: execução de 28/10/2026. Este documento
 
 Commit de referência: `34a153d8cd5bb08b99da21910a2a8c65cdd3078f`. [Execução da CI](https://github.com/DaviSouza78/LinkAtletas/actions/runs/40632347453). Ambiente: GitHub Actions com PostgreSQL, SMTP capturado e S3 isolados.
 
-## Como interpretar
+### Como interpretar
 
 - API significa a API própria Node/Fastify do LinkAtletas; não há integração automática com uma API de CREF. A conferência de CREF é manual pelo administrador.
 - Uma aprovação significa que a asserção passou naquela execução; não é percentual de cobertura ou garantia de ausência de bugs.
@@ -22,11 +79,11 @@ Commit de referência: `34a153d8cd5bb08b99da21910a2a8c65cdd3078f`. [Execução d
 - O adaptador financeiro é verificado com provedor HTTP controlado; isso não comprova cobranças ou split reais.
 - Arquivos locais ainda não publicados e testes apenas escritos não integram automaticamente estas contagens.
 
-## Casos de unidade e integração
+### Casos de unidade e integração
 
 Os nomes abaixo foram extraídos do JSON Vitest. O código contém preparação, ação e asserções de cada caso.
 
-### integration/api.test.ts
+#### integration/api.test.ts
 
 [Código](../../tests/integration/api.test.ts) · 20 casos registrados.
 
@@ -53,7 +110,7 @@ Os nomes abaixo foram extraídos do JSON Vitest. O código contém preparação,
 | API integrada com PostgreSQL exclusivo de testes preserva sessão, vínculo, ficha e execução ao recriar a aplicação | passed |
 | API integrada com PostgreSQL exclusivo de testes encerra sessão e invalida o cookie anterior | passed |
 
-### integration/billing.test.ts
+#### integration/billing.test.ts
 
 [Código](../../tests/integration/billing.test.ts) · 18 casos registrados.
 
@@ -78,7 +135,7 @@ Os nomes abaixo foram extraídos do JSON Vitest. O código contém preparação,
 | Billing: controlled HTTP provider contract (not Asaas sandbox) retains unmatched authenticated events for reconciliation instead of crediting an unrelated account | passed |
 | Billing: controlled HTTP provider contract (not Asaas sandbox) treats provider timeout as an uncertain result with no retry in the adapter | passed |
 
-### integration/interactions.test.ts
+#### integration/interactions.test.ts
 
 [Código](../../tests/integration/interactions.test.ts) · 13 casos registrados.
 
@@ -98,7 +155,7 @@ Os nomes abaixo foram extraídos do JSON Vitest. O código contém preparação,
 | Comunicação, avaliações e agenda persistidas reagenda, registra histórico e cancela sem criar evento externo fictício | passed |
 | Comunicação, avaliações e agenda persistidas histórico sobrevive recriação da API e contrato encerrado recusa novas interações | passed |
 
-### integration/permissions.test.ts
+#### integration/permissions.test.ts
 
 [Código](../../tests/integration/permissions.test.ts) · 92 casos registrados.
 
@@ -197,7 +254,7 @@ Os nomes abaixo foram extraídos do JSON Vitest. O código contém preparação,
 | Matriz de papeis e isolamento entre contas jornada completa de atleta e treinador na modalidade Ciclismo | passed |
 | Matriz de papeis e isolamento entre contas jornada completa de atleta e treinador na modalidade Triatlo | passed |
 
-### integration/platform.test.ts
+#### integration/platform.test.ts
 
 [Código](../../tests/integration/platform.test.ts) · 13 casos registrados.
 
@@ -217,7 +274,7 @@ Os nomes abaixo foram extraídos do JSON Vitest. O código contém preparação,
 | Plataforma, SMTP e S3 reais locais token expirado falha e logout Bearer invalida a sessão | passed |
 | Plataforma, SMTP e S3 reais locais exclusão reautentica, anonimiza e invalida a conta | passed |
 
-### integration/privacy-races.test.ts
+#### integration/privacy-races.test.ts
 
 [Código](../../tests/integration/privacy-races.test.ts) · 3 casos registrados.
 
@@ -227,7 +284,7 @@ Os nomes abaixo foram extraídos do JSON Vitest. O código contém preparação,
 | Operações simultâneas não recriam dados eliminados login com senha antiga não cria sessão após a troca concorrente | passed |
 | Operações simultâneas não recriam dados eliminados feedback aguardando arquivo eliminado não é recriado | passed |
 
-### integration/vercel-runtime.test.ts
+#### integration/vercel-runtime.test.ts
 
 [Código](../../tests/integration/vercel-runtime.test.ts) · 4 casos registrados.
 
@@ -238,7 +295,7 @@ Os nomes abaixo foram extraídos do JSON Vitest. O código contém preparação,
 | entrada de producao da vercel preserva a API no mesmo servidor sem devolver o HTML | passed |
 | entrada de producao da vercel protege o agendador no servidor de producao | passed |
 
-### unit/backup-key.test.ts
+#### unit/backup-key.test.ts
 
 [Código](../../tests/unit/backup-key.test.ts) · 2 casos registrados.
 
@@ -247,7 +304,7 @@ Os nomes abaixo foram extraídos do JSON Vitest. O código contém preparação,
 | chave original do backup local usa a chave existente quando a variavel do exemplo esta vazia | passed |
 | chave original do backup local recusa uma chave configurada invalida sem substituir o arquivo existente | passed |
 
-### unit/crypto.test.ts
+#### unit/crypto.test.ts
 
 [Código](../../tests/unit/crypto.test.ts) · 2 casos registrados.
 
@@ -256,7 +313,7 @@ Os nomes abaixo foram extraídos do JSON Vitest. O código contém preparação,
 | AES-256-GCM privado preserva Unicode, varia o IV e não armazena conteúdo em claro | passed |
 | AES-256-GCM privado rejeita bytes adulterados | passed |
 
-### unit/mail-cleanup.test.ts
+#### unit/mail-cleanup.test.ts
 
 [Código](../../tests/unit/mail-cleanup.test.ts) · 2 casos registrados.
 
@@ -265,7 +322,7 @@ Os nomes abaixo foram extraídos do JSON Vitest. O código contém preparação,
 | liberacao do transporte SMTP fecha transporte quando nao existem mensagens pendentes | passed |
 | liberacao do transporte SMTP fecha transporte e preserva a falha quando o banco esta indisponivel | passed |
 
-### unit/matching.test.ts
+#### unit/matching.test.ts
 
 [Código](../../tests/unit/matching.test.ts) · 13 casos registrados.
 
@@ -285,7 +342,7 @@ Os nomes abaixo foram extraídos do JSON Vitest. O código contém preparação,
 | recomendação explicável de profissionais retira apenas o peso do critério incompatível: {"availability":[]} | passed |
 | recomendação explicável de profissionais não atribui pontos a critérios ausentes no perfil do atleta | passed |
 
-### unit/runtime-jobs.test.ts
+#### unit/runtime-jobs.test.ts
 
 [Código](../../tests/unit/runtime-jobs.test.ts) · 2 casos registrados.
 
@@ -294,7 +351,7 @@ Os nomes abaixo foram extraídos do JSON Vitest. O código contém preparação,
 | agendamento do runtime intervalo local utiliza o executor com trava e fecha seu pool | passed |
 | agendamento do runtime modo Vercel registra o cron sem iniciar intervalo local | passed |
 
-### unit/scheduled.test.ts
+#### unit/scheduled.test.ts
 
 [Código](../../tests/unit/scheduled.test.ts) · 10 casos registrados.
 
@@ -311,7 +368,7 @@ Os nomes abaixo foram extraídos do JSON Vitest. O código contém preparação,
 | tarefas agendadas libera a trava mesmo quando o trabalho falha | passed |
 | tarefas agendadas descarta a conexao quando nao consegue encerrar a transacao | passed |
 
-### unit/static-security.test.ts
+#### unit/static-security.test.ts
 
 [Código](../../tests/unit/static-security.test.ts) · 5 casos registrados.
 
@@ -323,7 +380,7 @@ Os nomes abaixo foram extraídos do JSON Vitest. O código contém preparação,
 | arquivos estaticos e autorizacao nao expoe arquivo fora da raiz publica: /files/..%2fprivate.txt | passed |
 | arquivos estaticos e autorizacao nao expoe arquivo fora da raiz publica: /files/..%5cprivate.txt | passed |
 
-### unit/transaction.test.ts
+#### unit/transaction.test.ts
 
 [Código](../../tests/unit/transaction.test.ts) · 4 casos registrados.
 
@@ -334,7 +391,7 @@ Os nomes abaixo foram extraídos do JSON Vitest. O código contém preparação,
 | transacao PostgreSQL descarta conexao quando rollback falha e preserva a causa original | passed |
 | transacao PostgreSQL descarta conexao quando commit e rollback falham | passed |
 
-### unit/workout-reference.test.ts
+#### unit/workout-reference.test.ts
 
 [Código](../../tests/unit/workout-reference.test.ts) · 12 casos registrados.
 
@@ -353,7 +410,7 @@ Os nomes abaixo foram extraídos do JSON Vitest. O código contém preparação,
 | referencia externa do treino rejeita referencia insegura: "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" | passed |
 | referencia externa do treino rejeita referencia insegura: {"href":"https://example.com/video"} | passed |
 
-## Cenários de navegador
+### Cenários de navegador
 
 | Cenário | Navegador | Resultado |
 |---|---|---|
@@ -373,7 +430,7 @@ Os nomes abaixo foram extraídos do JSON Vitest. O código contém preparação,
 | login informa erro real e mantém formulário utilizável em celular | webkit | passed |
 | cadastro → aprovação → contratação → publicação → execução persistida | webkit | passed |
 
-## Aplicativo e casos citados na ERS
+### Aplicativo e casos citados na ERS
 
 Os resultados posteriores do aplicativo estão na [documentação móvel](../../mobile/docs/equivalencia-web-mobile.md) e nas [evidências Android](../../mobile/docs/evidencias/android/README.md). Não confundir compilação, inicialização em emulador, jornada integrada e autorização real de uma conta Google.
 

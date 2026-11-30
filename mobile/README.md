@@ -2,7 +2,7 @@
 
 Cliente React Native/Expo da mesma API Node/PostgreSQL, com sessão e navegação por perfil de atleta, treinador e administrador. Não há servidor nem banco de dados próprio no aplicativo. A ampliação dos perfis está descrita no [plano de equivalência web/mobile](docs/equivalencia-web-mobile.md), incluindo diferenças e verificações ainda necessárias.
 
-API pública: `https://link-atletas.vercel.app/api`. O [APK HTTPS compilado e seu ensaio em emulador](../docs/evidencias/android/android-nuvem-2026-10-26.json) estão identificados pelo commit e pelo hash do artefato. Os resultados históricos e locais nas seções seguintes conservam seu alcance; início em emulador não comprova uso em aparelho físico ou publicação nas lojas.
+API pública: `https://link-atletas.vercel.app/api`. Na candidata final da Sprint 3 (`d2c6b8f`), foram aprovados **125/125 testes móveis** (`9` arquivos), **17/17 etapas integradas** nos três perfis no `LinkAtletas-local.apk` (`CI 46293335857`) e a inicialização HTTPS do `LinkAtletas.apk` conectado à nuvem (`CI 46293338408`) — veja o [resumo e hashes dos artefatos](../docs/evidencias/execucoes/sprint-3-2026-11-29/README.md) e o [ensaio histórico de outubro](../docs/evidencias/android/android-nuvem-2026-10-26.json). Execução em emulador não comprova homologação em aparelhos físicos variados, iOS real ou publicação nas lojas.
 
 ## Organização
 
@@ -32,7 +32,7 @@ As antigas telas agrupadas em `CoreScreens`, `InteractionScreens` e `AccountScre
 
 ## Instalação e execução
 
-Pré-requisitos: Node 24.22.2 e pnpm 10.34.9. Para a API local, iniciar os serviços da raiz, aplicar migrações e iniciar a API conforme o [manual](../docs/operacao/manual.md). Para usar a API pública, o Docker do computador não é necessário. Execute a partir deste diretório:
+Pré-requisitos: Node.js `>= 24 < 25` (`24.22.2` na CI) e `pnpm 10.x` (fixado em `10.34.9` via `packageManager`). Para conectar à API local, suba os serviços na raiz, aplique migrações e inicie a API conforme o [manual principal](../docs/operacao/manual.md). Para usar a API pública HTTPS, o Docker local não é necessário. Execute a partir deste diretório (`mobile/`):
 
 ```powershell
 pnpm install --frozen-lockfile
@@ -40,7 +40,16 @@ if (!(Test-Path .env)) { Copy-Item .env.example .env }
 pnpm start
 ```
 
-Configure `EXPO_PUBLIC_API_URL` com a URL completa terminada em `/api`. Android em emulador pode alcançar o host em `http://10.0.2.2:3001/api`; iOS no simulador do Mac pode usar `http://localhost:3001/api`. Para o APK local standalone, prefira USB/ADB: `pnpm mobile:connect` na raiz verifica a API, cria o túnel e abre o aplicativo. O [manual do APK](../docs/operacao/manual-apk-local.md) mostra instalação e configuração. Não é necessário expor API/banco à rede. Acesso direto por LAN exige configuração de rede pelo responsável e não é o perfil local restrito.
+Variáveis públicas suportadas em [`.env.example`](.env.example) (nenhum segredo privado deve usar prefixo `EXPO_PUBLIC_`):
+
+| Variável | Função | Exemplo / Regra |
+|---|---|---|
+| `EXPO_PUBLIC_API_URL` | URL base completa da API terminada em `/api` | `http://10.0.2.2:3001/api` (emulador Android), `http://localhost:3001/api` (`adb reverse` / iOS Sim) ou `https://link-atletas.vercel.app/api` (Produção) |
+| `EXPO_PUBLIC_BUILD_PROFILE` | Seleciona política de rede do pacote compilado | `local` somente para o `LinkAtletas-local.apk` (restrito a loopback/emulador); vazio em builds HTTPS normais |
+| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Client ID OAuth 2.0 público (Web) para integração opcional de agenda | Opcional; exige configuração correspondente no Google Cloud ([OAuth nativo](docs/oauth-nativo.md)) |
+| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | Client ID OAuth 2.0 público (iOS) para builds Apple futuros | Opcional; permanece vazio quando não homologado |
+
+Para o APK local standalone, utilize preferencialmente o túnel USB/ADB: `pnpm mobile:connect` na raiz verifica a saúde da API, configura `adb reverse tcp:3001 tcp:3001` e abre o aplicativo — consulte o [manual do APK](../docs/operacao/manual-apk-local.md). Não é necessário expor API, banco ou S3 à rede local.
 
 Use um development build ou APK próprio: o módulo de autorização Google nativa não está disponível no Expo Go. A compilação nativa local usa `pnpm android` (JDK/Android SDK) ou `pnpm ios` (Mac/Xcode). A disponibilidade do ambiente nativo precisa ser conferida separadamente; os comandos de tipos e exportação não o substituem. Compilação/distribuição EAS depende de conta e credenciais; nenhum aplicativo foi enviado às lojas.
 

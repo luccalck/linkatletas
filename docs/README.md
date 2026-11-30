@@ -5,7 +5,7 @@ Documentação de referência do projeto, organizada por finalidade. Aplicação
 | Assunto | Consulta |
 |---|---|
 | Requisitos oficiais | [ERS-LinkAtletas.pdf](requisitos/ERS-LinkAtletas.pdf) |
-| Prioridades e rastreabilidade | [Requisitos](requisitos/README.md) |
+| Prioridades e rastreabilidade | [Índice](requisitos/README.md) · [Backlog final](requisitos/backlog.md) · [Matriz de rastreabilidade e UCs](requisitos/rastreabilidade.md) |
 | Banco de dados | [Dicionário de dados](banco/README.md) |
 | Arquitetura e fluxos | [Diagramas](diagramas/README.md) e [fontes](diagramas/README.md) |
 | API própria | [Guia REST](api/README.md) e [OpenAPI](api/openapi.json) |

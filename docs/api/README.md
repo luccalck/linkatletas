@@ -2,7 +2,7 @@
 
 A API REST própria do LinkAtletas atende a interface Web e o aplicativo Android. O contrato utiliza OpenAPI 3.0.3 e registra **66 caminhos**, **80 operações REST**, **23 esquemas reutilizáveis** em `components.schemas` e **3 esquemas de segurança** (`cookieAuth`, `bearerAuth` e `webhookToken`).
 
-Não existe integração automática com API externa do Sistema CONFEF/CREFs: como não há API pública oficial disponível para consulta programática pela equipe acadêmica, a própria API do LinkAtletas implementa o fluxo documental de conferência manual pelo administrador (`POST /api/verifications`, `PATCH /api/admin/verifications/:id` e `PATCH /api/admin/coaches/:id/verification`), registrando justificativa, validade e trilha de auditoria sem aprovar números apenas por expressão regular.
+Não existe integração automática com API externa do Sistema CONFEF/CREFs: a equipe não tem integração oficial externa para essa consulta. O treinador submete a documentação em `POST /api/verifications`. O administrador aprova ou rejeita a submissão em `PATCH /api/admin/verifications/:id`, com justificativa e validade quando aplicável. A operação `PATCH /api/admin/coaches/:id/verification` permite suspender ou marcar o cadastro profissional como rejeitado, com justificativa. As decisões ficam registradas na trilha de auditoria.
 
 | Ambiente | Base REST | Swagger | JSON do ambiente |
 |---|---|---|---|
@@ -36,7 +36,7 @@ Uma chamada a `GET /api/auth/session` sem cookie ou Bearer retorna `200 {"user":
 - **Sessão Web (`cookieAuth`):** cookie opaco `la_session` (`HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` em HTTPS, validade de 12 horas). Mutações (`POST`, `PUT`, `PATCH`, `DELETE`) e upgrades WebSocket originados no navegador exigem cabeçalho `Origin` igual a `APP_ORIGIN` ou à mesma origem do servidor; ausências ou divergências retornam `403 INVALID_ORIGIN`.
 - **Sessão Nativa (`bearerAuth`):** `Authorization: Bearer <token-opaco-64-hex>` emitido pelas rotas `/api/auth/native/register` e `/api/auth/native/login`, guardado em `Expo SecureStore` no dispositivo. O banco armazena apenas o hash SHA-256 em `sessions`. Uma mutação só dispensa cookie/`Origin` quando traz Bearer válido sem cookie `la_session`, ou quando atinge uma das quatro rotas públicas `/api/auth/native/*` sem cabeçalho `Origin`. Nunca enviar tokens em query string, logs ou variáveis públicas.
 - **Cabeçalhos de segurança:** todas as respostas aplicam `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, `X-Frame-Options: DENY` e `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()`. Rotas `/api/*` definem `Cache-Control: no-store`; rotas de páginas aplicam `Content-Security-Policy` restritiva (`frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`); downloads e legendas de mídia adicionam `Content-Security-Policy: sandbox; default-src 'none'`.
-- **Validação e envelope de erro (`ApiError`):** entradas JSON passam por rejeição prévia de bytes nulos (`\u0000`) e schemas estritos no servidor. Falhas retornam `{ code, message, fields? }`: `400` entrada inválida, `401` sem sessão/credencial, `403` papel, origem ou consentimento insuficiente, `404` recurso inexistente ou pertencente a terceiro (sem enumerar UUIDs privados), `409` conflito de estado ou unicidade, `413` limite de tamanho, `416` faixa inválida sem corpo, `429` limite de requisições, `502` falha/recusa de gateway externo e `503` integração desabilitada no modo acadêmico.
+- **Validação e envelope de erro (`ApiError`):** entradas JSON passam por rejeição prévia de bytes nulos (`\u0000`) e passam pelos schemas de cada operação. Campos fora do contrato podem ser rejeitados ou descartados conforme a rota. No webhook do Asaas, campos desconhecidos são descartados. Falhas retornam `{ code, message, fields? }`: `400` entrada inválida, `401` sem sessão/credencial, `403` papel, origem ou consentimento insuficiente, `404` recurso inexistente ou pertencente a terceiro (sem enumerar UUIDs privados), `409` conflito de estado ou unicidade, `413` limite de tamanho, `416` faixa inválida sem corpo, `429` limite de requisições, `502` falha/recusa de gateway externo e `503` integração desabilitada no modo acadêmico.
 
 ## Exemplos verificados de requisições e respostas
 
@@ -282,7 +282,7 @@ O canal WebSocket `/api/events` autentica cookie ou Bearer antes do upgrade, exi
 | GET `/admin/billing/jobs` | Admin -> 200 `{jobs,pendingEvents}` sem payload sensível |
 | POST `/admin/billing/reconcile` | Admin -> 200 `{ok:true}` sob auditoria |
 
-A API key do Asaas existe apenas no servidor. O webhook exige token dedicado em `asaas-access-token` verificado em tempo constante (sem alegar assinatura HMAC inexistente no provedor), descarta atributos de cartão/CPF via schema estrito e registra idempotência por `id`. Em caso de timeout (`502 CHECKOUT_UNCERTAIN`), consulte o resumo e a conciliação antes de nova tentativa.
+A API key do Asaas existe apenas no servidor. O webhook exige token dedicado em `asaas-access-token` verificado em tempo constante (sem alegar assinatura HMAC inexistente no provedor), retém somente os campos previstos no schema do evento e descarta atributos adicionais, como cartão e CPF e registra idempotência por `id`. Em caso de timeout (`502 CHECKOUT_UNCERTAIN`), consulte o resumo e a conciliação antes de nova tentativa.
 
 ## Privacidade e Termos
 

@@ -1,0 +1,351 @@
+{
+  "commit": "d2c6b8ff47dbf564692e1763747132b5633bce3d",
+  "webJourney": {
+    "executedAt": "2026-11-29T18:29:25.151Z",
+    "environment": "local integrado Docker (PostgreSQL 17 + SeaweedFS S3 + Mailpit + Chromium)",
+    "steps": [
+      {
+        "step": 1,
+        "name": "Aceite explícito dos Termos (2026-11-27) e cadastro de atleta e treinador",
+        "passed": true
+      },
+      {
+        "step": 2,
+        "name": "Preenchimento e persistência de perfil esportivo (atleta e treinador)",
+        "passed": true
+      },
+      {
+        "step": 3,
+        "name": "Envio de CREF e comprovante privado cifrado; profissional oculto enquanto pendente",
+        "passed": true
+      },
+      {
+        "step": 4,
+        "name": "Conferência manual de CREF pelo administrador com justificativa auditada",
+        "passed": true
+      },
+      {
+        "step": 5,
+        "name": "Descoberta explicável de treinador elegível e solicitação de vínculo",
+        "passed": true
+      },
+      {
+        "step": 6,
+        "name": "Aceite do vínculo pelo treinador",
+        "passed": true
+      },
+      {
+        "step": 7,
+        "name": "Prescrição e publicação de treino com blocos e métricas",
+        "passed": true
+      },
+      {
+        "step": 8,
+        "name": "Registro de execução pelo atleta e upload cifrado de arquivo privado mediante consentimento",
+        "passed": true
+      },
+      {
+        "step": 9,
+        "name": "Abertura de arquivo privado autorizado e registro de feedback técnico pelo treinador",
+        "passed": true
+      },
+      {
+        "step": 10,
+        "name": "Recarregamento completo da interface comprovando persistência no PostgreSQL e S3",
+        "passed": true
+      }
+    ],
+    "pageErrors": 0
+  },
+  "demo": {
+    "initialCleanState": {
+      "users": 1,
+      "contracts": 0,
+      "workouts": 0
+    },
+    "preparedSeedState": {
+      "usersByRole": [
+        "admin:1",
+        "athlete:1",
+        "coach:1"
+      ],
+      "fictitiousLabelsVerified": true,
+      "approvedCoachCref": "unsubmitted:\napproved:DEMO-012345\nunsubmitted:",
+      "activeContracts": 1,
+      "publishedWorkouts": 1,
+      "exerciseBlocks": 2
+    },
+    "presentationRestartVerification": {
+      "resetDurationMs": 2843,
+      "restoredState": {
+        "usersByRole": [
+          "admin:1",
+          "athlete:1",
+          "coach:1"
+        ],
+        "notificationsAfterReset": 0,
+        "activeContracts": 1,
+        "publishedWorkouts": 1,
+        "exerciseBlocks": 2
+      },
+      "identicalToPreparedBaseline": true
+    }
+  },
+  "reflow320": [
+    {
+      "role": "athlete",
+      "route": "/atleta",
+      "width": 320,
+      "noHorizontalOverflow": true
+    },
+    {
+      "role": "coach",
+      "route": "/treinador",
+      "width": 320,
+      "noHorizontalOverflow": true
+    },
+    {
+      "role": "admin",
+      "route": "/admin",
+      "width": 320,
+      "noHorizontalOverflow": true
+    }
+  ],
+  "production": {
+    "publicEndpoints": {
+      "htmlCsp": [
+        "/",
+        "/privacidade",
+        "/termos"
+      ],
+      "otherResponses200": [
+        "/api/health",
+        "/api/privacy/policy",
+        "/api/privacy/terms",
+        "/api/docs/"
+      ],
+      "frameDenyAllChecked": true
+    },
+    "manualJobCheck": {
+      "verified": true,
+      "unauthenticatedQueuesStatus": 401,
+      "unauthenticatedJobsStatus": 401,
+      "authenticatedQueuesStatus": 200,
+      "queuesHealthy": true,
+      "authenticatedJobsStatus": 200,
+      "jobsExecutionSkippedByLock": false,
+      "secretExposedInArtifact": false
+    },
+    "scheduledRequests": {
+      "source": "Vercel CDN request logs",
+      "providerIdentifiedByUserAgent": "cron-job.org",
+      "recognized": 12,
+      "successful": 12,
+      "requests": [
+        {
+          "timestamp": "2026-11-29T18:30:10.079Z",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "timestamp": "2026-11-29T18:15:07.445Z",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "timestamp": "2026-11-29T18:00:12.815Z",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "timestamp": "2026-11-29T17:45:07.443Z",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "timestamp": "2026-11-29T17:30:10.457Z",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "timestamp": "2026-11-29T17:15:06.784Z",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "timestamp": "2026-11-29T17:00:13.586Z",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "timestamp": "2026-11-29T16:45:08.327Z",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "timestamp": "2026-11-29T16:30:10.282Z",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "timestamp": "2026-11-29T16:15:07.003Z",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "timestamp": "2026-11-29T16:00:13.856Z",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "timestamp": "2026-11-29T15:45:07.426Z",
+          "status": 200,
+          "method": "GET"
+        }
+      ]
+    }
+  },
+  "android": {
+    "local": {
+      "run": 46293335857,
+      "artifact": 15323545364,
+      "filename": "LinkAtletas-local.apk",
+      "sha256": "1a84b6ce8d725a559cd22fe390bb8f308d210f90f56f2542a5158f5d3bb25e7c",
+      "environment": "Android API 35 emulator with isolated real API/PostgreSQL",
+      "steps": [
+        {
+          "name": "Erro de login nativo tratado sem crash",
+          "passed": true,
+          "elapsedSeconds": 41.65
+        },
+        {
+          "name": "Cadastro do treinador pelo APK com papel persistido no PostgreSQL",
+          "passed": true,
+          "elapsedSeconds": 94.01
+        },
+        {
+          "name": "Sessao restaurada, preco editado e CREF enviado pelo treinador no APK",
+          "passed": true,
+          "elapsedSeconds": 180.63
+        },
+        {
+          "name": "Administrador aprova CREF pelo APK com auditoria e efeito no perfil",
+          "passed": true,
+          "elapsedSeconds": 246.57
+        },
+        {
+          "name": "Administrador altera comissao e carencia pelo APK em modo academico",
+          "passed": true,
+          "elapsedSeconds": 283.23
+        },
+        {
+          "name": "Administrador acessa pedidos de privacidade e notificacoes pelo APK",
+          "passed": true,
+          "elapsedSeconds": 318.29
+        },
+        {
+          "name": "Atleta encontra treinador aprovado e solicita vinculo pelo APK",
+          "passed": true,
+          "elapsedSeconds": 399.92
+        },
+        {
+          "name": "Treinador aceita vinculo pelo APK e atleta ve estado ativo na API",
+          "passed": true,
+          "elapsedSeconds": 451.47
+        },
+        {
+          "name": "Treinador prescreve e publica treino com bloco pelo APK",
+          "passed": true,
+          "elapsedSeconds": 515.04
+        },
+        {
+          "name": "Treinador configura plano pelo APK sem cobranca externa",
+          "passed": true,
+          "elapsedSeconds": 556.69
+        },
+        {
+          "name": "Atleta executa treino nativo com retorno disponivel ao treinador",
+          "passed": true,
+          "elapsedSeconds": 639.87
+        },
+        {
+          "name": "Atleta envia mensagem nativa com leitura autorizada pelo treinador",
+          "passed": true,
+          "elapsedSeconds": 665.94
+        },
+        {
+          "name": "Atleta publica avaliacao pelo APK na fixture com carencia isolada",
+          "passed": true,
+          "elapsedSeconds": 698.97
+        },
+        {
+          "name": "Treinador responde avaliacao pelo APK",
+          "passed": true,
+          "elapsedSeconds": 762.51
+        },
+        {
+          "name": "Treinador conversa pelo APK com identidade e contraparte corretas",
+          "passed": true,
+          "elapsedSeconds": 790.35
+        },
+        {
+          "name": "Administrador oculta avaliacao pelo APK com justificativa",
+          "passed": true,
+          "elapsedSeconds": 851.52
+        },
+        {
+          "name": "API real recusa acessos cruzados de atleta treinador e administrador",
+          "passed": true,
+          "elapsedSeconds": 853.8
+        }
+      ],
+      "packagedAbis": [
+        "arm64-v8a",
+        "x86_64"
+      ],
+      "verifiedOn": "Emulador x86_64 API 35"
+    },
+    "cloud": {
+      "run": 46293338408,
+      "artifact": 15323152885,
+      "filename": "LinkAtletas.apk",
+      "sha256": "3fcc44b18801aa36c3a73b673d22fb1f723d1e4f506ec8c10bcc2d70c94f29a5",
+      "environment": "Emulador Android API 35; API publica da Vercel",
+      "installed": true,
+      "loginVisible": true,
+      "fullFlowValidated": false,
+      "realDeviceValidated": false,
+      "packagedAbis": [
+        "arm64-v8a",
+        "x86_64"
+      ],
+      "verifiedOn": "Emulador x86_64 API 35"
+    }
+  },
+  "reviewRetest": {
+    "testCommit": "524eb8c804c88217f30b34375fa34448642d49a1",
+    "startedAt": "2026-11-29T18:40:37.833Z",
+    "passed": 9,
+    "failed": 0,
+    "projects": {
+      "chromium": 3,
+      "firefox": 3,
+      "webkit": 3
+    }
+  },
+  "coreWebRetest": {
+    "testCommit": "524eb8c804c88217f30b34375fa34448642d49a1",
+    "startedAt": "2026-11-29T18:44:09.373Z",
+    "passed": 15,
+    "failed": 0,
+    "projects": {
+      "chromium": 5,
+      "firefox": 5,
+      "webkit": 5
+    },
+    "files": [
+      "tests/e2e/training-flow.spec.ts",
+      "tests/e2e/privacy-accessibility.spec.ts"
+    ]
+  }
+}

@@ -1,20 +1,30 @@
 sequenceDiagram
   actor U as Usuario
-  participant W as Web
-  participant API as API LinkAtletas
+  participant W as Web ou app
+  participant API as API
   participant DB as PostgreSQL
-  U->>W: Informar email e senha
-  W->>API: POST /auth/login
-  API->>DB: Consultar conta e conferir senha
-  alt Conta ativa e credencial valida
-    API->>DB: Persistir sessao
-    API-->>W: Cookie HttpOnly e usuario
-    W->>API: GET /auth/session
-    API->>DB: Validar sessao e papel
-    API-->>W: Usuario autenticado
-    W-->>U: Abrir area do perfil
-  else Credencial invalida ou conta indisponivel
-    API-->>W: Erro de autenticacao
-    W-->>U: Exibir mensagem
+  opt Cadastro de atleta ou treinador
+    W-->>U: Exibir Termos e versao do cliente
+    U->>W: Aceitar Termos e informar dados
+    alt Web
+      W->>API: POST /auth/register
+    else App
+      W->>API: POST /auth/native/register
+    end
+    Note over W,API: termsAccepted e termsVersion
+    API->>DB: Criar conta, perfil e historico dos Termos
+    API-->>W: Sessao iniciada
   end
-  Note over W,API: Em producao o cookie usa Secure. O app usa Bearer opaco
+  opt Entrada em conta ativa
+    U->>W: Informar email e senha
+    alt Web
+      W->>API: POST /auth/login
+    else App
+      W->>API: POST /auth/native/login
+    end
+    API->>DB: Conferir hash e persistir sessao
+    API-->>W: Cookie HttpOnly na Web ou Bearer no app
+  end
+  W->>API: GET /auth/session
+  API->>DB: Validar sessao e papel
+  API-->>W: HTTP 200 com usuario ou null

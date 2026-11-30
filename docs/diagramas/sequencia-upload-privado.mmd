@@ -1,24 +1,25 @@
 sequenceDiagram
-  actor U as Usuario autorizado
-  participant API as API LinkAtletas
+  actor U as Envio
+  actor L as Leitura autorizada
+  participant API as API
   participant DB as PostgreSQL
-  participant S3 as Tigris privado
+  participant S3 as S3 privado
   U->>API: POST /media/uploads
-  API->>DB: Conferir papel, finalidade, vinculo e consentimento
-  API-->>U: Identificador da sessao de upload
-  loop Cada parte do arquivo
+  API->>DB: Validar recurso, proposito e consentimento
+  API-->>U: Sessao de upload
+  loop Cada parte
     U->>API: PUT /media/uploads/:id/parts/:part
-    API->>API: Validar parte e cifrar
-    API->>S3: Persistir parte privada cifrada
-    API-->>U: Parte recebida
+    API->>S3: Gravar parte privada e cifrada
   end
   U->>API: POST /media/uploads/:id/complete
-  API->>DB: Conferir partes e bloquear finalizacao concorrente
-  API->>S3: Consolidar arquivo privado cifrado
-  API->>DB: Persistir metadados e finalizar sessao
-  API-->>U: Identificador da midia
-  U->>API: GET /media/:id/content
-  API->>DB: Autorizar acesso ao recurso
-  API->>S3: Ler conteudo cifrado
-  API-->>U: Stream decifrado autorizado, com suporte a Range
-  Note over U,S3: Acesso indevido e rejeitado sem expor o objeto privado
+  API->>DB: Conferir partes e assumir finalizacao
+  API->>S3: Gravar objeto cifrado por blocos
+  API->>DB: Persistir midia e concluir sessao
+  API-->>U: ID da midia
+  L->>API: GET /media/:id/content
+  alt Pode ler o recurso
+    API->>S3: Ler e decifrar blocos
+    API-->>L: Conteudo integral ou Range suportado
+  else Acesso recusado
+    API-->>L: 404
+  end

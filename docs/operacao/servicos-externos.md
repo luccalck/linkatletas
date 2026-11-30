@@ -1,6 +1,6 @@
 # Serviços externos do LinkAtletas
 
-A aplicação pública usa os serviços abaixo e funciona com o computador e o Docker dos integrantes desligados. Os cenários executados e seus limites estão no [registro de implantação](../evidencias/relatorios/implantacao-2026-10-26.md).
+A aplicação pública usa os serviços abaixo e funciona com o computador e o Docker dos integrantes desligados. Os resultados consolidados da candidata final `d2c6b8f` (29/11/2026) estão no [relatório de testes](../evidencias/relatorio-testes.md) e em [`mvp.json`](../evidencias/execucoes/sprint-3-2026-11-29/mvp.json), complementando o [registro histórico de implantação](../evidencias/relatorios/implantacao-2026-10-26.md).
 
 ## Serviços em nuvem
 
@@ -28,7 +28,7 @@ O backup usa leitura direta do Neon e leitura dos arquivos de origem no Tigris. 
 | Mailpit | Captura e-mails locais para inspeção, sem entrega na internet; na nuvem o envio é pelo Brevo. |
 | Caddy | Proxy HTTPS da [implantação alternativa em contêineres](../../compose.production.yaml). A implantação atual usa HTTPS da Vercel. |
 
-React, Vite, Fastify, React Native e Expo são tecnologias do código, não provedores de banco ou armazenamento. O aplicativo usa a mesma API; consulte os [resultados e limites do Android](https://github.com/DaviSouza78/LinkAtletas/blob/9d62794a8bb84aa77f41de2bab91ebe15b4060d2/docs/evidencias/android/mobile-verificacao.md).
+React, Vite, Fastify, React Native e Expo são tecnologias do código, não provedores de banco ou armazenamento. O aplicativo móvel consome a mesma API nos três perfis; consulte o [relatório final de testes](../evidencias/relatorio-testes.md), a [matriz de equivalência Web/Mobile](../../mobile/docs/equivalencia-web-mobile.md) e o [manual do APK local](manual-apk-local.md).
 
 ## Integrações sem ativação externa
 

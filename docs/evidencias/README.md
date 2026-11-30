@@ -6,8 +6,9 @@ O código que realiza os testes está em [tests](../../tests/README.md); esta pa
 
 | Conteúdo | Finalidade |
 |---|---|
-| [relatorio-testes.md](relatorio-testes.md) | Quantidades, nomes dos cenários e limites de interpretação. |
-| [execucoes/server-2026-10-28](execucoes/server-2026-10-28/README.md) | Referência mais recente preservada para unidade/API, navegador, backup, TLS e produção. |
+| [Relatório de testes](relatorio-testes.md) | Resultados da candidata da Sprint 3, casos, retestes e limites de interpretação. |
+| [Execução de 29/11/2026](execucoes/sprint-3-2026-11-29/README.md) | Lista de casos por suíte, resultados preservados e procedência. |
+| [execucoes/server-2026-10-28](execucoes/server-2026-10-28/README.md) | Referência histórica de unidade/API, navegador, backup, TLS e produção. |
 | [nuvem](nuvem/README.md) | Verificações específicas de banco, S3, SMTP e agendador. |
 | [api](api/README.md) | Metadados de esquema usados pelo dicionário e pelo DER. |
 | [android](android/README.md) | Identificação e inicialização do APK HTTPS; demais evidências móveis ficam em `mobile/docs`. |

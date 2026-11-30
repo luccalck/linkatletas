@@ -1,0 +1,49 @@
+erDiagram
+  direction TB
+  users ||--o| profiles : user_id
+  users ||--o{ verifications : coach_id
+  users ||--o{ contracts : athlete_id_athlete_role
+  users ||--o{ contracts : coach_id_coach_role
+  contracts ||--o{ workouts : contract_id
+  workouts ||--o{ exercise_blocks : workout_id
+  workouts ||--o| executions : workout_id
+  users ||--o{ media : owner_id
+  media ||--o{ media_feedback : media_id
+  users {
+    uuid id PK
+    text role
+  }
+  profiles {
+    uuid user_id PK,FK
+  }
+  verifications {
+    uuid id PK
+    uuid coach_id FK
+    text status
+  }
+  contracts {
+    uuid id PK
+    uuid athlete_id FK
+    uuid coach_id FK
+  }
+  workouts {
+    uuid id PK
+    uuid contract_id FK
+    text status
+  }
+  exercise_blocks {
+    uuid id PK
+    uuid workout_id FK
+  }
+  executions {
+    uuid id PK
+    uuid workout_id FK,UK
+  }
+  media {
+    uuid id PK
+    uuid owner_id FK
+  }
+  media_feedback {
+    uuid id PK
+    uuid media_id FK
+  }

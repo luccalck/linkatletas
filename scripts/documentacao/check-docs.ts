@@ -1,4 +1,5 @@
-import { readFile, stat, mkdir, writeFile } from 'node:fs/promises'
+import { readFile, readdir, stat, mkdir, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import path from 'node:path'
@@ -53,26 +54,66 @@ assert(
 )
 const database = JSON.parse(await readFile('docs/evidencias/api/database-schema.json', 'utf8')) as {
   tables: string[]
-  columns: Array<{ table_name: string; column_name: string }>
+  columns: Array<{ table_name: string; column_name: string; data_type: string; is_nullable: string }>
   constraints: Array<{ table_name: string; type: string; foreign_table: string | null; columns: string[] }>
 }
-const der = (await readFile('docs/diagramas/der.mmd', 'utf8')).replaceAll('\r\n', '\n')
+const diagramRoot = 'docs/diagramas'
+const hash = (value: Buffer | string) => createHash('sha256').update(value).digest('hex')
+const readDiagram = (name: string) => readFile(path.join(diagramRoot, name), 'utf8')
+const textHash = (value: string) => hash(value.replaceAll('\r\n', '\n'))
+const manifest = JSON.parse(await readDiagram('manifesto.json')) as {
+  mermaidConfigSha256: string
+  diagrams: Array<{ source: string; sourceSha256: string; svg: string; svgSha256: string; png: string; pngSha256: string }>
+}
+const sources = (await readdir(diagramRoot)).filter((name) => /\.(mmd|puml)$/.test(name)).sort()
+assert.deepEqual(manifest.diagrams.map((diagram) => diagram.source), sources, 'Manifesto deve listar todas as fontes.')
+assert.equal(textHash(await readDiagram('mermaid.json')), manifest.mermaidConfigSha256, 'Configuracao Mermaid desatualizada.')
+for (const diagram of manifest.diagrams) {
+  const name = path.parse(diagram.source).name
+  assert.equal(diagram.svg, `${name}.svg`)
+  assert.equal(diagram.png, `${name}.png`)
+  assert.equal(textHash(await readDiagram(diagram.source)), diagram.sourceSha256, `Fonte alterada: ${diagram.source}`)
+  assert.equal(textHash(await readDiagram(diagram.svg)), diagram.svgSha256, `SVG divergente: ${diagram.svg}`)
+  assert.equal(hash(await readFile(path.join(diagramRoot, diagram.png))), diagram.pngSha256, `PNG divergente: ${diagram.png}`)
+}
+const der = (await readDiagram('der.mmd')).replaceAll('\r\n', '\n')
 let diagramColumnsChecked = 0
-for (const entity of der.matchAll(/^  (\w+) \{\n([\s\S]*?)^  \}/gm)) {
-  assert(database.tables.includes(entity[1]), `Tabela ausente no banco: ${entity[1]}`)
-  for (const column of entity[2].matchAll(/^\s+\w+ (\w+)/gm)) {
-    assert(database.columns.some((c) => c.table_name === entity[1] && c.column_name === column[1]), `Coluna do DER não existe: ${entity[1]}.${column[1]}`)
-    diagramColumnsChecked++
+const expectedRelations = database.constraints.filter((constraint) => constraint.type === 'f').map((fk) => {
+  const optional = database.columns.some((col) => col.table_name === fk.table_name && fk.columns.includes(col.column_name) && col.is_nullable === 'YES')
+  const unique = database.constraints.some((constraint) => constraint.table_name === fk.table_name && ['p', 'u'].includes(constraint.type) && constraint.columns.length === fk.columns.length && constraint.columns.every((column) => fk.columns.includes(column)))
+  return `${fk.foreign_table} ${optional ? 'o|' : '||'}--${unique ? 'o|' : 'o{'} ${fk.table_name} : ${fk.columns.join('_')}`
+})
+for (const name of ['der.mmd', 'der-resumo.mmd']) {
+  const source = name === 'der.mmd' ? der : (await readDiagram(name)).replaceAll('\r\n', '\n')
+  const entities = [...source.matchAll(/^  (\w+) \{\n([\s\S]*?)^  \}/gm)]
+  const relations = source.split('\n').map((line) => line.trim()).filter((line) => /^\w+ [o|]+--[o|{]+ /.test(line))
+  if (name === 'der.mmd') {
+    assert.deepEqual(entities.map((entry) => entry[1]).sort(), database.tables.filter((table) => table !== 'schema_migrations').sort())
+    assert.deepEqual(relations.sort(), [...expectedRelations].sort(), 'FKs ou cardinalidades divergentes no DER.')
+  } else {
+    assert(relations.length > 0 && relations.every((line) => expectedRelations.includes(line)), 'Relacao do DER resumido nao confere.')
+  }
+  for (const [, table, body] of entities) {
+    assert(database.tables.includes(table), `Tabela ausente no banco: ${table}`)
+    for (const [, type, name, marks] of body.matchAll(/^ +([\w_]+) (\w+)(?: ([A-Z,]+))?$/gm)) {
+      const column = database.columns.find((item) => item.table_name === table && item.column_name === name)
+      assert(column, `Coluna do DER ausente no banco: ${table}.${name}`)
+      assert.equal(type, column.data_type.toLowerCase().replaceAll(' ', '_'), `Tipo divergente: ${table}.${name}`)
+      const constraints = database.constraints.filter((item) => item.table_name === table && item.columns.includes(name))
+      const keys = [constraints.some((item) => item.type === 'p') ? 'PK' : '', constraints.some((item) => item.type === 'f') ? 'FK' : '', constraints.some((item) => item.type === 'u' && item.columns.length === 1) ? 'UK' : ''].filter(Boolean)
+      assert.equal(marks ?? '', keys.join(','), `Chaves divergentes: ${table}.${name}`)
+      diagramColumnsChecked++
+    }
   }
 }
-for (const fk of database.constraints.filter((c) => c.type === 'f'))
-  assert(der.split('\n').some((line) => line.trim().startsWith(`${fk.foreign_table} `) && line.endsWith(` ${fk.table_name} : ${fk.columns.join('_')}`)), `Relação FK ausente no DER: ${fk.table_name}.${fk.columns.join(',')}`)
 let sequenceCallsChecked = 0
 const useCases = await readFile('docs/diagramas/casos-de-uso.puml', 'utf8')
 const useCaseIds = [...useCases.matchAll(/usecase "(UC-[\d.]+) /g)].map((match) => match[1])
 assert.equal(new Set(useCaseIds).size, useCaseIds.length, 'Identificadores de casos de uso repetidos.')
 const useCaseSvg = await readFile('docs/diagramas/casos-de-uso.svg', 'utf8')
 for (const id of useCaseIds) assert(useCaseSvg.includes('>' + id + '<'), `Caso de uso ausente na imagem: ${id}`)
+const useCaseAssociations = [...useCases.matchAll(/^\w+ -- \w+\s*$/gm)].length
+assert.equal([...useCaseSvg.matchAll(/<path class="assoc"/g)].length, useCaseAssociations, 'Associacoes UML ausentes na imagem.')
 for (const name of [
   'sequencia-contratacao',
   'sequencia-treino',
@@ -82,9 +123,11 @@ for (const name of [
   'sequencia-upload-privado',
 ]) {
   const sequence = await readFile(`docs/diagramas/${name}.mmd`, 'utf8')
-  for (const call of sequence.matchAll(/->>API: (GET|POST|PUT|PATCH|DELETE) (\/[\w/:?-]+)/g)) {
-    const endpoint = '/api' + call[2].split('?')[0].replace(/:(\w+)/g, '{$1}')
-    assert(api.paths[endpoint]?.[call[1].toLowerCase()], `Chamada de sequência não existe: ${call[1]} ${endpoint}`)
+  const calls = [...sequence.matchAll(/->>API: (GET|POST|PUT|PATCH|DELETE) (\/[\w/:?-]+)/g)]
+  assert(calls.length > 0, `Sequencia sem chamadas verificaveis: ${name}`)
+  for (const [, method, route] of calls) {
+    const endpoint = '/api' + route.split('?')[0].replace(/:(\w+)/g, '{$1}')
+    assert(api.paths[endpoint]?.[method.toLowerCase()], `Chamada de sequência não existe: ${method} ${endpoint}`)
     sequenceCallsChecked++
   }
 }
@@ -94,8 +137,10 @@ const result = {
   openapiPaths: Object.keys(api.paths).length,
   brokenLinks: failures,
   diagramColumnsChecked,
+  diagramExportsChecked: manifest.diagrams.length * 2,
   sequenceCallsChecked,
   useCasesChecked: useCaseIds.length,
+  useCaseAssociations,
   foreignKeysDocumented: database.constraints.filter((c) => c.type === 'f').length,
 }
 await mkdir('docs/evidencias/documentacao', { recursive: true })

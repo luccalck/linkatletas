@@ -1,16 +1,20 @@
+---
+config:
+  flowchart:
+    rankSpacing: 23
+---
 flowchart TD
-  A([Inicio]) --> B[Treinador preenche perfil e submete CREF]
+  A([Inicio]) --> B[Enviar CREF e evidencia]
   B --> C{Entrada valida?}
-  C -- Nao --> D[Informar campos a corrigir]
-  D --> B
-  C -- Sim --> E[Registrar submissao pendente]
-  E --> F[Administrador consulta a fonte oficial]
-  F --> G{Consulta suficiente?}
-  G -- Nao --> H[Manter pendente para nova conferencia]
-  H --> F
-  G -- Sim --> I{Registro conferido e regular?}
-  I -- Nao --> J[Rejeitar com motivo e auditoria]
-  I -- Sim --> K[Aprovar com motivo, validade e auditoria]
-  K --> L[Permitir descoberta enquanto elegivel]
-  J --> M([Fim])
-  L --> M
+  C -- Nao --> B
+  C -- Sim --> D[Submissao pendente]
+  D --> E[Administrador consulta fonte oficial]
+  E --> F{Conferencia suficiente?}
+  F -- Nao --> G[Manter pendente]
+  G --> E
+  F -- Sim --> H{Registro regular?}
+  H -- Nao --> I[Rejeitar com motivo auditado]
+  H -- Sim --> J[Aprovar com validade e auditoria]
+  J --> K[Disponivel para descoberta enquanto elegivel]
+  I --> L([Fim da analise])
+  K --> L

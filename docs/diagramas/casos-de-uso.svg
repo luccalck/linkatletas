@@ -2,15 +2,16 @@
 <title id="title">Casos de uso UML — LinkAtletas</title><desc id="desc">Gerado da fonte PlantUML, com dezesseis casos identificados e suas associações.</desc>
 <rect width="1340" height="1040" fill="white"/>
 <style>text{font-family:Arial,sans-serif;fill:#17362b}.assoc{stroke:#82948a;stroke-width:1;fill:none;opacity:.6}.actor{stroke:#284d3a;stroke-width:2.5;fill:none}.case{fill:#f4f8ed;stroke:#58734d;stroke-width:1.5}</style>
-<text x="670" y="34" text-anchor="middle" font-size="22" font-weight="700">LinkAtletas — casos de uso UML</text>
+<text x="670" y="34" text-anchor="middle" font-size="30" font-weight="700">LinkAtletas — casos de uso UML</text>
 <rect x="165" y="65" width="840" height="900" fill="none" stroke="#254736" stroke-width="2"/>
-<text x="186" y="89" font-size="13">Sistema LinkAtletas · web e aplicativo, mesma API</text>
-<g class="actor"><circle cx="75" cy="283" r="14"/><path d="M75,297v43m-27,-30h54m-27,30l-23,33m23,-33l23,33"/></g><text x="75" y="394" text-anchor="middle" font-size="14" font-weight="700">Atleta</text>
-<g class="actor"><circle cx="75" cy="638" r="14"/><path d="M75,652v43m-27,-30h54m-27,30l-23,33m23,-33l23,33"/></g><text x="75" y="749" text-anchor="middle" font-size="14" font-weight="700">Treinador</text>
-<g class="actor"><circle cx="1135" cy="753" r="14"/><path d="M1135,767v43m-27,-30h54m-27,30l-23,33m23,-33l23,33"/></g><text x="1135" y="864" text-anchor="middle" font-size="14" font-weight="700">Administrador</text>
-<g class="actor"><circle cx="1185" cy="213" r="14"/><path d="M1185,227v43m-27,-30h54m-27,30l-23,33m23,-33l23,33"/></g><text x="1185" y="324" text-anchor="middle" font-size="14" font-weight="700">SMTP / S3</text>
-<g class="actor"><circle cx="1185" cy="428" r="14"/><path d="M1185,442v43m-27,-30h54m-27,30l-23,33m23,-33l23,33"/></g><text x="1185" y="539" text-anchor="middle" font-size="14" font-weight="700">Asaas</text>
-<g class="actor"><circle cx="1185" cy="568" r="14"/><path d="M1185,582v43m-27,-30h54m-27,30l-23,33m23,-33l23,33"/></g><text x="1185" y="679" text-anchor="middle" font-size="14" font-weight="700">Google Agenda</text>
+<text x="186" y="89" font-size="17">Sistema LinkAtletas · web e aplicativo, mesma API</text>
+<g class="actor"><circle cx="75" cy="283" r="14"/><path d="M75,297v43m-27,-30h54m-27,30l-23,33m23,-33l23,33"/></g><text x="75" y="394" text-anchor="middle" font-size="17" font-weight="700">Atleta</text>
+<g class="actor"><circle cx="75" cy="638" r="14"/><path d="M75,652v43m-27,-30h54m-27,30l-23,33m23,-33l23,33"/></g><text x="75" y="749" text-anchor="middle" font-size="17" font-weight="700">Treinador</text>
+<g class="actor"><circle cx="1135" cy="753" r="14"/><path d="M1135,767v43m-27,-30h54m-27,30l-23,33m23,-33l23,33"/></g><text x="1135" y="864" text-anchor="middle" font-size="17" font-weight="700">Administrador</text>
+<g class="actor"><circle cx="1185" cy="108" r="14"/><path d="M1185,122v43m-27,-30h54m-27,30l-23,33m23,-33l23,33"/></g><text x="1185" y="219" text-anchor="middle" font-size="17" font-weight="700">SMTP</text>
+<g class="actor"><circle cx="1185" cy="268" r="14"/><path d="M1185,282v43m-27,-30h54m-27,30l-23,33m23,-33l23,33"/></g><text x="1185" y="379" text-anchor="middle" font-size="17" font-weight="700">S3 privado</text>
+<g class="actor"><circle cx="1185" cy="423" r="14"/><path d="M1185,437v43m-27,-30h54m-27,30l-23,33m23,-33l23,33"/></g><text x="1185" y="534" text-anchor="middle" font-size="17" font-weight="700">Asaas</text>
+<g class="actor"><circle cx="1185" cy="578" r="14"/><path d="M1185,592v43m-27,-30h54m-27,30l-23,33m23,-33l23,33"/></g><text x="1185" y="689" text-anchor="middle" font-size="17" font-weight="700">Google Agenda</text>
 <path class="assoc" d="M103,320 L205,150"/>
 <path class="assoc" d="M103,675 L205,150"/>
 <path class="assoc" d="M1107,790 L515,150"/>
@@ -20,7 +21,7 @@
 <path class="assoc" d="M1107,790 L955,150"/>
 <path class="assoc" d="M103,320 L205,360"/>
 <path class="assoc" d="M103,675 L205,360"/>
-<path class="assoc" d="M1157,465 L515,360"/>
+<path class="assoc" d="M1157,460 L515,360"/>
 <path class="assoc" d="M1107,790 L955,885"/>
 <path class="assoc" d="M103,675 L645,360"/>
 <path class="assoc" d="M103,320 L205,465"/>
@@ -32,77 +33,78 @@
 <path class="assoc" d="M1107,790 L955,675"/>
 <path class="assoc" d="M103,320 L205,780"/>
 <path class="assoc" d="M103,675 L205,780"/>
-<path class="assoc" d="M1157,605 L515,780"/>
+<path class="assoc" d="M1157,615 L515,780"/>
 <path class="assoc" d="M103,320 L645,780"/>
 <path class="assoc" d="M103,675 L645,780"/>
 <path class="assoc" d="M103,320 L205,885"/>
 <path class="assoc" d="M103,675 L205,885"/>
 <path class="assoc" d="M1107,790 L515,885"/>
-<path class="assoc" d="M1157,250 L515,150"/>
-<path class="assoc" d="M1157,250 L515,465"/>
-<path class="assoc" d="M1157,250 L955,150"/>
+<path class="assoc" d="M1157,145 L515,150"/>
+<path class="assoc" d="M1157,305 L515,465"/>
+<path class="assoc" d="M1157,305 L955,150"/>
+<path class="assoc" d="M1157,305 L955,465"/>
 <ellipse class="case" cx="360" cy="150" rx="155" ry="38"/>
-<text x="360" y="137" text-anchor="middle" font-size="12" font-weight="700">Conta, perfil e</text>
-<text x="360" y="152" text-anchor="middle" font-size="12" font-weight="700">recuperação de acesso</text>
-<text x="360" y="172" text-anchor="middle" font-size="11">UC-01</text>
+<text x="360" y="136" text-anchor="middle" font-size="20" font-weight="700">Conta, perfil e</text>
+<text x="360" y="156" text-anchor="middle" font-size="20" font-weight="700">recuperação de acesso</text>
+<text x="360" y="177" text-anchor="middle" font-size="17">UC-01</text>
 <ellipse class="case" cx="800" cy="150" rx="155" ry="38"/>
-<text x="800" y="137" text-anchor="middle" font-size="12" font-weight="700">Conferir e gerir</text>
-<text x="800" y="152" text-anchor="middle" font-size="12" font-weight="700">credencial profissional</text>
-<text x="800" y="172" text-anchor="middle" font-size="11">UC-02</text>
+<text x="800" y="136" text-anchor="middle" font-size="20" font-weight="700">Conferir e gerir</text>
+<text x="800" y="156" text-anchor="middle" font-size="20" font-weight="700">credencial profissional</text>
+<text x="800" y="177" text-anchor="middle" font-size="17">UC-02</text>
 <ellipse class="case" cx="360" cy="255" rx="155" ry="38"/>
-<text x="360" y="242" text-anchor="middle" font-size="12" font-weight="700">Descobrir e</text>
-<text x="360" y="257" text-anchor="middle" font-size="12" font-weight="700">solicitar vínculo</text>
-<text x="360" y="277" text-anchor="middle" font-size="11">UC-03.1</text>
+<text x="360" y="241" text-anchor="middle" font-size="20" font-weight="700">Descobrir e</text>
+<text x="360" y="261" text-anchor="middle" font-size="20" font-weight="700">solicitar vínculo</text>
+<text x="360" y="282" text-anchor="middle" font-size="17">UC-03.1</text>
 <ellipse class="case" cx="800" cy="255" rx="155" ry="38"/>
-<text x="800" y="242" text-anchor="middle" font-size="12" font-weight="700">Decidir solicitação</text>
-<text x="800" y="257" text-anchor="middle" font-size="12" font-weight="700">e gerir carteira</text>
-<text x="800" y="277" text-anchor="middle" font-size="11">UC-03.2</text>
+<text x="800" y="241" text-anchor="middle" font-size="20" font-weight="700">Decidir solicitação</text>
+<text x="800" y="261" text-anchor="middle" font-size="20" font-weight="700">e gerir carteira</text>
+<text x="800" y="282" text-anchor="middle" font-size="17">UC-03.2</text>
 <ellipse class="case" cx="360" cy="360" rx="155" ry="38"/>
-<text x="360" y="347" text-anchor="middle" font-size="12" font-weight="700">Assinar e</text>
-<text x="360" y="362" text-anchor="middle" font-size="12" font-weight="700">conciliar pagamento</text>
-<text x="360" y="382" text-anchor="middle" font-size="11">UC-04.1</text>
+<text x="360" y="346" text-anchor="middle" font-size="20" font-weight="700">Assinar e</text>
+<text x="360" y="366" text-anchor="middle" font-size="20" font-weight="700">conciliar pagamento</text>
+<text x="360" y="387" text-anchor="middle" font-size="17">UC-04.1</text>
 <ellipse class="case" cx="800" cy="360" rx="155" ry="38"/>
-<text x="800" y="347" text-anchor="middle" font-size="12" font-weight="700">Prescrever e</text>
-<text x="800" y="362" text-anchor="middle" font-size="12" font-weight="700">publicar treino</text>
-<text x="800" y="382" text-anchor="middle" font-size="11">UC-05.1</text>
+<text x="800" y="346" text-anchor="middle" font-size="20" font-weight="700">Prescrever e</text>
+<text x="800" y="366" text-anchor="middle" font-size="20" font-weight="700">publicar treino</text>
+<text x="800" y="387" text-anchor="middle" font-size="17">UC-05.1</text>
 <ellipse class="case" cx="360" cy="465" rx="155" ry="38"/>
-<text x="360" y="452" text-anchor="middle" font-size="12" font-weight="700">Executar treino</text>
-<text x="360" y="467" text-anchor="middle" font-size="12" font-weight="700">e enviar performance</text>
-<text x="360" y="487" text-anchor="middle" font-size="11">UC-05.2</text>
+<text x="360" y="451" text-anchor="middle" font-size="20" font-weight="700">Executar treino</text>
+<text x="360" y="471" text-anchor="middle" font-size="20" font-weight="700">e enviar performance</text>
+<text x="360" y="492" text-anchor="middle" font-size="17">UC-05.2</text>
 <ellipse class="case" cx="800" cy="465" rx="155" ry="38"/>
-<text x="800" y="452" text-anchor="middle" font-size="12" font-weight="700">Consultar retorno</text>
-<text x="800" y="467" text-anchor="middle" font-size="12" font-weight="700">e corrigir mídia</text>
-<text x="800" y="487" text-anchor="middle" font-size="11">UC-05.3</text>
+<text x="800" y="451" text-anchor="middle" font-size="20" font-weight="700">Consultar retorno</text>
+<text x="800" y="471" text-anchor="middle" font-size="20" font-weight="700">e corrigir mídia</text>
+<text x="800" y="492" text-anchor="middle" font-size="17">UC-05.3</text>
 <ellipse class="case" cx="360" cy="570" rx="155" ry="38"/>
-<text x="360" y="557" text-anchor="middle" font-size="12" font-weight="700">Mensagens</text>
-<text x="360" y="572" text-anchor="middle" font-size="12" font-weight="700">e notificações</text>
-<text x="360" y="592" text-anchor="middle" font-size="11">UC-06</text>
+<text x="360" y="556" text-anchor="middle" font-size="20" font-weight="700">Mensagens</text>
+<text x="360" y="576" text-anchor="middle" font-size="20" font-weight="700">e notificações</text>
+<text x="360" y="597" text-anchor="middle" font-size="17">UC-06</text>
 <ellipse class="case" cx="360" cy="675" rx="155" ry="38"/>
-<text x="360" y="662" text-anchor="middle" font-size="12" font-weight="700">Avaliar e</text>
-<text x="360" y="677" text-anchor="middle" font-size="12" font-weight="700">denunciar conteúdo</text>
-<text x="360" y="697" text-anchor="middle" font-size="11">UC-07.1</text>
+<text x="360" y="661" text-anchor="middle" font-size="20" font-weight="700">Avaliar e</text>
+<text x="360" y="681" text-anchor="middle" font-size="20" font-weight="700">denunciar conteúdo</text>
+<text x="360" y="702" text-anchor="middle" font-size="17">UC-07.1</text>
 <ellipse class="case" cx="800" cy="570" rx="155" ry="38"/>
-<text x="800" y="557" text-anchor="middle" font-size="12" font-weight="700">Responder</text>
-<text x="800" y="572" text-anchor="middle" font-size="12" font-weight="700">avaliação</text>
-<text x="800" y="592" text-anchor="middle" font-size="11">UC-07.2</text>
+<text x="800" y="556" text-anchor="middle" font-size="20" font-weight="700">Responder</text>
+<text x="800" y="576" text-anchor="middle" font-size="20" font-weight="700">avaliação</text>
+<text x="800" y="597" text-anchor="middle" font-size="17">UC-07.2</text>
 <ellipse class="case" cx="800" cy="675" rx="155" ry="38"/>
-<text x="800" y="662" text-anchor="middle" font-size="12" font-weight="700">Moderar</text>
-<text x="800" y="677" text-anchor="middle" font-size="12" font-weight="700">avaliação</text>
-<text x="800" y="697" text-anchor="middle" font-size="11">UC-07.3</text>
+<text x="800" y="661" text-anchor="middle" font-size="20" font-weight="700">Moderar</text>
+<text x="800" y="681" text-anchor="middle" font-size="20" font-weight="700">avaliação</text>
+<text x="800" y="702" text-anchor="middle" font-size="17">UC-07.3</text>
 <ellipse class="case" cx="360" cy="780" rx="155" ry="38"/>
-<text x="360" y="767" text-anchor="middle" font-size="12" font-weight="700">Agenda e</text>
-<text x="360" y="782" text-anchor="middle" font-size="12" font-weight="700">consultoria</text>
-<text x="360" y="802" text-anchor="middle" font-size="11">UC-08</text>
+<text x="360" y="766" text-anchor="middle" font-size="20" font-weight="700">Agenda e</text>
+<text x="360" y="786" text-anchor="middle" font-size="20" font-weight="700">consultoria</text>
+<text x="360" y="807" text-anchor="middle" font-size="17">UC-08</text>
 <ellipse class="case" cx="800" cy="780" rx="155" ry="38"/>
-<text x="800" y="767" text-anchor="middle" font-size="12" font-weight="700">Encerrar vínculo</text>
-<text x="800" y="782" text-anchor="middle" font-size="12" font-weight="700">e renovação</text>
-<text x="800" y="802" text-anchor="middle" font-size="11">UC-09</text>
+<text x="800" y="766" text-anchor="middle" font-size="20" font-weight="700">Encerrar vínculo</text>
+<text x="800" y="786" text-anchor="middle" font-size="20" font-weight="700">e renovação</text>
+<text x="800" y="807" text-anchor="middle" font-size="17">UC-09</text>
 <ellipse class="case" cx="360" cy="885" rx="155" ry="38"/>
-<text x="360" y="872" text-anchor="middle" font-size="12" font-weight="700">Consentir, exportar</text>
-<text x="360" y="887" text-anchor="middle" font-size="12" font-weight="700">e encerrar conta</text>
-<text x="360" y="907" text-anchor="middle" font-size="11">UC-10</text>
+<text x="360" y="871" text-anchor="middle" font-size="20" font-weight="700">Consentir, exportar</text>
+<text x="360" y="891" text-anchor="middle" font-size="20" font-weight="700">e encerrar conta</text>
+<text x="360" y="912" text-anchor="middle" font-size="17">UC-10</text>
 <ellipse class="case" cx="800" cy="885" rx="155" ry="38"/>
-<text x="800" y="872" text-anchor="middle" font-size="12" font-weight="700">Configurar</text>
-<text x="800" y="887" text-anchor="middle" font-size="12" font-weight="700">comissão/carência</text>
-<text x="800" y="907" text-anchor="middle" font-size="11">UC-04.2</text>
-<text x="170" y="995" font-size="12">Atores secundários dependem de configuração; testes HTTP não comprovam sandbox real.</text><text x="170" y="1016" font-size="11">Fonte: casos-de-uso.puml | API compartilhada entre web e aplicativo</text></svg>
+<text x="800" y="871" text-anchor="middle" font-size="20" font-weight="700">Configurar</text>
+<text x="800" y="891" text-anchor="middle" font-size="20" font-weight="700">comissão/carência</text>
+<text x="800" y="912" text-anchor="middle" font-size="17">UC-04.2</text>
+<text x="170" y="995" font-size="16">O administrador consulta o conselho manualmente. As integrações dependem de configuração.</text><text x="170" y="1016" font-size="15">Fonte: casos-de-uso.puml | API compartilhada entre web e aplicativo</text></svg>

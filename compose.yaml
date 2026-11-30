@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: linkatletas
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-linkatletas_dev}
     ports:
-      - "127.0.0.1:54329:5432"
+      - "127.0.0.1:${LINKATLETAS_DB_PORT:-54329}:5432"
     volumes:
       - linkatletas_data:/var/lib/postgresql/data
       - ./server/db/init-test.sql:/docker-entrypoint-initdb.d/01-test.sql:ro
@@ -18,8 +18,8 @@ services:
   mail:
     image: axllent/mailpit:v1.31.5
     ports:
-      - "127.0.0.1:1025:1025"
-      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:${LINKATLETAS_SMTP_PORT:-1025}:1025"
+      - "127.0.0.1:${LINKATLETAS_MAIL_UI_PORT:-8025}:8025"
     environment:
       MP_DATABASE: /data/mailpit.db
     volumes:
@@ -33,7 +33,7 @@ services:
     image: chrislusf/seaweedfs:4.48
     command: ["server", "-dir=/data", "-filer", "-s3", "-s3.config=/config/s3.json", "-ip.bind=0.0.0.0", "-master.volumeSizeLimitMB=1024"]
     ports:
-      - "127.0.0.1:8333:8333"
+      - "127.0.0.1:${LINKATLETAS_S3_PORT:-8333}:8333"
     volumes:
       - linkatletas_objects:/data
       - ./infra/s3.local.json:/config/s3.json:ro

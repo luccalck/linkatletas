@@ -33,7 +33,7 @@ Antes de liberar uma configuração nova, verificar conexão com TLS, negação 
 4. Publicar a versão e consultar os logs da Vercel.
 5. Conferir `/api/health`, login, persistência, permissões, envio de arquivos e processamento das tarefas.
 
-O [manual](manual.md) descreve os comandos locais. Evidências já coletadas estão no [registro de implantação](../evidencias/relatorios/implantacao-2026-10-26.md); elas comprovam aquela execução, não o estado contínuo dos provedores.
+O [manual](manual.md) descreve os comandos locais. As verificações públicas e de cabeçalhos/agendamento da candidata `d2c6b8f` (29/11/2026) constam no [relatório de testes](../evidencias/relatorio-testes.md) e em [`mvp.json`](../evidencias/execucoes/sprint-3-2026-11-29/mvp.json), complementando o [registro histórico de implantação de 26/10/2026](../evidencias/relatorios/implantacao-2026-10-26.md); cada evidência comprova a respectiva execução datada, não disponibilidade ilimitada dos provedores.
 
 ## Cuidados
 

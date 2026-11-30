@@ -1,33 +1,51 @@
-# Modelos atualizados da solução
+# Diagramas do LinkAtletas
 
-Revisado em 26/10/2026. Fontes editáveis abaixo refletem API/migrations cumulativas e a [ERS completa v2.6](../requisitos/ERS-LinkAtletas.pdf). Modelo conceitual de classes não equivale à declaração de classes ORM: o backend usa módulos e SQL explícito. O adaptador contém as classes reais `AsaasClient` e `AsaasError`, identificadas no modelo técnico.
+Modelos revisados em **29/11/2026** contra a candidata [`d2c6b8f`](https://github.com/luccalck/linkatletas/tree/d2c6b8ff47dbf564692e1763747132b5633bce3d), o [OpenAPI](../api/openapi.json) e o [esquema PostgreSQL exportado](../evidencias/api/database-schema.json).
 
-A pasta mantém uma representação técnica por modelo, com fonte editável e imagem. O DER é conferido contra o esquema exportado; as chamadas das sequências são conferidas contra o OpenAPI. Isso não substitui a revisão das regras de negócio ou uma consulta ao banco implantado.
-
-| Modelo | Fonte | Visualização |
+| Figura | Fonte editável | Exportações |
 |---|---|---|
-| Casos de uso UML | [PlantUML](casos-de-uso.puml) | [SVG vetorial](casos-de-uso.svg) |
-| Classes conceituais | [Mermaid](classes.mmd) | [PNG](classes.png) |
-| DER relacional | [Mermaid](der.mmd) | [PNG](der.png) / [SVG para ampliar](der.svg) |
-| Sequência contratação/financeiro | [Mermaid](sequencia-contratacao.mmd) | [PNG](sequencia-contratacao.png) |
-| Sequência treino/mídia/chat | [Mermaid](sequencia-treino.mmd) | [PNG](sequencia-treino.png) |
-| Sequência autenticação | [Mermaid](sequencia-autenticacao.mmd) | [PNG](sequencia-autenticacao.png) |
-| Sequência CREF manual | [Mermaid](sequencia-cref-manual.mmd) | [PNG](sequencia-cref-manual.png) |
-| Sequência recuperação de senha | [Mermaid](sequencia-recuperacao.mmd) | [PNG](sequencia-recuperacao.png) |
-| Sequência arquivo privado | [Mermaid](sequencia-upload-privado.mmd) | [PNG](sequencia-upload-privado.png) |
-| Atividade validação profissional | [Mermaid](atividade-cref.mmd) | [PNG](atividade-cref.png) |
-| Atividade acompanhamento esportivo | [Mermaid](atividade-acompanhamento.mmd) | [PNG](atividade-acompanhamento.png) |
+| Casos de uso UML | [PUML](casos-de-uso.puml) | [SVG](casos-de-uso.svg) · [PNG](casos-de-uso.png) |
+| Classes · visão para o capítulo 5 | [MMD](classes-resumo.mmd) | [SVG](classes-resumo.svg) · [PNG](classes-resumo.png) |
+| Classes · modelo conceitual completo | [MMD](classes.mmd) | [SVG](classes.svg) · [PNG](classes.png) |
+| DER · visão para o capítulo 5 | [MMD](der-resumo.mmd) | [SVG](der-resumo.svg) · [PNG](der-resumo.png) |
+| DER · modelo físico completo | [MMD](der.mmd) | [SVG](der.svg) · [PNG](der.png) |
+| Sequência · contratação e aceite | [MMD](sequencia-contratacao.mmd) | [SVG](sequencia-contratacao.svg) · [PNG](sequencia-contratacao.png) |
+| Sequência · treino e correção técnica | [MMD](sequencia-treino.mmd) | [SVG](sequencia-treino.svg) · [PNG](sequencia-treino.png) |
+| Sequência · cadastro, autenticação e sessão | [MMD](sequencia-autenticacao.mmd) | [SVG](sequencia-autenticacao.svg) · [PNG](sequencia-autenticacao.png) |
+| Sequência · conferência manual do CREF | [MMD](sequencia-cref-manual.mmd) | [SVG](sequencia-cref-manual.svg) · [PNG](sequencia-cref-manual.png) |
+| Sequência · recuperação de senha | [MMD](sequencia-recuperacao.mmd) | [SVG](sequencia-recuperacao.svg) · [PNG](sequencia-recuperacao.png) |
+| Sequência · upload e leitura privada | [MMD](sequencia-upload-privado.mmd) | [SVG](sequencia-upload-privado.svg) · [PNG](sequencia-upload-privado.png) |
+| Atividade · validação profissional | [MMD](atividade-cref.mmd) | [SVG](atividade-cref.svg) · [PNG](atividade-cref.png) |
+| Atividade · acompanhamento esportivo | [MMD](atividade-acompanhamento.mmd) | [SVG](atividade-acompanhamento.svg) · [PNG](atividade-acompanhamento.png) |
 
-![Casos de uso UML](casos-de-uso.svg)
+## Posição no capítulo 5 da ERS
 
-O SVG de casos de uso usa atores, elipses de casos, associações e limite de sistema em notação UML, com fonte PlantUML equivalente. Substitui a limitação declarada do fluxograma Mermaid histórico, sem reclassificar retroativamente o diagrama antigo como UML formal.
+| Páginas da ERS v3.1 | Figuras |
+|---|---|
+| 56–57 | Casos de uso e classes em visão resumida |
+| 58–63 | Contratação, treino, autenticação, CREF, recuperação de senha e upload privado |
+| 64–66 | Atividades de CREF e acompanhamento, seguidas pelo DER resumido |
 
-O DER resume as chaves e os principais atributos das tabelas do PostgreSQL, incluindo as sessões de upload e a fila de exclusão de mídia. O [dicionário completo](../banco/dicionario-dados.md) registra colunas, restrições e índices. O [snapshot](../evidencias/api/database-schema.json) e o [exportador](../../scripts/banco/export-schema.ts) permitem reproduzir a conferência. `pnpm docs:check` valida os atributos e relacionamentos do DER e as chamadas dos diagramas de sequência. A API resolve as referências polimórficas de mídia e notificação, autoriza o acesso e concilia referências de provedores. O servidor valida as chaves das métricas JSON com `metric_types`.
+Os 11 diagramas em PNG desta pasta estão incorporados diretamente na [ERS final (`v3.1`)](../requisitos/ERS-LinkAtletas.pdf), cada um com link clicável para a respectiva exportação SVG vetorial ampliável e para os modelos completos ([classes.svg](classes.svg) e [der.svg](der.svg)).
 
-O DER representa restrições físicas: por exemplo, um usuário pode ter zero ou um perfil no esquema relacional, enquanto o cadastro da aplicação cria ambos na mesma transação. O mínimo de um bloco por treino é validado pela aplicação; uma FK isolada não garante esse mínimo no banco. O modelo conceitual registra essas invariantes de domínio. Documento de verificação não tem unicidade global: várias submissões podem apontar para a mesma mídia autorizada.
+## Correspondência com a implementação
 
-Cardinalidades e regras: uma execução por ficha, uma avaliação por ciclo e uma assinatura por ciclo; contrato permite vários ciclos históricos e só um vigente por par via índice parcial. Documento de verificação é opcional; arquivo tem proprietário/finalidade/recurso. Saúde privada é opcional; consentimento tem chave por usuário/finalidade e histórico separado. Descrição de consultoria, mensagem, feedback, mídia e payload privado de execução são cifrados; não sugerir que o esquema inteiro ou campos públicos de reviews estão cifrados.
+- **Casos de uso.** Os três papéis humanos e os serviços externos são identificados separadamente. A consulta ao conselho é realizada pelo administrador. SMTP, armazenamento S3, Google Agenda e Asaas aparecem nas funções em que participam.
+- **Classes.** O modelo expressa conceitos, invariantes e vínculos do domínio. A implementação distribui essas responsabilidades em módulos e SQL explícito. `AsaasClient` e `AsaasError` são classes técnicas reais. O evento financeiro tem referência externa e o job guarda as tentativas. [Adaptador Asaas](../../server/services/asaas.ts)
+- **DER.** O modelo físico representa **37 entidades e 50 chaves estrangeiras** das 38 tabelas do esquema. A tabela restante, `schema_migrations`, registra a execução das migrações de forma isolada. A fila `privacy_media_cleanup` aparece no modelo físico. O recorte da ERS apresenta nove entidades. [Dicionário](../banco/dicionario-dados.md) · [Registro das migrações](../../server/db/README.md)
+- **Cardinalidades.** A restrição física permite zero ou um perfil por usuário e zero ou um registro de execução por treino. O cadastro cria conta, perfil e aceite dos Termos na mesma transação. A regra de pelo menos um bloco na ficha é aplicada pela API. Vínculos têm ciclos históricos e uma restrição parcial por par. As referências de mídia são resolvidas conforme a finalidade no serviço.
+- **Sequências.** O aceite de CREF registra decisão auditada. O aceite do vínculo muda seu estado para ativo e a liberação financeira depende do modo e da conciliação. Na recuperação de senha, o primeiro envio é tentado em segundo plano após o commit, com retentativa pelo agendador. As sequências indicam o comportamento previsto de serviços externos e o relatório registra quais ensaios foram executados. [Relatório de testes](../evidencias/relatorio-testes.md)
 
-## Formatos e atualização
+## Como atualizar e conferir
 
-As fontes `.mmd` e `.puml` são editáveis. PNG permite leitura direta, e SVG permite ampliar sem perder nitidez. Fonte e imagem devem ser atualizadas juntas. `pnpm docs:check` confere o DER contra o esquema exportado e as chamadas das sequências contra o OpenAPI; não consulta o banco implantado.
+- Gere o SVG de casos de uso com `pnpm exec tsx scripts/documentacao/generate-use-cases.ts`.
+- Gere os demais SVGs com Mermaid CLI **11.15.0**, usando [mermaid.json](mermaid.json). Exemplo na raiz do projeto.
+
+  ```powershell
+  mmdc -i docs/diagramas/der.mmd -o docs/diagramas/der.svg -c docs/diagramas/mermaid.json -b white -I der
+  ```
+
+- Rode `pnpm exec tsx scripts/documentacao/render-diagrams.ts` com Chromium do Playwright instalado. O script converte os SVGs em PNGs e atualiza o [manifesto de sincronização](manifesto.json).
+- Rode `pnpm docs:check`. A validação compara as chaves, os tipos e as cardinalidades do DER com o snapshot, verifica os métodos e caminhos das sequências no OpenAPI e confere os hashes de fontes e exportações.
+
+[Índice da documentação](../README.md)

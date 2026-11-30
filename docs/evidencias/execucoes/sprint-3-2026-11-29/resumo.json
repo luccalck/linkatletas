@@ -1,0 +1,124 @@
+{
+  "commit": "d2c6b8ff47dbf564692e1763747132b5633bce3d",
+  "ci": {
+    "run": 46274819651,
+    "attempt": 2,
+    "artifact": 15316037486,
+    "unit": {
+      "files": 33,
+      "passed": 207
+    },
+    "integration": {
+      "files": 17,
+      "passed": 316
+    },
+    "web": {
+      "cases": 34,
+      "passed": 102,
+      "chromium": 34,
+      "firefox": 34,
+      "webkit": 34,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0
+    }
+  },
+  "ciPreviousAttempt": {
+    "attempt": 1,
+    "artifact": 15315684348,
+    "webPassed": 101,
+    "webFailed": 1,
+    "project": "chromium",
+    "testFile": "tests/e2e/interface-api-actions.spec.ts"
+  },
+  "mobile": {
+    "files": 9,
+    "passed": 125,
+    "environment": "Ambiente controlado de testes React Native"
+  },
+  "androidHistorical": {
+    "testCommit": "b8f3f20648ed0c345eb065004a5d894b36e04915",
+    "apkSourceRun": "46173093759",
+    "apkSha256": "7e8aeca5b31de7c5907e0d93fb450a3cc768f7da2ea1f2fd463ecd920622b025",
+    "environment": "Android API 35 emulator with isolated real API/PostgreSQL",
+    "googleOAuthRealValidated": false,
+    "realDeviceValidated": false,
+    "externalBillingValidated": false
+  },
+  "accessibility": {
+    "axeSupplementalScans": {
+      "chromium": 6,
+      "firefox": 6,
+      "webkit": 6
+    },
+    "contrastHistorical": {
+      "measuredAt": "2026-11-28T13:34:41.290Z",
+      "pairs": 13,
+      "passed": 13
+    }
+  },
+  "tlsLocal": {
+    "date": "2026-11-29T15:12:32.189Z",
+    "localOnly": true,
+    "tlsProtocol": "TLSv1.3",
+    "healthStatus": 200,
+    "registrationStatus": 201,
+    "profileIdenticalAfterRestart": true,
+    "untrustedConnectionRefused": true
+  },
+  "backupLocal": {
+    "date": "2026-11-29T15:02:42.298Z",
+    "privateFieldRoundtrip": true,
+    "mediaRoundtrip": true,
+    "dumpPlaintextAbsent": true,
+    "privacyReplayVerified": true,
+    "privacyCleanupRetryVerified": true
+  },
+  "backupProductionWorkflow": 46280261025,
+  "loadLocal": {
+    "executedAt": "2026-11-29T18:08:10.121Z",
+    "transport": "HTTP real em loopback; Fastify + PostgreSQL, sem cache de resultados",
+    "dataset": {
+      "coaches": 500,
+      "athletes": 1,
+      "synthetic": true,
+      "seedHash": "fixture sem login público válido"
+    },
+    "requests": 200,
+    "concurrency": 10,
+    "statuses": {
+      "200": 200
+    },
+    "durationMs": 2423,
+    "requestsPerSecond": 82.54,
+    "latencyMs": {
+      "p50": 114.14,
+      "p95": 166.92,
+      "p99": 191.28,
+      "max": 200.14
+    },
+    "limits": "Uma instância local, 500 perfis fictícios, consulta sem paginação. Não valida dados reais, nuvem, autoescala ou multi-instância WS."
+  },
+  "mvpEvidence": "mvp.json",
+  "androidCandidate": {
+    "local": {
+      "run": 46293335857,
+      "artifact": 15323545364,
+      "filename": "LinkAtletas-local.apk",
+      "sha256": "1a84b6ce8d725a559cd22fe390bb8f308d210f90f56f2542a5158f5d3bb25e7c",
+      "environment": "Android API 35 emulator with isolated real API/PostgreSQL",
+      "passedSteps": 17
+    },
+    "cloud": {
+      "run": 46293338408,
+      "artifact": 15323152885,
+      "filename": "LinkAtletas.apk",
+      "sha256": "3fcc44b18801aa36c3a73b673d22fb1f723d1e4f506ec8c10bcc2d70c94f29a5",
+      "environment": "Emulador Android API 35; API publica da Vercel",
+      "installed": true,
+      "loginVisible": true,
+      "fullFlowValidated": false,
+      "realDeviceValidated": false
+    }
+  }
+}

@@ -28,7 +28,7 @@ A primeira tentativa da mesma CI aprovou os 523 testes Vitest e **101 de 102 exe
 
 ### Casos representativos e rastreabilidade
 
-IDs conferidos e sincronizados com a [ERS final (`v3.0`)](../requisitos/ERS-LinkAtletas.pdf) e a [matriz de rastreabilidade final](../requisitos/rastreabilidade.md). Use a coluna de código para a asserção completa e o [CSV](execucoes/sprint-3-2026-11-29/casos-executados.csv) para localizar o nome e resultado de cada execução.
+IDs conferidos e sincronizados com a [ERS final (`v3.1`)](../requisitos/ERS-LinkAtletas.pdf) e a [matriz de rastreabilidade final](../requisitos/rastreabilidade.md). Use a coluna de código para a asserção completa e o [CSV](execucoes/sprint-3-2026-11-29/casos-executados.csv) para localizar o nome e resultado de cada execução.
 
 | Requisito e caso | Pré-condição e ação | Resultado esperado | Resultado observado e evidência |
 |---|---|---|---|

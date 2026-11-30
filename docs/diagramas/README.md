@@ -18,15 +18,15 @@ Modelos revisados em **29/11/2026** contra a candidata [`d2c6b8f`](https://githu
 | Atividade · validação profissional | [MMD](atividade-cref.mmd) | [SVG](atividade-cref.svg) · [PNG](atividade-cref.png) |
 | Atividade · acompanhamento esportivo | [MMD](atividade-acompanhamento.mmd) | [SVG](atividade-acompanhamento.svg) · [PNG](atividade-acompanhamento.png) |
 
-## Como usar no capítulo 5 da ERS
+## Posição no capítulo 5 da ERS
 
-| Páginas da ERS v2.6 | Figuras |
+| Páginas da ERS v3.0 | Figuras |
 |---|---|
-| 49–50 | Casos de uso e classes em visão resumida |
-| 51–56 | Contratação, treino, autenticação, CREF, recuperação de senha e upload privado |
-| 57–59 | Atividades de CREF e acompanhamento, seguidas pelo DER resumido |
+| 56–57 | Casos de uso e classes em visão resumida |
+| 58–63 | Contratação, treino, autenticação, CREF, recuperação de senha e upload privado |
+| 64–66 | Atividades de CREF e acompanhamento, seguidas pelo DER resumido |
 
-Use SVG para ampliar e PNG para inserir em uma cópia editável do documento. Os recortes mantêm as relações do núcleo esportivo em tamanho de página. Os modelos completos ficam disponíveis para consulta técnica. A [ERS existente](../requisitos/ERS-LinkAtletas.pdf) é a base da conferência das posições e da revisão documental da Sprint 3.
+Os 11 diagramas em PNG desta pasta estão incorporados diretamente na [ERS final (`v3.0`)](../requisitos/ERS-LinkAtletas.pdf), cada um com link clicável para a respectiva exportação SVG vetorial ampliável e para os modelos completos ([classes.svg](classes.svg) e [der.svg](der.svg)).
 
 ## Correspondência com a implementação
 

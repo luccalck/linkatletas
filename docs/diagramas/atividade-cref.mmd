@@ -1,20 +1,24 @@
 ---
 config:
   flowchart:
-    rankSpacing: 23
+    rankSpacing: 20
 ---
 flowchart TD
-  A([Inicio]) --> B[Enviar CREF e evidencia]
-  B --> C{Entrada valida?}
+  A([Inicio]) --> B[Enviar CREF e comprovante opcional]
+  B --> C{Dados validos?}
   C -- Nao --> B
-  C -- Sim --> D[Submissao pendente]
-  D --> E[Administrador consulta fonte oficial]
-  E --> F{Conferencia suficiente?}
-  F -- Nao --> G[Manter pendente]
-  G --> E
+  C -- Sim --> D[Registrar submissao pendente]
+  D --> E[Administrador confere a fonte oficial manualmente]
+  E --> F{Conferencia conclusiva?}
+  F -- Nao --> D
   F -- Sim --> H{Registro regular?}
-  H -- Nao --> I[Rejeitar com motivo auditado]
+  H -- Nao --> I[Rejeitar com motivo e auditoria]
   H -- Sim --> J[Aprovar com validade e auditoria]
-  J --> K[Disponivel para descoberta enquanto elegivel]
-  I --> L([Fim da analise])
-  K --> L
+  J --> K[Perfil elegivel para descoberta]
+  K --> M{Validade ou situacao muda?}
+  M -- Vencimento --> N[Job expira a aprovacao]
+  M -- Suspensao ou revogacao --> O[Administrador registra motivo]
+  N --> P[Retirar elegibilidade]
+  O --> P
+  I --> L([Fim])
+  P --> L

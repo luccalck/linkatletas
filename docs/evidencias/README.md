@@ -6,7 +6,8 @@ O código que realiza os testes está em [tests](../../tests/README.md); esta pa
 
 | Conteúdo | Finalidade |
 |---|---|
-| [Relatório de testes](relatorio-testes.md) | Resultados da candidata da Sprint 3, casos, retestes e limites de interpretação. |
+| [Relatório de testes](relatorio-testes.md) | Resultados do código final, exemplos e evidências complementares da candidata. |
+| [Casos da versão final em CSV](casos-ci-final.csv) | Resultado individual dos 528 testes Vitest e das 102 execuções Web no commit final. |
 | [Execução de 29/11/2026](execucoes/sprint-3-2026-11-29/README.md) | Lista de casos por suíte, resultados preservados e procedência. |
 | [execucoes/server-2026-10-28](execucoes/server-2026-10-28/README.md) | Referência histórica de unidade/API, navegador, backup, TLS e produção. |
 | [nuvem](nuvem/README.md) | Verificações específicas de banco, S3, SMTP e agendador. |

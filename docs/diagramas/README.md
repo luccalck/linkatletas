@@ -20,13 +20,13 @@ Modelos revisados em **29/11/2026** contra a candidata [`d2c6b8f`](https://githu
 
 ## Posição no capítulo 5 da ERS
 
-| Páginas da ERS v3.1 | Figuras |
+| Páginas da ERS v3.2 | Figuras |
 |---|---|
 | 56–57 | Casos de uso e classes em visão resumida |
 | 58–63 | Contratação, treino, autenticação, CREF, recuperação de senha e upload privado |
 | 64–66 | Atividades de CREF e acompanhamento, seguidas pelo DER resumido |
 
-Os 11 diagramas em PNG desta pasta estão incorporados diretamente na [ERS final (`v3.1`)](../requisitos/ERS-LinkAtletas.pdf), cada um com link clicável para a respectiva exportação SVG vetorial ampliável e para os modelos completos ([classes.svg](classes.svg) e [der.svg](der.svg)).
+Os 11 diagramas em PNG desta pasta estão incorporados diretamente na [ERS final (`v3.2`)](../requisitos/ERS-LinkAtletas.pdf), com referências às exportações SVG. Os dois diagramas de atividade revisados e os modelos completos de classes e DER acompanham o PDF como anexos vetoriais.
 
 ## Correspondência com a implementação
 

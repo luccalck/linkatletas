@@ -10,13 +10,15 @@ Escolha o caminho conforme o que você vai fazer.
 
 ## Pacote da Sprint 3
 
-A tag [sprint3-entrega-final](https://github.com/luccalck/linkatletas/tree/sprint3-entrega-final/docs) fixa o pacote técnico no commit `3568ce3`. Use os links da tabela para navegar pelos arquivos da revisão que você abriu. As evidências registram o ambiente e a versão de cada execução. [CI do pacote](https://github.com/luccalck/linkatletas/actions/runs/46400909747) · [Contrato OpenAPI publicado](https://link-atletas.vercel.app/api/openapi.json)
+[Pasta da entrega](entregas/sprint-3/README.md) · [Mapa do repositório](entregas/sprint-3/MAPA-DO-REPOSITORIO.md)
+
+A tag [sprint3-entrega-final](https://github.com/luccalck/linkatletas/tree/sprint3-entrega-final/docs) fixa o pacote técnico no commit `3568ce3`. Os links da tabela incluem as revisões documentais preparadas para acompanhar o código da tag. As evidências registram o ambiente e a versão de cada execução. [CI do pacote](https://github.com/luccalck/linkatletas/actions/runs/46400909747) · [Contrato OpenAPI publicado](https://link-atletas.vercel.app/api/openapi.json)
 
 | Assunto | Documentos |
 | --- | --- |
-| Especificação de requisitos | [ERS final v3.1 em PDF](requisitos/ERS-LinkAtletas.pdf) · [Índice de requisitos](requisitos/README.md) |
+| Especificação de requisitos | [ERS final v3.2 em PDF](requisitos/ERS-LinkAtletas.pdf) · [Índice de requisitos](requisitos/README.md) |
 | Escopo e prioridades | [Backlog final](requisitos/backlog.md) · [Continuidade, limitações e evolução](operacao/continuidade.md) |
-| Rastreabilidade e unidades curriculares | [Matriz final](requisitos/rastreabilidade.md) |
+| Rastreabilidade e unidades curriculares | [Matriz final em Excel](requisitos/Matriz-de-Rastreabilidade-LinkAtletas.xlsx) · [Resumo em Markdown](requisitos/rastreabilidade.md) |
 | Arquitetura e fluxos | [Catálogo e fontes dos diagramas UML e DER](diagramas/README.md) |
 | Banco de dados | [Índice](banco/README.md) · [Dicionário de dados](banco/dicionario-dados.md) |
 | API própria | [Guia da API](api/README.md) · [Contrato OpenAPI](api/openapi.json) · [Swagger público](https://link-atletas.vercel.app/api/docs/) |

@@ -3,19 +3,19 @@
   "diagrams": [
     {
       "source": "atividade-acompanhamento.mmd",
-      "sourceSha256": "06eb813ceeb4b980b461404866cf01536aa6906ee95c84bc337195413c4edaf5",
+      "sourceSha256": "3a2047782d183ab61d009ed6396ef1222677f3dfb9862096e029cb4301cc4e1c",
       "svg": "atividade-acompanhamento.svg",
-      "svgSha256": "b7cf4a4801829170bdd34825208fdbfdeec3b15ff472afbb8986bbe3ef4b2875",
+      "svgSha256": "a9d1d9566a5ffd443205f47b1a90d1a18cbedcfeb23bf8e28c238496150de544",
       "png": "atividade-acompanhamento.png",
-      "pngSha256": "ebb33069ea6b9abbfc6f5a2ad85be7df3e8342b6fa1a893a7ef5d1f1f9e571f6"
+      "pngSha256": "45052bbd21051ac6bcfc38dbd7004fdd58d8fff30fc133532b4a45f544e2ff0d"
     },
     {
       "source": "atividade-cref.mmd",
-      "sourceSha256": "c492fae1f48e4031fb8c2a2f9817824a330ef95e88cedd8eb6c78da70799bf98",
+      "sourceSha256": "d52dff53b36df9227aa8323056e69febef218876df979fce0f30d2582bf0bfc1",
       "svg": "atividade-cref.svg",
-      "svgSha256": "c71254d2cc47107e31168d0c3225c5b008948ee67b1492e1e434f7543eacc039",
+      "svgSha256": "0c7b25412fba55d23bf830ec01f0177c1917f3670545170e6dcf294b5a043f5e",
       "png": "atividade-cref.png",
-      "pngSha256": "e4617135dac35354aa533a972ef48aeb14cac8aff0bdb6fe4bae83a6aba08008"
+      "pngSha256": "beb42661f31e0a181a8f26701a78de44f14475f511ddf6bc1ba4b5a617cdc59a"
     },
     {
       "source": "casos-de-uso.puml",

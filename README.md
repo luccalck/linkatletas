@@ -1,63 +1,49 @@
 # LinkAtletas
 
-O LinkAtletas conecta atletas a treinadores. A plataforma reúne a busca por profissionais, a contratação, as fichas de treino e o acompanhamento de resultados em um só lugar. Ela atende à demanda SAGA nº 12871, proposta pela **Ivi-it**, sobre a dificuldade de encontrar profissionais adequados e acompanhar treinos com informações espalhadas em planilhas e mensagens.
+O LinkAtletas ajuda atletas a encontrar treinadores compatíveis e acompanhar seus treinos. A plataforma organiza a busca, o vínculo com o treinador, as fichas e o registro da execução em um só lugar. O projeto atende à demanda SAGA nº 12871, proposta pela Ivi-it.
 
-Projeto Integrador Interdisciplinar II do curso de Análise e Desenvolvimento de Sistemas da Faculdade de Tecnologia SENAI Félix Guisard, em 2026.
+Projeto Integrador Interdisciplinar II de Análise e Desenvolvimento de Sistemas · Faculdade de Tecnologia SENAI Félix Guisard · 2026.
 
-[Abrir aplicação](https://link-atletas.vercel.app/) · [Swagger público](https://link-atletas.vercel.app/api/docs/) · [Índice da documentação](docs/README.md) · [Repositório](https://github.com/luccalck/linkatletas)
+[Abrir o site](https://link-atletas.vercel.app/) · [Explorar a API](https://link-atletas.vercel.app/api/docs/) · [Verificar conexão com o banco](https://link-atletas.vercel.app/api/health)
 
 ## Por onde começar
 
-| Objetivo | Caminho |
+| Se você quer | Abra |
 | --- | --- |
-| Demonstrar no congresso | [Aplicação Web](https://link-atletas.vercel.app/) · [Contas e roteiro de demonstração](docs/operacao/manual.md#6-roteiro-sugerido-de-demonstra%C3%A7%C3%A3o-local-10-etapas) · [Manual do APK Android](docs/operacao/manual-apk-local.md) |
-| Instalar e executar | [Instalação rápida](#executar-localmente) · [Manual completo](docs/operacao/manual.md) · [Guia do aplicativo](mobile/README.md) |
-| Avaliar a Sprint 3 | [Pacote versionado](https://github.com/luccalck/linkatletas/tree/sprint3-entrega-final/docs) · [ERS v3.1 em PDF](docs/requisitos/ERS-LinkAtletas.pdf) · [Relatório de testes](docs/evidencias/relatorio-testes.md) · [CI da revisão do pacote](https://github.com/luccalck/linkatletas/actions/runs/46400909747) |
+| Demonstrar o produto | [Aplicação Web](https://link-atletas.vercel.app/) e [roteiro com contas fictícias](docs/operacao/manual.md#6-roteiro-sugerido-de-demonstração-local-10-etapas). |
+| Executar o projeto | [Instalação rápida](#executar-localmente), [manual completo](docs/operacao/manual.md) e [guia do aplicativo](mobile/README.md). |
+| Avaliar a Sprint 3 | [Pasta da entrega](docs/entregas/sprint-3/README.md), [código final](https://github.com/luccalck/linkatletas/tree/sprint3-entrega-final), [ERS v3.2](docs/requisitos/ERS-LinkAtletas.pdf), [matriz em Excel](docs/requisitos/Matriz-de-Rastreabilidade-LinkAtletas.xlsx) e [relatório de testes](docs/evidencias/relatorio-testes.md). |
 
-A tag `sprint3-entrega-final` fixa o pacote técnico em `3568ce3`. O relatório identifica os cenários executados na candidata anterior `d2c6b8f`, incluindo os ensaios do APK. A CI vinculada à tag registrou **528 testes Vitest, 102 execuções Web e 125 testes do aplicativo**.
+O código final está fixado na tag [`sprint3-entrega-final`](https://github.com/luccalck/linkatletas/tree/sprint3-entrega-final), commit `3568ce3`. A ERS v3.2, a matriz em Excel e o relatório revisado acompanham o pacote documental da entrega.
 
 ## Escopo do MVP
 
-A Web responsiva e o aplicativo Android consomem a mesma API, que aplica as permissões e persiste os dados no PostgreSQL.
-
-| Perfil | Fluxos principais |
+| Perfil | Fluxo principal |
 | --- | --- |
-| Atleta | Criar conta, preencher preferências esportivas, encontrar treinadores, solicitar vínculo, executar treinos, registrar evolução, conversar e enviar mídia privada mediante consentimento. |
-| Treinador | Criar perfil profissional, solicitar análise do CREF, decidir vínculos, prescrever treinos, acompanhar execuções e enviar feedback. |
-| Administrador | Usar uma conta provisionada pela equipe para conferir o CREF manualmente, moderar avaliações e acompanhar rotinas administrativas. |
+| Atleta | Preenche o perfil, encontra um treinador, solicita vínculo, consulta fichas, registra a execução e pode enviar mídia privada com consentimento. |
+| Treinador | Solicita análise do CREF, decide pedidos de vínculo, publica treinos, acompanha execuções e fornece feedback. |
+| Administrador | Confere o CREF, registra a decisão no painel e modera avaliações. O acesso é provisionado pela equipe. |
 
-A área autenticada de Privacidade permite gerir consentimentos, exportar os próprios dados e solicitar encerramento de conta. Os resultados de acessibilidade descrevem o escopo ensaiado em navegadores e cenários selecionados. O APK local foi validado nos três perfis em emulador. O APK de nuvem teve a inicialização e a tela de login verificadas. [Política de Privacidade](https://link-atletas.vercel.app/privacidade) · [Evidências do MVP](docs/evidencias/execucoes/sprint-3-2026-11-29/mvp.json) · [Equivalência Web e Android](mobile/docs/equivalencia-web-mobile.md)
+A Web responsiva e o aplicativo Android usam a mesma API. O administrador confere o CREF manualmente no conselho profissional. A API registra a decisão e aplica a elegibilidade do treinador na busca. Pela área de privacidade, o usuário pode gerenciar consentimentos, solicitar exportação dos próprios dados e encerrar a conta conforme as regras do produto. [Política de Privacidade](https://link-atletas.vercel.app/privacidade) · [Equivalência Web e Android](mobile/docs/equivalencia-web-mobile.md)
 
-O modo financeiro acadêmico **não realiza cobranças nem repasses reais**. A apresentação usa contas e dados fictícios. Homologação comercial, publicação em lojas, testes em aparelhos físicos e atendimento de privacidade fora da conta ficam para eventual evolução. [Continuidade e limitações](docs/operacao/continuidade.md)
+Na demonstração, use dados fictícios. O modo acadêmico permite demonstrar o vínculo sem cobrança real. A homologação comercial do Asaas, o uso público do Google OAuth/Calendar e os ensaios em iOS e leitores de tela físicos fazem parte das limitações registradas. [Limitações e evolução](docs/operacao/continuidade.md)
 
 ## Arquitetura
 
-| Camada | Tecnologias e serviços |
+| Camada | Tecnologias e responsabilidade |
 | --- | --- |
-| Web | React, TypeScript e Vite |
-| API | Node.js 24, Fastify, Zod e OpenAPI 3.0.3 |
-| Aplicativo | React Native e Expo |
-| Desenvolvimento local | Docker Compose com PostgreSQL, SeaweedFS para S3 e Mailpit para captura de e-mails |
-| Infraestrutura publicada | Vercel para Web e API, Neon PostgreSQL, Tigris S3 privado, Brevo SMTP e cron-job.org para tarefas agendadas |
-| Verificação | Vitest, Playwright, axe e GitHub Actions |
+| [Web](src/README.md) | React, TypeScript e Vite para a interface responsiva. |
+| [API](docs/api/README.md) | Node.js 24, Fastify e Zod para rotas, validação e regras de negócio. OpenAPI descreve os contratos. |
+| [Aplicativo](mobile/README.md) | React Native e Expo para a interface nativa. |
+| [Dados](docs/banco/README.md) | PostgreSQL para dados relacionais e migrações versionadas. |
+| [Serviços publicados](docs/operacao/servicos-externos.md) | Vercel hospeda Web e API, Neon fornece PostgreSQL, Tigris armazena mídia privada, Brevo envia e-mails e cron-job.org dispara tarefas agendadas. |
+| [Ambiente local](docs/operacao/manual.md) | Docker Compose inicia PostgreSQL, SeaweedFS para armazenamento e Mailpit para capturar e-mails. |
 
-[Diagramas](docs/diagramas/README.md) · [Dicionário de dados](docs/banco/dicionario-dados.md) · [Serviços externos e ambientes](docs/operacao/servicos-externos.md)
-
-```text
-src/                 interface Web
-server/              API, persistência, migrações e tarefas
-shared/              contratos e regras compartilhados
-mobile/              aplicativo, testes e guias Android
-tests/               suítes unitárias, de integração e Web
-infra/               configuração de S3 e HTTPS locais
-scripts/             automação de banco, operação e verificação
-docs/                entregáveis, manuais e evidências
-.github/workflows/   CI, verificação do Android e rotinas de backup
-```
+A implementação fica em `src/`, `server/`, `mobile/` e `shared/`. As suítes ficam em `tests/` e `mobile/tests/`. A operação e a documentação ficam em `infra/`, `scripts/`, `.github/workflows/` e `docs/`.
 
 ## Executar localmente
 
-Use Node.js 24, pnpm 10.34.9 e Docker Compose v2 com o Docker em execução. No Windows, prefira um caminho curto para o clone.
+Instale **Git, Node.js 24, pnpm 10.34.9 e Docker com Compose v2**. Deixe o Docker em execução antes de iniciar. Os comandos abaixo usam PowerShell e começam em um clone novo da versão entregue.
 
 ```powershell
 git clone --branch sprint3-entrega-final https://github.com/luccalck/linkatletas.git
@@ -70,13 +56,13 @@ pnpm db:seed
 pnpm dev:all
 ```
 
-Em Bash, use `[ -f .env ] || cp .env.example .env` no passo que prepara o ambiente. A Web usa `http://localhost:5173`, o Swagger usa `http://localhost:3001/api/docs/` e o Mailpit usa `http://localhost:8025`. [Instalação completa e diagnóstico](docs/operacao/manual.md)
+Em Bash, substitua o comando que copia o arquivo de ambiente por `[ -f .env ] || cp .env.example .env`. Antes das migrações e do seed, confirme que `DATABASE_URL` aponta para o PostgreSQL local, especialmente ao reutilizar um `.env`. O seed popula a base local com contas fictícias para a demonstração.
 
-As contas fictícias criadas por `pnpm db:seed` servem ao banco local. Na nuvem, solicite à equipe as credenciais de demonstração pelo canal combinado. [Contas locais e administração](docs/operacao/manual.md#3-contas-fict%C3%ADcias-locais-e-administra%C3%A7%C3%A3o)
+Abra a [Web local](http://localhost:5173/), o [Swagger local](http://localhost:3001/api/docs/) ou o [Mailpit](http://localhost:8025/). O manual explica como acessar as contas de demonstração, resolver conflitos de portas e preparar o aplicativo. [Manual de instalação e diagnóstico](docs/operacao/manual.md) · [Manual do APK local](docs/operacao/manual-apk-local.md)
 
 ## Verificar o projeto
 
-Na raiz do clone, com os serviços de desenvolvimento ativos:
+Na raiz do clone, com os serviços locais em execução, confirme que `TEST_DATABASE_URL` aponta para um banco local com sufixo `_test`. Rode as suítes em sequência. O Playwright inicia sua própria Web e API nas portas de teste.
 
 ```powershell
 pnpm build
@@ -86,21 +72,25 @@ pnpm exec playwright install chromium firefox webkit
 pnpm test:e2e
 ```
 
-Use o banco local de testes indicado em `TEST_DATABASE_URL` e execute as suítes em sequência. O manual explica como preparar esse banco e resolver problemas de portas. [Comandos e pré-requisitos dos testes](docs/operacao/manual.md#4-comandos-de-verifica%C3%A7%C3%A3o-e-testes-automatizados)
-
-Para conferir o pacote móvel:
+Para verificar o aplicativo, execute a instalação e os testes no pacote móvel. O [guia móvel](mobile/README.md) descreve a configuração de ambiente e a geração dos bundles.
 
 ```powershell
 pnpm --dir mobile install --frozen-lockfile
 pnpm --dir mobile typecheck
 pnpm --dir mobile check
 pnpm --dir mobile test
-$env:EXPO_PUBLIC_API_URL = 'https://link-atletas.vercel.app/api'
-pnpm --dir mobile export
 ```
 
-O último comando gera os bundles Android e iOS. Para executar o aplicativo nativo e testar a conexão, siga os guias do aplicativo e do APK. [Guia móvel](mobile/README.md) · [Manual do APK](docs/operacao/manual-apk-local.md)
+| Evidência | Resultado registrado |
+| --- | --- |
+| [CI do código final](https://github.com/luccalck/linkatletas/actions/runs/46400909747) · `3568ce3` | 212 testes unitários, 316 de integração, 34 cenários Web em cada um de três navegadores e 125 testes do aplicativo. |
+| [Ensaio Android integrado](https://github.com/luccalck/linkatletas/actions/runs/46293335857) · candidata `d2c6b8f` | O APK local passou por 17 etapas em emulador, com os três perfis. |
+| [Ensaio do APK de nuvem](https://github.com/luccalck/linkatletas/actions/runs/46293338408) · candidata `d2c6b8f` | Instalação, inicialização e tela de login verificadas em emulador. |
+
+## Documentação complementar
+
+[Índice da documentação](docs/README.md) · [Diagramas UML e DER](docs/diagramas/README.md) · [Contrato OpenAPI](docs/api/openapi.json) · [Backlog final](docs/requisitos/backlog.md) · [Resumo da matriz curricular](docs/requisitos/rastreabilidade.md)
 
 ## Equipe
 
-João Gabriel Floriano Olimpio, Miguel Oliveira de Almeida, Lucas Souza Silva, Davi Marcondes Paes de Souza, João Pedro Fonseca Alves de Carvalho e Lucca Castilho Costa. Orientação do professor Wesley Fioreze. [Matriz de integração curricular](docs/requisitos/rastreabilidade.md)
+João Gabriel Floriano Olimpio, Miguel Oliveira de Almeida, Lucas Souza Silva, Davi Marcondes Paes de Souza, João Pedro Fonseca Alves de Carvalho e Lucca Castilho Costa. Orientação do professor Wesley Fioreze.

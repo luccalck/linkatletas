@@ -1,4 +1,35 @@
-# Relatório de testes do LinkAtletas
+# Relatório de testes da Sprint 3 — LinkAtletas
+
+**Versão entregue** · tag `sprint3-entrega-final`, commit `3568ce3` · **Execução de 30/11/2026 aprovada.** [Código testado](https://github.com/luccalck/linkatletas/tree/sprint3-entrega-final) · [Execução no GitHub Actions](https://github.com/luccalck/linkatletas/actions/runs/46400909747)
+
+## Resultados do código final
+
+| Teste | Resultado | O que foi verificado |
+| --- | --- | --- |
+| Unitário | **212 de 212** | Regras e componentes individuais, como validação de dados e interpretação dos contratos da API. |
+| Integração da API | **316 de 316** | A API com PostgreSQL e serviços de teste, incluindo permissões por perfil, CREF manual, vínculo entre atleta e treinador, treino e persistência. |
+| Ponta a ponta na Web | **34 de 34 em cada navegador** | Ações reais na interface e cenários com respostas controladas. Foram 34 cenários repetidos em Chromium, Firefox e WebKit, totalizando **102 execuções**. |
+| Aplicativo | **125 de 125** | Telas, navegação por perfil e comunicação com a API em testes automatizados, com dependências controladas conforme o caso. |
+
+Unitários e integração somam **528 testes no Vitest**. O GitHub Actions usa a contagem do Vitest para essas duas linhas e registra Web e aplicativo em etapas próprias.
+
+## Exemplos do que passou
+
+| Caso | Ação testada | Resultado esperado | Resultado observado |
+| --- | --- | --- | --- |
+| Cadastro inválido · integração | Tentar criar administrador pelo cadastro público e enviar senha fraca. | As tentativas são recusadas. | O teste confirmou as duas recusas. |
+| CREF · integração | Enviar comprovação fictícia, aprovar como administrador e tentar aprovar usando o perfil de atleta. | Gravar a decisão administrativa na auditoria e recusar a ação do atleta. | A aprovação foi gravada com auditoria e o perfil de atleta foi impedido de aprovar. A consulta ao conselho é manual. |
+| Treino · Web e integração | Cadastrar, aprovar, criar vínculo, publicar ficha e registrar execução. Em um teste de integração, recriar a aplicação. | A execução deve estar disponível depois da gravação e continuar disponível após recriar a aplicação. | A jornada passou nos três navegadores. A integração confirmou que sessão, vínculo, ficha e execução permaneceram disponíveis. |
+
+Para localizar esses resultados, abra a [planilha de casos da versão final](casos-ci-final.csv) e filtre a coluna **Caso** por `senha fraca`, `aprovação administrativa`, `atleta aprovar CREF`, `execução persistida` ou `recriar a aplicação`. Cada linha identifica o arquivo do teste, a suíte, o ambiente e o resultado. São **630 linhas**, correspondentes aos 528 testes Vitest e às 102 execuções Web. A contagem do aplicativo aparece na etapa **Native application checks and bundles** do [GitHub Actions](https://github.com/luccalck/linkatletas/actions/runs/46400909747).
+
+## Evidências complementares e alcance
+
+- **Android.** A candidata `d2c6b8f` passou por 17 etapas em emulador com o APK local, cobrindo atleta, treinador e administrador. O APK configurado para a nuvem foi conferido até a tela de login. [Ensaio integrado](https://github.com/luccalck/linkatletas/actions/runs/46293335857) · [Ensaio de inicialização](https://github.com/luccalck/linkatletas/actions/runs/46293338408)
+- **Persistência e operação.** Os ensaios complementares da candidata incluem gravação e leitura após reinício, carga em base isolada e restauração de backup. O resumo registra o ambiente e as condições da medição. [Resumo das evidências](https://github.com/luccalck/linkatletas/blob/sprint3-entrega-final/docs/evidencias/execucoes/sprint-3-2026-11-29/resumo.json)
+- **Histórico e limites.** Os 523 testes Vitest registrados no relatório de 29/11 pertencem à candidata `d2c6b8f`. Os 528 acima pertencem à entrega `3568ce3`. A auditoria da candidata registra uma falha Web na primeira tentativa, a aprovação na segunda e o ajuste na espera do teste. OAuth real, cobrança externa, leitores de tela em aparelhos físicos e homologação integral no iOS ficaram fora do ensaio. [Relatório detalhado da candidata](#sprint-3--versão-candidata)
+
+---
 
 ## Sprint 3 — versão candidata
 

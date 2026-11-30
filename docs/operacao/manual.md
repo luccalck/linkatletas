@@ -1,6 +1,6 @@
 # Manual de instalação, execução, implantação e demonstração — LinkAtletas
 
-**Fechamento da Sprint 3:** 30/11/2026 · **Candidata executável validada:** [`d2c6b8f`](https://github.com/luccalck/linkatletas/tree/d2c6b8ff47dbf564692e1763747132b5633bce3d) · **Produção pública:** [link-atletas.vercel.app](https://link-atletas.vercel.app/).
+**Fechamento da Sprint 3:** 30/11/2026 · **Base das evidências históricas:** [`d2c6b8f`](https://github.com/luccalck/linkatletas/tree/d2c6b8ff47dbf564692e1763747132b5633bce3d) · **Produção pública:** [link-atletas.vercel.app](https://link-atletas.vercel.app/).
 
 Este manual descreve passo a passo como instalar, configurar, executar, verificar e demonstrar o LinkAtletas localmente a partir de um clone limpo do zero, além de consolidar os procedimentos de execução móvel, operação em nuvem e backup/restauração.
 
@@ -23,7 +23,19 @@ Este manual descreve passo a passo como instalar, configurar, executar, verifica
 
 ### 1.2 Passo a passo em clone limpo
 
-Na raiz do repositório clonado (no Windows, prefira um diretório de caminho curto, como `C:\dev\linkatletas`, para evitar o limite legado de `260` caracteres em pacotes aninhados de `node_modules`), execute na ordem abaixo.
+Clone a partir de um diretório de trabalho. No Windows, prefira um caminho curto, como `C:\dev`.
+
+```text
+git clone --branch sprint3-entrega-final https://github.com/luccalck/linkatletas.git linkatletas
+cd linkatletas
+git rev-parse HEAD
+```
+
+Compare o SHA com o [pacote versionado](../README.md#pacote-da-sprint-3). A tag é o ponto de reprodução da entrega. Para desenvolver em outra revisão, faça a troca de branch explicitamente.
+
+Se já houver outra instância local, dê um nome exclusivo ao projeto Compose (`COMPOSE_PROJECT_NAME`) e defina portas livres. Use `LINKATLETAS_DB_PORT`, `LINKATLETAS_SMTP_PORT`, `LINKATLETAS_MAIL_UI_PORT` e `LINKATLETAS_S3_PORT` para os serviços Docker. Nas variáveis do processo, ajuste `DATABASE_URL`, `TEST_DATABASE_URL`, `SMTP_PORT` e `S3_ENDPOINT` para essas mesmas portas. Ajuste também `API_PORT`, `VITE_PORT` e `APP_ORIGIN` se Web ou API já estiverem em uso. Mantenha a origem Web e as URLs da demonstração coerentes com as portas escolhidas. Declarações na sessão têm precedência sobre o `.env`.
+
+Na raiz do clone, execute a sequência correspondente ao seu terminal.
 
 **No Windows (PowerShell):**
 
@@ -102,7 +114,7 @@ Após executar `pnpm db:seed`, ficam disponíveis localmente os três perfis já
 | `pnpm build` | `typecheck` completo + empacotamento de produção do frontend Vite (`dist/`) | Dependências instaladas |
 | `pnpm docs:check` | Integridade de todos os links relativos Markdown, contrato OpenAPI, diagramas e FKs do DER | Dependências instaladas + Git |
 | `pnpm api:export` | Regera deterministicamente `docs/api/openapi.json` a partir das rotas registradas | Dependências instaladas |
-| `pnpm test` | Suíte Vitest completa (`523` casos unitários e de integração em `linkatletas_test`) | `docker compose up -d --wait` |
+| `pnpm test` | Suíte Vitest unitária e de integração em `linkatletas_test`. Consulte o total associado ao SHA no relatório de CI | `docker compose up -d --wait` |
 | `pnpm test:e2e` | Suíte Playwright (`34` cenários × Chromium, Firefox e WebKit = `102` execuções + `axe` WCAG 2.2 AA) | Containers ativos + browsers instalados (`pnpm exec playwright install chromium firefox webkit`) |
 | `pnpm test:load` | Ensaio reproduzível de carga do matchmaking (`500` treinadores, `200` chamadas concorrentes) | Containers ativos ([resultado de referência: `p95 = 166,92 ms`](../evidencias/execucoes/sprint-3-2026-11-29/resumo.json)) |
 | `pnpm test:backup` | Ensaio automatizado de backup cifrado, detecção de adulteração e restauração isolada | Containers ativos |
@@ -190,20 +202,34 @@ pnpm dev:all
 
 ### 7.1 Ensaio local com proxy HTTPS (Caddy TLS 1.3) e backup/restore local
 
-Para validar localmente a pilha containerizada de produção com `TLS 1.3` em *loopback* (`https://localhost:8443`) e a rotina local de backup cifrado sem expor portas externas:
+Para validar a pilha containerizada de produção em loopback, use o arquivo de configuração gerado para esse ensaio. O endpoint local é `https://localhost:8443`.
 
 ```powershell
 pnpm production:init
 docker compose --env-file .env.production.local -f compose.production.yaml up -d --build --wait
 pnpm test:tls
-pnpm test:smoke
-pnpm exec tsx scripts/banco/backup.ts revisao-local
-pnpm test:backup
 ```
 
-- [`init-production.ts`](../../scripts/operacao/init-production.ts) gera `.env.production.local` e `.s3-production.local` (ignorados pelo Git) sem sobrescrever segredos existentes.
-- [`restore.ts`](../../scripts/banco/restore.ts) exige destino dentro de `BACKUP_ROOT` (`tmp/backups`), banco vazio terminado em `_test` e bucket vazio, validando chave e checksums antes de restaurar:
-  `pnpm exec tsx scripts/banco/restore.ts <diretorio-backup> <banco_vazio_test> <bucket_vazio>`
+`pnpm test:smoke` executa o mesmo verificador TLS. Use uma das duas entradas como evidência.
+
+**Backup da pilha de desenvolvimento.** Suba `compose.yaml` com o banco e o S3 locais e execute `pnpm test:backup`. Esse ensaio usa dados fictícios. Os utilitários manuais apontam por padrão para o container `linkatletas-db-1` e o S3 em `127.0.0.1:8333`. Ao usar um projeto Compose alternativo, configure `BACKUP_DB_CONTAINER` e o endpoint S3 correspondente.
+
+**Ensaio de backup da pilha TLS.** Rode em uma pilha local descartável. O verificador insere uma mídia fictícia e para e reinicia o serviço `app` durante a cópia. Aponte explicitamente para a rede privada e para o banco dessa pilha.
+
+```powershell
+$env:BACKUP_DOCKER_NETWORK = 'linkatletas-production_default'
+$env:BACKUP_DOCKER_ENV_FILE = '.env.production.local'
+$env:BACKUP_DB_CONTAINER = 'linkatletas-production-db-1'
+node --env-file=.env.production.local --import tsx scripts/verificacao/verify-private-backup.ts
+```
+
+Use uma sessão PowerShell dedicada para manter as variáveis do ensaio isoladas. O arquivo de ambiente fornece o bucket, as credenciais e a chave do ensaio. O verificador cria o banco e o bucket sintéticos de restauração e comprova os destinos no resultado.
+
+**Restauração manual em ambiente isolado.** Em [`restore.ts`](../../scripts/banco/restore.ts), a **origem** é o diretório da cópia dentro de `BACKUP_ROOT` (por padrão, `tmp/backups`). Os **destinos** são um banco vazio com sufixo `_test` e um bucket vazio. Antes de chamar o utilitário, identifique explicitamente o banco, o armazenamento e a chave do ambiente do ensaio.
+
+```text
+pnpm exec tsx scripts/banco/restore.ts <diretorio-da-copia> <banco_vazio_test> <bucket_vazio>
+```
 
 ### 7.2 Implantação e operação em nuvem (Vercel + Neon + Tigris + Brevo + `cron-job.org`)
 

@@ -21,6 +21,6 @@ A pasta reúne os arquivos para submissão e os links para os demais entregávei
 | 11 | Backlog final | [Concluídos, retirados e futuros](../../requisitos/backlog.md) |
 | 12 | Limitações e propostas de evolução | [Registro de continuidade](../../operacao/continuidade.md) |
 | 13 | Apresentação da Mostra | [Slides em PDF](arquivos/LinkAtletas-Mostra.pdf) · [PowerPoint](arquivos/LinkAtletas-Mostra.pptx) · [Pitch narrado](arquivos/LinkAtletas-Pitch.mp4) · [Contingência](arquivos/LinkAtletas-Contingencia.mp4) · [Roteiro](../../mostra/roteiro.md) |
-| 14 | Evidências de participação individual | [Relatórios individuais](../../evidencias/participacao/README.md) · [Relatório ampliado de Lucca](../../evidencias/participacao/evidencias-individuais-lucca-castilho-costa.pdf) · [Relatório ampliado de Miguel](../../evidencias/participacao/miguel-oliveira-de-almeida.pdf) |
+| 14 | Evidências de participação individual | [Índice dos seis relatórios individuais](../../evidencias/participacao/README.md) |
 
 A demonstração usa dados fictícios e funciona no modo financeiro acadêmico. Cada integrante deve conferir seu material antes do envio individual. O ensaio conjunto e a conferência da bancada fazem parte da preparação da Mostra.

@@ -3,6 +3,9 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
+  build: {
+    rollupOptions: { input: ['index.html', 'inicio/index.html'] },
+  },
   server: {
     host: '127.0.0.1',
     port: Number(process.env.VITE_PORT || 5173),

@@ -147,6 +147,7 @@ export function CookiePreferencesManager({
                 Google Fonts e integração Google Agenda/Meet) ficam desativados
                 por padrão até sua escolha granular. Consulte a{' '}
                 <Link
+                  reloadDocument
                   className="live-link"
                   to="/privacidade#cookies-e-preferencias"
                 >

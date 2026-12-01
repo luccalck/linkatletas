@@ -207,6 +207,7 @@ test('auditoria WCAG 2.2 AA e navegacao por teclado em todas as rotas de visitan
     ]) {
       await page.setViewportSize({ width: 1440, height: 1000 })
       await page.goto(publicRoute)
+      if (publicRoute === '/') await page.waitForURL('**/inicio/index.html')
       await auditAxe(page, `${publicRoute} (desktop)`)
       await page.setViewportSize({ width: 390, height: 844 })
       await auditAxe(page, `${publicRoute} (mobile)`)

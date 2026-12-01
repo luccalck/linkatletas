@@ -51,6 +51,9 @@ importers:
       fastify:
         specifier: 5.12.8
         version: 5.12.8
+      gsap:
+        specifier: 3.12.7
+        version: 3.12.7
       lucide-react:
         specifier: 1.82.0
         version: 1.82.0(@types/react@19.3.0)(react@19.3.1)
@@ -860,6 +863,9 @@ packages:
   glob@14.0.6:
     resolution: {integrity: sha512-OwXjVP2svY5EyLY75Vek96C8qK43gqrt4xsZ+qSILdnaEiJPXkd62mcfUSNx/TQErQRdu5uM5kF67sfONragKw==}
     engines: {node: 18 || 20 || >=22}
+
+  gsap@3.12.7:
+    resolution: {integrity: sha512-V4GsyVamhmKefvcAKaoy0h6si0xX7ogwBoBSs2CTJwt7luW0oZzC0LhdkyuKV8PJAXr7Yaj8pMjCKD4GJ+eEMg==}
 
   http-errors@2.0.1:
     resolution: {integrity: sha512-4FbRdAX+bSdmo4AUFuS0WNiPz8NgFt+r8ThgNWmlrjQjt1Q7ZR9+zTlce2859x4KSXrwIsaeTqDoKQmtP8pLmQ==}
@@ -2269,6 +2275,8 @@ snapshots:
       minimatch: 11.0.9
       minipass: 7.1.3
       path-scurry: 3.0.0
+
+  gsap@3.12.7: {}
 
   http-errors@2.0.1:
     dependencies:

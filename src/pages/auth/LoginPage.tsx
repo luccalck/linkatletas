@@ -60,7 +60,7 @@ export function LoginPage() {
       <a className="skip-link" href="#main-content">
         Pular para o conteúdo principal
       </a>
-      <div className="login-page">
+      <div className="login-page login-page--miguel">
         <aside
           className="login-brand-panel"
           aria-label="Apresentação institucional"
@@ -236,7 +236,7 @@ export function LoginPage() {
               </div>
             )}
             <button
-              className="button button--dark button--large login-submit"
+              className="button button--accent button--large login-submit"
               disabled={loading}
             >
               {loading

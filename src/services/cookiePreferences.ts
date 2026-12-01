@@ -4,6 +4,8 @@ export const COOKIE_PREFERENCES_KEY = 'la_cookie_preferences'
 export const COOKIE_PREFERENCES_EVENT = 'la-cookie-preferences'
 const GOOGLE_FONTS_HREF =
   'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap'
+const LANDING_FONTS_HREF =
+  'https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,75..125,200..900;1,75..125,200..900&family=Familjen+Grotesk:ital,wght@0,400..700;1,400..700&family=JetBrains+Mono:wght@400;500;600;700&family=Poppins:wght@700;800&display=swap'
 
 export interface CookiePreference {
   version: string
@@ -89,7 +91,7 @@ export function applyCookiePreferences(preference = readCookiePreferences()) {
       if (!existingFont) {
         const link = document.createElement('link')
         link.rel = 'stylesheet'
-        link.href = GOOGLE_FONTS_HREF
+        link.href = document.body?.id === 'inicio' ? LANDING_FONTS_HREF : GOOGLE_FONTS_HREF
         link.setAttribute('data-la-optional', 'google-fonts')
         document.head.appendChild(link)
       }

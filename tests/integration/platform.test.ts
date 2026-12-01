@@ -5,7 +5,7 @@ import { migrate } from '../../server/db/migrate.js'
 import { buildApp } from '../../server/app.js'
 import { drainMailDeliveries } from '../../server/services/mail.js'
 import { expireVerifications } from '../../server/modules/accounts/verification.js'
-import { GetObjectCommand } from '@aws-sdk/client-s3'
+import { GetObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3'
 import { mediaBucket, mediaStorage } from '../../server/modules/media/routes.js'
 import { PRIVACY_POLICY_DOCUMENT } from '../../shared/legal.js'
 
@@ -732,6 +732,12 @@ describe.sequential('Plataforma, SMTP e S3 reais locais', () => {
     })
   })
   it('exclusão reautentica, anonimiza e invalida a conta', async () => {
+    const uploadResponse = await upload(athlete, png, 'encerramento.png')
+    expect(uploadResponse.statusCode, uploadResponse.body).toBe(201)
+    const uploaded = uploadResponse.json().media.id
+    const { object_key: key } = (
+      await pool.query('SELECT object_key FROM media WHERE id=$1', [uploaded])
+    ).rows[0]
     await pool.query(
       "INSERT INTO reviews(contract_id,athlete_id,coach_id,rating,body,reply) VALUES($1,$2,$3,5,'Experiência privada anterior','Resposta profissional anterior')",
       [contractId, athlete.user.id, coach.user.id],
@@ -743,11 +749,21 @@ describe.sequential('Plataforma, SMTP e S3 reais locais', () => {
         })
       ).statusCode,
     ).toBe(401)
+    expect((await call(coach, 'GET', `/media/${uploaded}/content`)).statusCode).toBe(200)
     const response = await call(athlete, 'POST', '/privacy/delete', {
       password: 'SenhaTeste123!',
     })
     expect(response.statusCode, response.body).toBe(200)
     expect((await call(athlete, 'GET', '/auth/session')).json().user).toBeNull()
+    expect((await call(coach, 'GET', `/media/${uploaded}/content`)).statusCode).toBe(404)
+    const storage = mediaStorage()
+    try {
+      await expect(
+        storage.send(new HeadObjectCommand({ Bucket: mediaBucket(), Key: key })),
+      ).rejects.toMatchObject({ $metadata: { httpStatusCode: 404 } })
+    } finally {
+      storage.destroy()
+    }
     expect(
       (
         await call(null, 'POST', '/auth/native/login', {

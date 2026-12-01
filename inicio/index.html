@@ -62,13 +62,13 @@
       </nav>
 
       <!-- Menu Mobile -->
-      <div class="mobile-nav" id="mobile-nav" hidden>
+      <nav class="mobile-nav" id="mobile-nav" aria-label="Navegação móvel" hidden>
         <a href="#modalidades">Modalidades</a>
         <a href="#jornada">Como funciona</a>
         <a href="#treinadores">Para treinadores</a>
         <a href="#perguntas">Perguntas</a>
         <a class="btn-accent" href="/login">Encontrar treinador</a>
-      </div>
+      </nav>
 
       <!-- Título principal do Hero -->
       <div class="hero-bottom-row">
@@ -125,7 +125,7 @@
       <div class="sport-strip" id="sport-strip">
         <!-- Painel 1: Corrida (Foto) -->
         <div class="sport-panel sport-photo gs-panel" data-active="true" data-panel-index="0">
-          <img src="/inicio/assets/images/mode-corrida.jpg" alt="Atleta largando em bloco de partida em pista de atletismo" width="1600" height="1067" />
+          <img src="/inicio/assets/images/mode-corrida.jpg" alt="Atleta largando em bloco de partida em pista de atletismo" width="1600" height="1067" loading="lazy" decoding="async" />
           <button type="button" class="sport-trigger" aria-expanded="true" aria-controls="sport-panel-0" aria-label="Corrida">
             <span>Corrida</span>
           </button>
@@ -161,7 +161,7 @@
 
         <!-- Painel 3: Força (Foto) -->
         <div class="sport-panel sport-photo gs-panel" data-active="false" data-panel-index="2">
-          <img src="/inicio/assets/images/mode-forca.jpg" alt="Atleta em treino de força com anilhas em academia escura" width="1400" height="2099" />
+          <img src="/inicio/assets/images/mode-forca.jpg" alt="Atleta em treino de força com anilhas em academia escura" width="1400" height="2099" loading="lazy" decoding="async" />
           <button type="button" class="sport-trigger" aria-expanded="false" aria-controls="sport-panel-2" aria-label="Força">
             <span>Força</span>
           </button>
@@ -177,7 +177,7 @@
 
         <!-- Painel 4: Novos caminhos / Ciclismo (Foto) -->
         <div class="sport-panel sport-photo gs-panel" data-active="false" data-panel-index="3">
-          <img src="/inicio/assets/images/mode-ciclismo.jpg" alt="Ciclistas de estrada em percurso costeiro aberto" width="1400" height="933" />
+          <img src="/inicio/assets/images/mode-ciclismo.jpg" alt="Ciclistas de estrada em percurso costeiro aberto" width="1400" height="933" loading="lazy" decoding="async" />
           <button type="button" class="sport-trigger" aria-expanded="false" aria-controls="sport-panel-3" aria-label="Novos caminhos">
             <span>Novos caminhos</span>
           </button>
@@ -223,11 +223,13 @@
                 src="/inicio/assets/images/journey-track.jpg"
                 alt="Atletas correndo em pista sob iluminação dramática"
                 draggable="false"
+                loading="lazy"
+                decoding="async"
               />
               <div class="scroll-expand__scrim" id="scroll-expand-scrim"></div>
 
               <!-- Conteúdo revelado quando expande totalmente -->
-              <div class="scroll-expand__overlay" id="scroll-expand-overlay">
+              <div class="scroll-expand__overlay" id="scroll-expand-overlay" inert>
                 <h2 class="scroll-expand__expanded-title">Encontre aqui o seu treinador</h2>
                 <p class="scroll-expand__expanded-sub">
                   Nossa especialidade é direcionar os melhores treinadores próximos a você para uma consulta direta
@@ -373,7 +375,7 @@
       <div class="scroll-stack container" id="insights-stack">
         <div class="scroll-stack__inner">
           <article class="scroll-stack-card insight-card">
-            <a href="#recursos" class="insight-card__link" data-open-match>
+            <a href="/login?cadastro=1&amp;perfil=atleta" class="insight-card__link" data-open-match>
               <header class="insight-card__head">
                 <h3 class="insight-card__title">
                   <span class="insight-card__bold">O match certo</span>
@@ -387,7 +389,7 @@
           </article>
 
           <article class="scroll-stack-card insight-card">
-            <a href="#recursos" class="insight-card__link" data-open-match>
+            <a href="#faq-cref" class="insight-card__link">
               <header class="insight-card__head">
                 <h3 class="insight-card__title">
                   <span class="insight-card__bold">CREF conferido</span>
@@ -401,7 +403,7 @@
           </article>
 
           <article class="scroll-stack-card insight-card">
-            <a href="#recursos" class="insight-card__link" data-open-match>
+            <a href="#faq-acompanhamento" class="insight-card__link">
               <header class="insight-card__head">
                 <h3 class="insight-card__title">
                   <span class="insight-card__bold">Treino, vídeo e feedback</span>
@@ -415,11 +417,11 @@
           </article>
 
           <article class="scroll-stack-card insight-card">
-            <a href="#recursos" class="insight-card__link" data-open-match>
+            <a href="/privacidade" class="insight-card__link">
               <header class="insight-card__head">
                 <h3 class="insight-card__title">
                   <span class="insight-card__bold">Seus dados</span>
-                  <span class="insight-card__thin">cifrados e sob o seu consentimento</span>
+                  <span class="insight-card__thin">com controles de privacidade</span>
                 </h3>
               </header>
               <div class="insight-card__media">
@@ -464,7 +466,7 @@
             </div>
           </details>
 
-          <details class="faq-item gs-faq">
+          <details class="faq-item gs-faq" id="faq-cref">
             <summary class="faq-summary">
               <span class="faq-question">Como os profissionais são verificados?</span>
               <span class="faq-icon" aria-hidden="true"></span>
@@ -484,7 +486,7 @@
             </div>
           </details>
 
-          <details class="faq-item gs-faq">
+          <details class="faq-item gs-faq" id="faq-acompanhamento">
             <summary class="faq-summary">
               <span class="faq-question">Como funciona o acompanhamento?</span>
               <span class="faq-icon" aria-hidden="true"></span>
@@ -605,7 +607,7 @@
           <a href="/privacidade">Política de Privacidade</a>
           <a href="/termos">Termos de Serviço</a>
           <button type="button" class="footer-link-btn" id="configurar-cookies">Preferências de cookies</button>
-          <a href="#perguntas">Verificação CREF</a>
+          <a href="#faq-cref">Verificação CREF</a>
           <a href="/login">Entrar</a>
         </div>
         <p class="footer-signature">Movimento em comum.</p>

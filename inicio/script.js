@@ -123,7 +123,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
         const inn = smoothstep(0.68, 1, p);
         overlay.style.opacity = `${inn}`;
         overlay.style.transform = `translate3d(0, ${18 * (1 - inn)}px, 0)`;
-        overlay.style.pointerEvents = inn > 0.5 ? 'auto' : 'none';
+        overlay.inert = inn <= 0.5;
       }
     };
 
@@ -207,7 +207,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
   function initScrollStack(root, options = {}) {
     const inner = root?.querySelector('.scroll-stack__inner');
     const end = root?.querySelector('.scroll-stack__end');
-    if (!root || !inner || !end) return;
+    if (reduceMotion || !root || !inner || !end) return;
 
     const settings = {
       itemDistance: 100,
@@ -263,7 +263,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
       slot.className = 'scroll-stack__slot';
       slot.style.top = `calc(${toLength(settings.stackPosition)} + ${index * settings.itemStackDistance}px)`;
       slot.style.marginBottom = `${(total - 1 - index) * settings.itemStackDistance}px`;
-      slot.style.zIndex = String(index + 1);
+      slot.style.setProperty('--scroll-stack-order', String(index + 1));
       inner.insertBefore(slot, card);
       slot.appendChild(card);
     });
@@ -1148,15 +1148,21 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
   const mobileNav = document.getElementById('mobile-nav');
 
   if (burger && mobileNav) {
+    const mobileViewport = window.matchMedia('(max-width: 768px)');
     const closeMenu = () => {
       burger.setAttribute('aria-expanded', 'false');
       mobileNav.hidden = true;
     };
 
-    burger.addEventListener('click', () => {
+    mobileViewport.addEventListener('change', ({ matches }) => {
+      if (!matches) closeMenu();
+    });
+
+    burger.addEventListener('click', (event) => {
       const expanded = burger.getAttribute('aria-expanded') === 'true';
       burger.setAttribute('aria-expanded', String(!expanded));
       mobileNav.hidden = expanded;
+      if (!expanded && event.detail === 0) mobileNav.querySelector('a')?.focus();
     });
 
     mobileNav.querySelectorAll('a, button').forEach((item) => {
@@ -1223,11 +1229,16 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
       const inner = item.querySelector('.faq-answer__inner');
       const g = gsap;
       item.classList.toggle('is-open', open);
-      if (!answer || !g || reduceMotion || !animate) {
+      if (!answer || !inner || !g || reduceMotion) {
         item.open = open;
         return;
       }
       g.killTweensOf([answer, inner]);
+      if (!animate) {
+        item.open = open;
+        g.set([answer, inner], { clearProps: 'height,opacity,transform' });
+        return;
+      }
       if (open) {
         item.open = true;
         g.fromTo(answer, { height: 0 }, {
@@ -1264,6 +1275,15 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
         setOpen(item, willOpen);
       });
     });
+
+    const openLinkedQuestion = () => {
+      const question = location.hash.slice(1);
+      if (!question || !faqItems.some((item) => item.id === question)) return;
+      faqItems.forEach((item) => setOpen(item, item.id === question, false));
+    };
+
+    openLinkedQuestion();
+    window.addEventListener('hashchange', openLinkedQuestion);
   }
 
   /* =========================================================
@@ -1286,6 +1306,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
     trigger.addEventListener('click', (e) => {
       if (trigger.tagName === 'A') e.preventDefault();
       if (!modal) return;
+      matchForm?.reset();
       const presetSport = trigger.dataset.sport;
       if (presetSport && matchSport) {
         matchSport.value = presetSport;
@@ -1296,6 +1317,10 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
   });
 
   closeModalBtn?.addEventListener('click', () => modal?.close());
+
+  matchForm?.addEventListener('change', () => {
+    if (matchResult) matchResult.hidden = true;
+  });
 
   modal?.addEventListener('click', (e) => {
     if (e.target === modal) modal.close();

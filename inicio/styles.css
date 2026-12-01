@@ -1257,6 +1257,11 @@ ul {
 
 .scroll-stack__slot {
   position: sticky;
+  z-index: var(--scroll-stack-order);
+}
+
+.scroll-stack__slot:has(:focus-visible) {
+  z-index: 10;
 }
 
 .scroll-stack-card {
@@ -2366,6 +2371,15 @@ ul {
   .giant-marquee__track,
   .beacon-pulse {
     animation: none;
+  }
+
+  .scroll-stack__inner {
+    display: grid;
+    gap: 24px;
+  }
+
+  .scroll-stack__end {
+    display: none;
   }
 }
 

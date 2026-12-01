@@ -75,7 +75,7 @@ export const CREF_VERIFICATION_GUIDE = {
   ],
 } as const
 
-const privacyPolicyVersion = '2026-11-28'
+const privacyPolicyVersion = '2026-12-01'
 
 export const PRIVACY_POLICY_SUMMARY = {
   version: privacyPolicyVersion,
@@ -86,7 +86,7 @@ export const PRIVACY_POLICY_SUMMARY = {
 
 export const PRIVACY_POLICY_DOCUMENT: LegalDocument = {
   version: privacyPolicyVersion,
-  updatedAt: '28/11/2026',
+  updatedAt: '01/12/2026',
   title: 'Política de Privacidade e Proteção de Dados (LGPD)',
   summary:
     'Como o projeto acadêmico LinkAtletas coleta, usa, protege, compartilha e elimina dados pessoais.',
@@ -158,7 +158,8 @@ export const PRIVACY_POLICY_DOCUMENT: LegalDocument = {
         'Revogação de saúde: apaga imediatamente o registro cifrado em private_health.',
         'Na revogação de performance, a plataforma interrompe novos acessos aos arquivos, elimina os comentários associados e agenda a remoção dos objetos e das partes temporárias do armazenamento privado.',
         'Sessões e tokens: sessões expiram em 12 horas; links de recuperação de senha valem por 30 minutos (uso único) e são expurgados após expiração; uploads incompletos expiram em 1 hora.',
-        'O encerramento exige a senha atual. Se houver assinatura pendente de conciliação, a conta continua ativa e o titular pode repetir a solicitação após a regularização. Quando o pedido é aceito, a sessão termina e a conclusão é registrada após a limpeza dos arquivos privados.',
+        'Na web, entre na sua área de atleta ou treinador, abra Privacidade e selecione Excluir conta. Informe sua senha atual, confirme que entende o encerramento permanente e selecione Confirmar exclusão. Você pode cancelar até enviar a confirmação.',
+        'Se houver assinatura ainda não encerrada ou conciliada, a conta continua ativa. Regularize a assinatura antes de repetir o pedido. Ao aceitar a exclusão, a plataforma encerra todas as sessões, invalida os links de recuperação, apaga os dados privados de saúde e anonimiza a conta e o perfil. A confirmação na tela de login indica que a conta foi encerrada. A remoção dos arquivos privados pode continuar em segundo plano.',
         'Backups cifrados: snapshots diários cifrados (AES-256-GCM) têm retenção automática de 7 dias no bucket dedicado de recuperação; caso uma restauração operacional seja necessária, pedidos de exclusão posteriores ao snapshot devem ser reaplicados antes da reabertura.',
       ],
     },

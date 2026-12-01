@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { ArrowLeft, ShieldCheck, FileText } from 'lucide-react'
 import { Logo } from '../../components/Logo'
 import { useAuth, homeFor } from '../../context/AuthContext'
@@ -16,13 +16,19 @@ import { openCookiePreferencesDialog } from '../../services/cookiePreferences'
 
 export function LegalPage({ kind }: { kind: 'privacy' | 'terms' }) {
   const { user } = useAuth()
+  const { hash } = useLocation()
   const doc =
     kind === 'privacy' ? PRIVACY_POLICY_DOCUMENT : TERMS_OF_SERVICE_DOCUMENT
 
   useEffect(() => {
     document.title = `${doc.title} — LinkAtletas`
-    if (!window.location.hash) window.scrollTo(0, 0)
-  }, [doc.title])
+    if (!hash) window.scrollTo(0, 0)
+    else {
+      const target = document.getElementById(hash.slice(1))
+      target?.focus({ preventScroll: true })
+      target?.scrollIntoView()
+    }
+  }, [doc.title, hash])
 
   return (
     <div className="legal-page">
@@ -92,9 +98,11 @@ export function LegalPage({ kind }: { kind: 'privacy' | 'terms' }) {
             <section
               key={section.id}
               id={section.id}
+              tabIndex={-1}
+              aria-labelledby={section.id + '-heading'}
               className="live-panel legal-section"
             >
-              <h2>{section.title}</h2>
+              <h2 id={section.id + '-heading'}>{section.title}</h2>
               {section.paragraphs.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}

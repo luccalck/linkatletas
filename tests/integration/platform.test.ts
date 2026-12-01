@@ -5,7 +5,7 @@ import { migrate } from '../../server/db/migrate.js'
 import { buildApp } from '../../server/app.js'
 import { drainMailDeliveries } from '../../server/services/mail.js'
 import { expireVerifications } from '../../server/modules/accounts/verification.js'
-import { GetObjectCommand } from '@aws-sdk/client-s3'
+import { GetObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3'
 import { mediaBucket, mediaStorage } from '../../server/modules/media/routes.js'
 import { PRIVACY_POLICY_DOCUMENT } from '../../shared/legal.js'
 
@@ -158,6 +158,7 @@ describe.sequential('Plataforma, SMTP e S3 reais locais', () => {
     bytes = png,
     name = 'performance.png',
     mime = 'image/png',
+    url = `/api/media?purpose=performance&resourceId=${workoutId}`,
   ) => {
     const boundary = 'linkatletas-platform-boundary'
     const payload = Buffer.concat([
@@ -169,7 +170,7 @@ describe.sequential('Plataforma, SMTP e S3 reais locais', () => {
     ])
     return app.inject({
       method: 'POST',
-      url: `/api/media?purpose=performance&resourceId=${workoutId}`,
+      url,
       headers: {
         origin,
         authorization: `Bearer ${actor.token}`,
@@ -703,10 +704,32 @@ describe.sequential('Plataforma, SMTP e S3 reais locais', () => {
         version: '2026-11-27',
       }),
     ])
+    const uploadResponse = await upload(
+      coachTerms,
+      png,
+      'encerramento.png',
+      'image/png',
+      '/api/media?purpose=verification&resourceId=' + coachTerms.user.id,
+    )
+    expect(uploadResponse.statusCode, uploadResponse.body).toBe(201)
+    const uploaded = uploadResponse.json().media.id
+    const { object_key: key } = (
+      await pool.query('SELECT object_key FROM media WHERE id=$1', [uploaded])
+    ).rows[0]
+    expect((await call(admin, 'GET', `/media/${uploaded}/content`)).statusCode).toBe(200)
     const deleted = await call(coachTerms, 'POST', '/privacy/delete', {
       password: 'SenhaTeste123!',
     })
     expect(deleted.statusCode).toBe(200)
+    expect((await call(admin, 'GET', `/media/${uploaded}/content`)).statusCode).toBe(404)
+    const storage = mediaStorage()
+    try {
+      await expect(
+        storage.send(new HeadObjectCommand({ Bucket: mediaBucket(), Key: key })),
+      ).rejects.toMatchObject({ $metadata: { httpStatusCode: 404 } })
+    } finally {
+      storage.destroy()
+    }
     const cleanedProfile = (
       await pool.query(
         'SELECT price,budget,qualification,verification_expires_at FROM profiles WHERE user_id=$1',

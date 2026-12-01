@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRemote } from '../../hooks/useRemote'
 import { useAuth } from '../../context/AuthContext'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { message } from '../../utils/errors'
 import { api, json } from '../../services/api'
 import { PageTitle } from '../../components/ui/PageTitle'
@@ -29,14 +29,47 @@ export function PrivacyPage() {
     policy: { version: string; text: string; retention: string }
   }>('/privacy/policy')
   const consent = useRemote<{ consents: Consent[] }>('/privacy/consents')
-  const { refresh } = useAuth()
-  const navigate = useNavigate()
+  const { closeAccountSession } = useAuth()
+  const [deletionOpen, setDeletionOpen] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [deletionError, setDeletionError] = useState('')
+  const deletionTrigger = useRef<HTMLButtonElement | null>(null)
+  const passwordField = useRef<HTMLInputElement | null>(null)
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [confirmed, setConfirmed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  useEffect(() => {
+    if (deletionOpen) passwordField.current?.focus()
+  }, [deletionOpen])
+
+  function cancelDeletion() {
+    setDeletionOpen(false)
+    setPassword('')
+    setShowPassword(false)
+    setConfirmed(false)
+    setDeletionError('')
+    deletionTrigger.current?.focus()
+  }
+
+  async function deleteAccount(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (busy || deleting || !confirmed) return
+    setDeleting(true)
+    setDeletionError('')
+    try {
+      await api('/privacy/delete', json('POST', { password }))
+      closeAccountSession()
+    } catch (error) {
+      setPassword('')
+      setShowPassword(false)
+      setDeletionError(message(error))
+    } finally {
+      setDeleting(false)
+    }
+  }
   async function perform(action: () => Promise<unknown>) {
     setBusy(true)
     setError('')
@@ -110,7 +143,7 @@ export function PrivacyPage() {
                   <label className="exp-consent" key={purpose}>
                     <input
                       type="checkbox"
-                      disabled={busy}
+                      disabled={busy || deleting}
                       aria-describedby={hintId}
                       checked={
                         consentDraft[purpose] ?? current?.granted ?? false
@@ -162,65 +195,111 @@ export function PrivacyPage() {
           <button
             type="button"
             className="button button--outline"
-            disabled={busy}
+            disabled={busy || deleting}
             onClick={() => void perform(exportData)}
           >
             <Download size={17} /> Exportar meus dados
           </button>
         </section>
-        <form
-          className="live-panel live-form exp-danger"
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (!confirmed) return
-            void perform(async () => {
-              await api('/privacy/delete', json('POST', { password }))
-              await refresh()
-              navigate('/login', { replace: true })
-            })
-          }}
+        <section
+          className="live-panel live-stack exp-danger"
+          aria-labelledby="account-deletion-title"
+          id="excluir-conta"
         >
-          <h3>Encerrar e solicitar exclusão da conta</h3>
+          <h3 id="account-deletion-title">Encerramento da conta</h3>
           <p>
-            Sua sessão será encerrada quando o pedido for aceito. A limpeza dos arquivos continua em segundo plano.
-            Se houver uma cobrança em conciliação, refaça o pedido depois da regularização.
+            Ao excluir a conta, todas as suas sessões são encerradas. A remoção
+            dos arquivos privados pode continuar em segundo plano. Assinaturas
+            que ainda não foram encerradas ou conciliadas impedem a exclusão.
           </p>
-          <label>
-            Confirme sua senha
-            <div className="password-field">
+          <div className="live-actions">
+            <button
+              ref={deletionTrigger}
+              type="button"
+              className="button button--outline"
+              aria-expanded={deletionOpen}
+              aria-controls="account-deletion-form"
+              disabled={deleting}
+              onClick={() => {
+                if (deletionOpen) cancelDeletion()
+                else setDeletionOpen(true)
+              }}
+            >
+              <Trash2 size={16} aria-hidden="true" /> Excluir conta
+            </button>
+            <Link className="live-link" to="/privacidade#direitos-e-retencao">
+              O que acontece com meus dados?
+            </Link>
+          </div>
+          <form
+            id="account-deletion-form"
+            className={deletionOpen ? 'live-form' : undefined}
+            hidden={!deletionOpen}
+            onSubmit={deleteAccount}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && !deleting) cancelDeletion()
+            }}
+          >
+            <div>
+              <label htmlFor="account-deletion-password">Confirme sua senha</label>
+              <div className="password-field">
+                <input
+                  id="account-deletion-password"
+                  ref={passwordField}
+                  name="password"
+                  required
+                  minLength={8}
+                  maxLength={128}
+                  disabled={deleting}
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(event) => {
+                    setPassword(event.target.value)
+                    setDeletionError('')
+                  }}
+                />
+                <button
+                  type="button"
+                  disabled={deleting}
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                >
+                  {showPassword ? <EyeOff /> : <Eye />}
+                </button>
+              </div>
+            </div>
+            <label className="exp-consent">
               <input
+                type="checkbox"
+                checked={confirmed}
+                disabled={deleting}
+                onChange={(event) => setConfirmed(event.target.checked)}
                 required
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="current-password"
-                aria-invalid={Boolean(error) || undefined}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
               />
+              <span>Entendo que esta ação encerra minha conta permanentemente.</span>
+            </label>
+            <Notice error={deletionError} focusResult />
+            <div className="live-actions">
               <button
                 type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                className="button button--outline"
+                disabled={deleting}
+                onClick={cancelDeletion}
               >
-                {showPassword ? <EyeOff /> : <Eye />}
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                className="button button--dark"
+                disabled={busy || deleting || !confirmed || password.length < 8}
+              >
+                {deleting ? 'Encerrando conta...' : 'Confirmar exclusão'}
               </button>
             </div>
-          </label>
-          <label className="exp-consent">
-            <input
-              type="checkbox"
-              checked={confirmed}
-              onChange={(e) => setConfirmed(e.target.checked)}
-              required
-            />
-            <span>Entendo que esta ação encerra minha conta.</span>
-          </label>
-          <button
-            className="button button--outline"
-            disabled={busy || !confirmed}
-          >
-            <Trash2 size={16} /> Encerrar minha conta
-          </button>
-        </form>
+            {deleting && <p role="status">Aguarde a confirmação do servidor.</p>}
+          </form>
+        </section>
       </div>
     </>
   )

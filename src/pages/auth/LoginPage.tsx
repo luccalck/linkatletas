@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { CookiePreferencesManager } from '../../components/privacy/CookiePreferences'
 import { openCookiePreferencesDialog } from '../../services/cookiePreferences'
+import { Notice } from '../../components/ui/Feedback'
 
 export function LoginPage() {
   const [params] = useSearchParams()
@@ -103,6 +104,12 @@ export function LoginPage() {
           <div className="login-mobile-logo">
             <Logo />
           </div>
+          {auth.accountClosed && (
+            <Notice
+              success="Sua conta foi encerrada. A remoção dos arquivos privados pode continuar em segundo plano."
+              focusResult
+            />
+          )}
           <form onSubmit={submit} className="login-form">
             <span className="login-form__icon" aria-hidden="true">
               <UserRound />

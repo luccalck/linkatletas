@@ -4,11 +4,11 @@ As fichas registram as contribuições identificadas e as evidências correspond
 
 | Integrante | Material |
 | --- | --- |
-| Davi Marcondes Paes de Souza | [Ficha](davi-marcondes-paes-de-souza.pdf) |
-| João Gabriel Floriano Olimpio | [Ficha](joao-gabriel-floriano-olimpio.pdf) |
-| João Pedro Fonseca Alves de Carvalho | [Ficha](joao-pedro-fonseca-alves-de-carvalho.pdf) |
-| Lucca Castilho Costa | [Ficha](lucca-castilho-costa.pdf) · [Relatório individual ampliado](evidencias-individuais-lucca-castilho-costa.pdf) |
-| Lucas Souza Silva | [Ficha](lucas-souza-silva.pdf) |
-| Miguel Oliveira de Almeida | [Ficha](miguel-oliveira-de-almeida.pdf) |
+| Davi Marcondes Paes de Souza | (davi-marcondes-paes-de-souza.pdf) |
+| João Gabriel Floriano Olimpio | (joao-gabriel-floriano-olimpio.pdf) |
+| João Pedro Fonseca Alves de Carvalho | (joao-pedro-fonseca-alves-de-carvalho.pdf) |
+| Lucca Castilho Costa | (lucca-castilho-costa.pdf) · [Relatório individual ampliado](evidencias-individuais-lucca-castilho-costa.pdf) |
+| Lucas Souza Silva | (lucas-souza-silva.pdf) |
+| Miguel Oliveira de Almeida | (miguel-oliveira-de-almeida.pdf) |
 
 [Voltar à entrega da Sprint 3](../../entregas/sprint-3/README.md)

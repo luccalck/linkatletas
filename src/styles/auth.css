@@ -38,3 +38,36 @@
 .login-hint { display: block; color: var(--muted); font-size: 12px; line-height: 1.55; margin-bottom: 12px; }
 .login-terms { margin: 8px 0 14px; padding: 14px 0 !important; font-weight: 500 !important; }
 .login-privacy { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; margin-top: 8px; }
+
+.login-page--miguel {
+  align-items: center;
+  gap: clamp(22px, 6vw, 80px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+  padding: clamp(30px, 6vw, 80px);
+  background: linear-gradient(105deg, rgb(6 12 10 / 86%), rgb(6 12 10 / 56%)),
+    var(--ink) url('../assets/login-miguel.jpg') center / cover no-repeat;
+}
+.login-page--miguel .login-brand-panel {
+  min-height: unset;
+  min-width: 0;
+  gap: 32px;
+  padding: 0;
+  background: transparent;
+}
+.login-page--miguel .login-brand-heading { text-transform: uppercase; }
+.login-page--miguel .login-form-panel {
+  display: block;
+  min-width: 0;
+  padding: clamp(22px, 4vw, 44px);
+  border: 1px solid #dfe5e1;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 35%);
+}
+.login-page--miguel .login-form { width: 100%; }
+.login-page--miguel .back-link { position: static; display: inline-flex; margin-bottom: 20px; }
+@media (max-width: 760px) {
+  .login-page--miguel { display: block; padding: 16px; }
+  .login-page--miguel .login-brand-panel { display: none; }
+  .login-page--miguel .login-form-panel { margin-inline: auto; max-width: 440px; }
+}

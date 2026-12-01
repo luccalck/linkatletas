@@ -47,6 +47,7 @@ export async function startServer(app: FastifyInstance, options: { listen?: bool
         }
       },
     })
+    app.get('/', async (_request, reply) => reply.sendFile('inicio/index.html'))
   }
   if (options.listen === false) {
     await app.ready()

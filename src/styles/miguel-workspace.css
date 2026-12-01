@@ -1,0 +1,82 @@
+.miguel-shell .sidebar,
+.miguel-shell .app-header {
+  background: #181818;
+  color: #eef4f0;
+  border-color: #414440;
+}
+
+.miguel-shell .sidebar__nav {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.miguel-shell .nav-item {
+  border-radius: 6px;
+}
+
+.miguel-shell .app-header__kicker {
+  color: var(--lime);
+}
+
+.miguel-shell .app-header :is(a, button):focus-visible {
+  outline-color: var(--lime);
+}
+
+.miguel-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  border: 1px solid #666a64;
+  border-radius: 999px;
+  padding: 5px 6px 5px 12px;
+}
+
+.miguel-user .live-header-name {
+  color: #eef4f0;
+}
+
+.miguel-user .live-avatar {
+  background: #34453b;
+  color: #fff;
+}
+
+.miguel-shell--dashboard {
+  background: #232323 url('../assets/sport-doodles.svg') repeat;
+  background-size: 320px;
+}
+
+.miguel-shell--dashboard .live-hero {
+  background: linear-gradient(135deg, #1b392b, #13251d);
+  border-radius: 24px;
+}
+
+.miguel-shell--dashboard .live-panel {
+  background: #1d2621;
+  color: #eef4f0;
+  border-color: #56685e;
+  border-radius: 22px;
+}
+
+.miguel-shell--dashboard .live-panel :is(p, .live-muted, .live-stat-grid span),
+.miguel-shell--dashboard .live-stat-grid span {
+  color: #c4d1c9;
+}
+
+.miguel-shell--dashboard .live-panel a {
+  color: var(--lime);
+}
+
+.miguel-shell--dashboard .live-panel .live-row {
+  border-color: #56685e;
+}
+
+.miguel-shell--dashboard .live-panel .live-empty {
+  background: #151b17;
+  border-color: #56685e;
+  color: #c4d1c9;
+}
+
+@media (max-width: 640px) {
+  .miguel-user { padding: 3px; }
+}

@@ -88,6 +88,10 @@ test('visitante navega pelo site e chega ao cadastro de treinador com o perfil c
   ]) {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(route)
+    if (route === '/') {
+      await expect(page).toHaveURL(/\/$/)
+      await expect(page.getByRole('heading', { level: 1, name: /Seu ritmo/ })).toBeVisible()
+    }
     await expect(
       page.locator('main').getByRole('heading').first(),
     ).toBeVisible()
@@ -101,15 +105,12 @@ test('visitante navega pelo site e chega ao cadastro de treinador com o perfil c
       .toBe(true)
   }
   await page.goto('/')
-  const question = page.getByRole('button', {
-    name: /Preciso ser atleta profissional/,
-  })
-  const before = await question.getAttribute('aria-expanded')
+  await page.getByRole('button', { name: 'Recusar opcionais' }).click()
+  const faq = page.locator('details').filter({ hasText: /Preciso ser atleta profissional/ })
+  const question = faq.locator('summary')
+  const before = await faq.evaluate((item: HTMLDetailsElement) => item.open)
   await question.click()
-  await expect(question).toHaveAttribute(
-    'aria-expanded',
-    before === 'true' ? 'false' : 'true',
-  )
+  await expect.poll(() => faq.evaluate((item: HTMLDetailsElement) => item.open)).toBe(!before)
   await page
     .getByRole('link', { name: 'Perguntas frequentes', exact: true })
     .click()
@@ -117,9 +118,7 @@ test('visitante navega pelo site e chega ao cadastro de treinador com o perfil c
   await page
     .getByRole('link', { name: 'Quero treinar atletas', exact: true })
     .click()
-  await page
-    .getByRole('button', { name: 'Criar cadastro', exact: true })
-    .click()
+  await expect(page.getByRole('button', { name: 'Sou treinador', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await page
     .getByLabel('Nome completo', { exact: true })
     .fill('Treinador de demonstracao')

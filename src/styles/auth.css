@@ -45,7 +45,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
   padding: clamp(30px, 6vw, 80px);
   background: linear-gradient(105deg, rgb(6 12 10 / 86%), rgb(6 12 10 / 56%)),
-    var(--ink) url('../assets/login-miguel.jpg') center / cover no-repeat;
+    var(--ink) url('../assets/login-miguel.webp') center / cover no-repeat;
 }
 .login-page--miguel .login-brand-panel {
   min-height: unset;

@@ -74,6 +74,8 @@ export function AppShell({
   const sidebarRef = useRef<HTMLElement | null>(null)
   const closeButtonRef = useRef<HTMLButtonElement | null>(null)
   const menuButtonRef = useRef<HTMLButtonElement | null>(null)
+  const mainRef = useRef<HTMLElement | null>(null)
+  const focusDestination = useRef<string | null>(null)
 
   const items =
     role === 'admin'
@@ -130,6 +132,12 @@ export function AppShell({
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
   }, [])
+
+  useEffect(() => {
+    if (open || focusDestination.current !== location.pathname) return
+    focusDestination.current = null
+    mainRef.current?.focus()
+  }, [location.pathname, open])
 
   function closeDrawer(restoreFocus = false) {
     setOpen(false)
@@ -229,7 +237,11 @@ export function AppShell({
               key={to}
               to={to}
               end
-              onClick={() => setOpen(false)}
+              onClick={(event) => {
+                if (!open || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+                focusDestination.current = to
+                setOpen(false)
+              }}
               className={({ isActive }) =>
                 `nav-item ${isActive ? 'nav-item--active' : ''}`
               }
@@ -299,7 +311,7 @@ export function AppShell({
             <span className="live-avatar" aria-hidden="true">{initials}</span>
           </div>
         </header>
-        <main id="main-content" tabIndex={-1} className="app-content">
+        <main ref={mainRef} id="main-content" tabIndex={-1} className="app-content">
           {error && (
             <div role="alert" className="form-error">
               {error}

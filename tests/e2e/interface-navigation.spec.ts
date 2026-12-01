@@ -37,6 +37,127 @@ const pages = {
   ],
 }
 
+test('menu publico fecha no teclado e ao voltar para a largura de desktop', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Recusar opcionais' }).click()
+  const menu = page.locator('#mobile-nav')
+  const toggle = page.getByRole('button', { name: 'Abrir menu' })
+  await toggle.focus()
+  await page.keyboard.press('Enter')
+  await expect(menu).toBeVisible()
+  await expect(menu.getByRole('link', { name: 'Modalidades' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(toggle).toBeFocused()
+  await expect(menu).toBeHidden()
+
+  await toggle.click()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await expect(menu).toBeHidden()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await toggle.click()
+  await menu.getByRole('link', { name: 'Perguntas' }).click()
+  await expect(page).toHaveURL(/#perguntas$/)
+  await expect(menu).toBeHidden()
+})
+
+test('previa de treino acompanha o formulario e reabre com o contexto do botao', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Recusar opcionais' }).click()
+  const dialog = page.getByRole('dialog')
+  const sport = dialog.locator('#match-sport')
+  const goal = dialog.locator('#match-goal')
+  const format = dialog.locator('#match-format')
+  const result = dialog.locator('#match-result')
+  const submit = dialog.getByRole('button', { name: 'Descobrir meu próximo passo' })
+
+  for (const [panel, value] of [
+    ['Corrida', 'Corrida'],
+    ['Força', 'Musculação'],
+    ['Novos caminhos', 'Ciclismo'],
+  ]) {
+    const trigger = page.getByRole('button', { name: panel, exact: true })
+    await trigger.focus()
+    await trigger.press('Enter')
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    await page.locator('.sport-panel[data-active="true"] .sport-link').click()
+    await expect(sport).toHaveValue(value)
+    await expect(goal).toHaveValue('')
+    await expect(format).toHaveValue('')
+    await submit.click()
+    expect(await goal.evaluate((element: HTMLSelectElement) => element.validity.valueMissing)).toBe(true)
+    await expect(result).toBeHidden()
+    await goal.selectOption({ label: 'Quero começar' })
+    await format.selectOption('Online')
+    await submit.click()
+    await expect(result).toContainText(value)
+    await format.selectOption('Presencial')
+    await expect(result).toBeHidden()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+  }
+
+  await page.locator('.footer-cta__btn').click()
+  await expect(sport).toHaveValue('')
+  await expect(goal).toHaveValue('')
+  await expect(format).toHaveValue('')
+  await sport.selectOption('Ciclismo')
+  await goal.selectOption({ label: 'Quero começar' })
+  await format.selectOption('Online')
+  await submit.click()
+  await result.getByRole('link', { name: /Criar meu perfil/ }).click()
+  await expect(page).toHaveURL(/\/login\?cadastro=1&perfil=atleta$/)
+  await expect(page.getByRole('button', { name: 'Sou atleta' })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('a jornada animada libera o foco quando o botao aparece', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Recusar opcionais' }).click()
+  const overlay = page.locator('#scroll-expand-overlay')
+  const button = overlay.locator('button')
+  await expect(overlay).toHaveAttribute('inert', '')
+  await button.evaluate((element) => element.focus())
+  await expect(button).not.toBeFocused()
+  await page.locator('#scroll-expand-track').evaluate((track) => {
+    window.scrollTo({
+      top: window.scrollY + track.getBoundingClientRect().top + window.innerHeight * 1.3,
+      behavior: 'instant',
+    })
+  })
+  await expect(overlay).not.toHaveAttribute('inert', '')
+  await button.focus()
+  await expect(button).toBeFocused()
+})
+
+test('cartoes da pagina inicial levam a previa, as respostas e a politica correta', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Recusar opcionais' }).click()
+  const cards = page.locator('.insight-card')
+  await cards.getByRole('link', { name: /O match certo/ }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  await cards.getByRole('link', { name: /CREF conferido/ }).click()
+  await expect(page).toHaveURL(/#faq-cref$/)
+  await expect(page.locator('#faq-cref')).toHaveJSProperty('open', true)
+  await cards.getByRole('link', { name: /Treino, vídeo e feedback/ }).click()
+  await expect(page).toHaveURL(/#faq-acompanhamento$/)
+  await expect(page.locator('#faq-acompanhamento')).toHaveJSProperty('open', true)
+  await expect(page.locator('#faq-cref')).toHaveJSProperty('open', false)
+
+  await cards.getByRole('link', { name: /Seus dados/ }).click()
+  await expect(page).toHaveURL(/\/privacidade$/)
+  await expect(page.getByRole('heading', { level: 1, name: /Política de Privacidade/ })).toBeVisible()
+  await page.goto('/#faq-cref')
+  await expect(page.locator('#faq-cref')).toHaveJSProperty('open', true)
+})
+
 for (const role of ['athlete', 'coach', 'admin'] as const) {
   test('navegacao completa e responsiva de ' + role, async ({ page }) => {
     const state = webFixture(role),
@@ -56,16 +177,26 @@ for (const role of ['athlete', 'coach', 'admin'] as const) {
         .evaluateAll((elements) =>
           elements.map((element) => element.getAttribute('href')),
         )
-      expect(links.every((link) => pages[role].includes(link ?? ''))).toBe(true)
-      await page.setViewportSize({ width: 390, height: 844 })
-      await expect
-        .poll(() =>
-          page.evaluate(
-            () => document.documentElement.scrollWidth <= window.innerWidth + 1,
-          ),
-        )
-        .toBe(true)
+      const menuRoutes = pages[role].filter((path) => path !== '/treinador/agenda')
+      expect(links.sort()).toEqual(menuRoutes.sort())
+      for (const width of [390, 320]) {
+        await page.setViewportSize({ width, height: 844 })
+        await expect
+          .poll(() =>
+            page.evaluate(
+              () => document.documentElement.scrollWidth <= window.innerWidth + 1,
+            ),
+          )
+          .toBe(true)
+      }
     }
+    await page.goto(pages[role][0])
+    await page.getByRole('button', { name: 'Abrir menu' }).click()
+    const drawer = page.getByRole('dialog', { name: 'Menu de navegação' })
+    await drawer.locator(`a[href="${pages[role][1]}"]`).click()
+    await expect(page).toHaveURL(new RegExp(pages[role][1] + '$'))
+    await expect(drawer).toBeHidden()
+    await expect(page.locator('#main-content')).toBeFocused()
     await page.goto(role === 'admin' ? '/atleta' : '/admin')
     await expect(page).toHaveURL(new RegExp(pages[role][0] + '$'))
     expect(state.unhandled).toEqual([])

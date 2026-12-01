@@ -5,7 +5,7 @@ export function LandingPage() {
   const { search, hash } = useLocation()
   useEffect(() => {
     const section = hash === '#como-funciona' ? '#jornada' : hash
-    window.location.replace('/inicio/index.html' + search + section)
+    window.location.replace('/' + search + section)
   }, [search, hash])
 
   return null

@@ -88,6 +88,10 @@ test('visitante navega pelo site e chega ao cadastro de treinador com o perfil c
   ]) {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(route)
+    if (route === '/') {
+      await expect(page).toHaveURL(/\/$/)
+      await expect(page.getByRole('heading', { level: 1, name: /Seu ritmo/ })).toBeVisible()
+    }
     await expect(
       page.locator('main').getByRole('heading').first(),
     ).toBeVisible()

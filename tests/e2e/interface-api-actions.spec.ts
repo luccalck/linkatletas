@@ -405,18 +405,38 @@ test('privacidade exportacao notificacoes e encerramento funcionam com persisten
       flow.coach.getByRole('button', { name: 'Marcar todas como lidas' }),
     ).toBeDisabled()
     await flow.athlete.bringToFront()
-    await flow.athlete.getByLabel('Confirme sua senha').fill(journeyPassword)
-    await flow.athlete
-      .getByRole('checkbox', { name: /Entendo que esta/ })
-      .check()
-    await flow.athlete
-      .getByRole('button', { name: 'Encerrar minha conta', exact: true })
-      .click()
-    await expect(flow.athlete).toHaveURL(/\/login$/)
-    expect(
-      (await request(flow.athleteContext, baseURL!, 'GET', '/auth/session'))
-        .user,
-    ).toBeNull()
+    const secondSession = await browser.newContext({ baseURL })
+    try {
+      await request(secondSession, baseURL!, 'POST', '/auth/login', {
+        email: flow.athleteUser.email,
+        password: journeyPassword,
+      })
+      await flow.athlete
+        .getByRole('button', { name: 'Excluir conta', exact: true })
+        .click()
+      await flow.athlete.getByLabel('Confirme sua senha').fill(journeyPassword)
+      await flow.athlete
+        .getByRole('checkbox', { name: /Entendo que esta/ })
+        .check()
+      await flow.athlete
+        .getByRole('button', { name: /Confirmar exclus/ })
+        .click()
+      await expect(flow.athlete).toHaveURL(/\/login$/)
+      await expect(
+        flow.athlete.getByRole('status').filter({ hasText: 'Sua conta foi encerrada.' }),
+      ).toBeVisible()
+      expect(
+        (await request(flow.athleteContext, baseURL!, 'GET', '/auth/session')).user,
+      ).toBeNull()
+      expect(
+        (await request(secondSession, baseURL!, 'GET', '/auth/session')).user,
+      ).toBeNull()
+      expect(await flow.athleteContext.cookies()).not.toContainEqual(
+        expect.objectContaining({ name: 'la_session' }),
+      )
+    } finally {
+      await secondSession.close()
+    }
     await flow.admin.goto('/admin/privacidade')
     await expect(
       flow.admin.getByText('Conta ' + flow.athleteUser.id, { exact: true }),

@@ -24,6 +24,8 @@ interface AuthContextValue {
     termsAccepted: boolean,
   ) => Promise<AppUser>
   logout: () => Promise<void>
+  accountClosed: boolean
+  closeAccountSession: () => void
   refresh: () => Promise<void>
   updateName: (name: string) => void
 }
@@ -44,6 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AppUser | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [accountClosed, setAccountClosed] = useState(false)
   const currentUser = useRef<string | null>(null)
   const sessionRevision = useRef(0)
   function setSession(next: AppUser | null) {
@@ -52,6 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!next) signalSessionChange()
     }
     currentUser.current = next?.id ?? null
+    if (next) setAccountClosed(false)
     setUser(next)
   }
   async function refresh() {
@@ -68,25 +72,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (revision === sessionRevision.current) setLoading(false)
     }
   }
+  function endSession() {
+    sessionRevision.current += 1
+    setSession(null)
+    setLoading(false)
+    setError('')
+  }
+  function closeAccountSession() {
+    setAccountClosed(true)
+    endSession()
+  }
   useEffect(() => {
     try {
       localStorage.removeItem('linkatletas.session')
     } catch {}
     void refresh()
-    const expire = () => {
-      sessionRevision.current += 1
-      setSession(null)
-      setLoading(false)
-    }
     const onStorage = (event: StorageEvent) => {
       if (event.key !== sessionChangeKey) return
       clearGoogleCalendarSession()
       void refresh()
     }
-    window.addEventListener(AUTH_SESSION_EXPIRED, expire)
+    window.addEventListener(AUTH_SESSION_EXPIRED, endSession)
     window.addEventListener('storage', onStorage)
     return () => {
-      window.removeEventListener(AUTH_SESSION_EXPIRED, expire)
+      window.removeEventListener(AUTH_SESSION_EXPIRED, endSession)
       window.removeEventListener('storage', onStorage)
     }
   }, [])
@@ -123,9 +132,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function logout() {
     clearGoogleCalendarSession()
     await api('/auth/logout', json('POST', {}))
-    sessionRevision.current += 1
-    setSession(null)
-    setLoading(false)
+    endSession()
   }
   function updateName(name: string) {
     setUser((current) => (current ? { ...current, name } : null))
@@ -139,6 +146,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         register,
         logout,
+        accountClosed,
+        closeAccountSession,
         refresh,
         updateName,
       }}

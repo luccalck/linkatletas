@@ -2,6 +2,75 @@ import { expect, test } from '@playwright/test'
 import { installWebFixture, webFixture } from './helpers/web-fixture.js'
 import { workoutSchema } from '../../server/shared/validation.js'
 
+for (const role of ['athlete', 'coach'] as const) {
+  test('exclusao de conta permite cancelar, corrigir erros e encerrar a sessao de ' + role, async ({ page }) => {
+    const state = webFixture(role)
+    await installWebFixture(page, state)
+    const area = role === 'athlete' ? 'atleta' : 'treinador'
+    const attempts: string[] = []
+    let sessionRequests = 0
+    page.on('request', (request) => {
+      if (request.url().endsWith('/api/auth/session')) sessionRequests += 1
+    })
+    await page.route('**/api/privacy/delete', async (route) => {
+      const { password } = route.request().postDataJSON() as { password: string }
+      attempts.push(password)
+      if (attempts.length === 1)
+        return route.fulfill({ status: 401, json: { code: 'INVALID_CREDENTIALS', message: 'Confirme sua senha atual.' } })
+      if (attempts.length === 2)
+        return route.fulfill({ status: 409, json: { code: 'FINANCIAL_RETENTION', message: 'Encerre e concilie suas assinaturas antes de excluir a conta.' } })
+      return route.fulfill({ status: 200, json: { ok: true } })
+    })
+    await page.setViewportSize({ width: 320, height: 650 })
+    await page.goto('/' + area + '/privacidade')
+    const section = page.getByRole('region', { name: 'Encerramento da conta' })
+    const trigger = section.getByRole('button', { name: 'Excluir conta', exact: true })
+    const password = section.getByLabel('Confirme sua senha')
+    const confirmed = section.getByRole('checkbox', { name: /Entendo que esta/ })
+    const submit = section.getByRole('button', { name: /Confirmar exclus/ })
+    await expect(password).toBeHidden()
+    await section.getByRole('link', { name: 'O que acontece com meus dados?' }).click()
+    await expect(page).toHaveURL(/\/privacidade#direitos-e-retencao$/)
+    await expect(page.locator('#direitos-e-retencao')).toBeFocused()
+    await page.goBack()
+    await trigger.press('Enter')
+    await expect(password).toBeFocused()
+    await password.fill('SenhaIncorreta123!')
+    await expect(submit).toBeDisabled()
+    await confirmed.check()
+    await section.getByRole('button', { name: 'Cancelar', exact: true }).click()
+    await expect(trigger).toBeFocused()
+    await expect(password).toBeHidden()
+    expect(attempts).toEqual([])
+
+    await trigger.click()
+    await expect(password).toHaveValue('')
+    await expect(confirmed).not.toBeChecked()
+    await password.press('Escape')
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    await trigger.click()
+    await password.fill('SenhaIncorreta123!')
+    await confirmed.check()
+    await submit.click()
+    await expect(section.getByRole('alert')).toHaveText('Confirme sua senha atual.')
+    await expect(section.getByRole('alert')).toBeFocused()
+    await expect(password).toHaveValue('')
+    await password.fill('SenhaCorreta123!')
+    await submit.click()
+    await expect(section.getByRole('alert')).toContainText('concilie suas assinaturas')
+    await expect(page).toHaveURL(new RegExp('/' + area + '/privacidade$'))
+    await password.fill('SenhaCorreta123!')
+    const requestsBeforeDeletion = sessionRequests
+    await submit.click()
+    await expect(page).toHaveURL(/\/login$/)
+    await expect(page.getByRole('status').filter({ hasText: 'Sua conta foi encerrada.' })).toBeFocused()
+    expect(attempts).toEqual(['SenhaIncorreta123!', 'SenhaCorreta123!', 'SenhaCorreta123!'])
+    expect(sessionRequests).toBe(requestsBeforeDeletion)
+    await page.getByRole('link', { name: 'Privacidade', exact: true }).click()
+    await expect(page.getByRole('heading', { level: 1, name: /Pol.tica de Privacidade/ })).toBeVisible()
+  })
+}
+
 test('atleta edita sua avaliacao depois do encerramento do vinculo', async ({
   page,
 }) => {

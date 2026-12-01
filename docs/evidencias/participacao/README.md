@@ -1,14 +1,14 @@
-# Evidências individuais — Sprint 3
+# Evidências de participação individual
 
-Os relatórios disponíveis registram as contribuições de cada integrante e as evidências correspondentes.
+Relatórios individuais da Sprint 3 do LinkAtletas. Cada PDF descreve a contribuição do integrante e indica as fontes para conferência, como commits, registros de acompanhamento e histórico de edição. Os resultados de testes coletivos e as atividades previstas no roteiro da Mostra aparecem identificados nos relatórios.
 
-| Integrante | Material |
+| Integrante | Relatório final |
 | --- | --- |
-| Davi Marcondes Paes de Souza | — |
-| João Gabriel Floriano Olimpio | — |
-| João Pedro Fonseca Alves de Carvalho | — |
-| Lucca Castilho Costa | [Relatório individual ampliado](evidencias-individuais-lucca-castilho-costa.pdf) |
-| Lucas Souza Silva | — |
-| Miguel Oliveira de Almeida | [Relatório individual ampliado](miguel-oliveira-de-almeida.pdf) |
+| Davi Marcondes Paes de Souza | [Relatório de Davi](davi-marcondes-paes-de-souza.pdf) |
+| João Gabriel Floriano Olimpio | [Relatório de João Gabriel](joao-gabriel-floriano-olimpio.pdf) |
+| João Pedro Fonseca Alves de Carvalho | [Relatório de João Pedro](joao-pedro-fonseca-alves-de-carvalho.pdf) |
+| Lucca Castilho Costa | [Relatório de Lucca](evidencias-individuais-lucca-castilho-costa.pdf) |
+| Lucas Souza Silva | [Relatório de Lucas](lucas-souza-silva.pdf) |
+| Miguel Oliveira de Almeida | [Relatório de Miguel](miguel-oliveira-de-almeida.pdf) |
 
 [Voltar à entrega da Sprint 3](../../entregas/sprint-3/README.md)

@@ -158,6 +158,7 @@ describe.sequential('Plataforma, SMTP e S3 reais locais', () => {
     bytes = png,
     name = 'performance.png',
     mime = 'image/png',
+    url = `/api/media?purpose=performance&resourceId=${workoutId}`,
   ) => {
     const boundary = 'linkatletas-platform-boundary'
     const payload = Buffer.concat([
@@ -169,7 +170,7 @@ describe.sequential('Plataforma, SMTP e S3 reais locais', () => {
     ])
     return app.inject({
       method: 'POST',
-      url: `/api/media?purpose=performance&resourceId=${workoutId}`,
+      url,
       headers: {
         origin,
         authorization: `Bearer ${actor.token}`,
@@ -703,10 +704,32 @@ describe.sequential('Plataforma, SMTP e S3 reais locais', () => {
         version: '2026-11-27',
       }),
     ])
+    const uploadResponse = await upload(
+      coachTerms,
+      png,
+      'encerramento.png',
+      'image/png',
+      '/api/media?purpose=verification&resourceId=' + coachTerms.user.id,
+    )
+    expect(uploadResponse.statusCode, uploadResponse.body).toBe(201)
+    const uploaded = uploadResponse.json().media.id
+    const { object_key: key } = (
+      await pool.query('SELECT object_key FROM media WHERE id=$1', [uploaded])
+    ).rows[0]
+    expect((await call(admin, 'GET', `/media/${uploaded}/content`)).statusCode).toBe(200)
     const deleted = await call(coachTerms, 'POST', '/privacy/delete', {
       password: 'SenhaTeste123!',
     })
     expect(deleted.statusCode).toBe(200)
+    expect((await call(admin, 'GET', `/media/${uploaded}/content`)).statusCode).toBe(404)
+    const storage = mediaStorage()
+    try {
+      await expect(
+        storage.send(new HeadObjectCommand({ Bucket: mediaBucket(), Key: key })),
+      ).rejects.toMatchObject({ $metadata: { httpStatusCode: 404 } })
+    } finally {
+      storage.destroy()
+    }
     const cleanedProfile = (
       await pool.query(
         'SELECT price,budget,qualification,verification_expires_at FROM profiles WHERE user_id=$1',
@@ -732,12 +755,6 @@ describe.sequential('Plataforma, SMTP e S3 reais locais', () => {
     })
   })
   it('exclusão reautentica, anonimiza e invalida a conta', async () => {
-    const uploadResponse = await upload(athlete, png, 'encerramento.png')
-    expect(uploadResponse.statusCode, uploadResponse.body).toBe(201)
-    const uploaded = uploadResponse.json().media.id
-    const { object_key: key } = (
-      await pool.query('SELECT object_key FROM media WHERE id=$1', [uploaded])
-    ).rows[0]
     await pool.query(
       "INSERT INTO reviews(contract_id,athlete_id,coach_id,rating,body,reply) VALUES($1,$2,$3,5,'Experiência privada anterior','Resposta profissional anterior')",
       [contractId, athlete.user.id, coach.user.id],
@@ -749,21 +766,11 @@ describe.sequential('Plataforma, SMTP e S3 reais locais', () => {
         })
       ).statusCode,
     ).toBe(401)
-    expect((await call(coach, 'GET', `/media/${uploaded}/content`)).statusCode).toBe(200)
     const response = await call(athlete, 'POST', '/privacy/delete', {
       password: 'SenhaTeste123!',
     })
     expect(response.statusCode, response.body).toBe(200)
     expect((await call(athlete, 'GET', '/auth/session')).json().user).toBeNull()
-    expect((await call(coach, 'GET', `/media/${uploaded}/content`)).statusCode).toBe(404)
-    const storage = mediaStorage()
-    try {
-      await expect(
-        storage.send(new HeadObjectCommand({ Bucket: mediaBucket(), Key: key })),
-      ).rejects.toMatchObject({ $metadata: { httpStatusCode: 404 } })
-    } finally {
-      storage.destroy()
-    }
     expect(
       (
         await call(null, 'POST', '/auth/native/login', {

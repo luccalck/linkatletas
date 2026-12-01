@@ -6,6 +6,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 let child: ChildProcess
 let base: string
+const frontendPages = [
+  ['/', 'class="hero-title"'],
+  ['/inicio/index.html', 'class="hero-title"'],
+  ['/mensagens', 'id="root"'],
+  ['/index.html', 'id="root"'],
+] as const
 
 beforeAll(async () => {
   const script = `
@@ -92,14 +98,14 @@ describe('entrada de producao da vercel', () => {
   })
 
   it('serve a interface e uma rota interna do navegador', async () => {
-    for (const path of ['/', '/mensagens']) {
+    for (const [path, marker] of frontendPages) {
       const response = await fetch(`${base}${path}`)
       expect(response.status).toBe(200)
       expect(response.headers.get('content-type')).toContain('text/html')
       expect(response.headers.get('cache-control')).toBe('no-store')
       expect(response.headers.get('etag')).toBeNull()
       expect(response.headers.get('last-modified')).toBeNull()
-      expect(await response.text()).toContain('id="root"')
+      expect(await response.text()).toContain(marker)
     }
   })
 
@@ -108,12 +114,12 @@ describe('entrada de producao da vercel', () => {
       { 'if-modified-since': 'Fri, 01 Jan 2100 00:00:00 GMT' },
       { 'if-none-match': 'W/"3a5-1668f272800"' },
     ]
-    for (const path of ['/', '/mensagens', '/index.html']) {
+    for (const [path, marker] of frontendPages) {
       for (const headers of validators) {
         const response = await fetch(`${base}${path}`, { headers })
         expect(response.status).toBe(200)
         expect(response.headers.get('cache-control')).toBe('no-store')
-        expect(await response.text()).toContain('id="root"')
+        expect(await response.text()).toContain(marker)
       }
     }
   })

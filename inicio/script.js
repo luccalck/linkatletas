@@ -727,9 +727,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
     }
 
     const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-    heroTl
-      .from('.hero-frame', { scale: 1.03, opacity: 0.4, duration: 1.2 })
-      .from('.hero-scroll-cue', { y: 36, opacity: 0, duration: 1.05 }, 1.2);
+    heroTl.from('.hero-frame', { scale: 1.03, opacity: 0.4, duration: 1.2 });
 
     const heroExitTl = gsap.timeline({
       defaults: { ease: 'none' },
@@ -742,8 +740,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
     });
     heroExitTl
       .to('.hero-bg', { yPercent: 14, scale: 1.08 }, 0)
-      .to('.hero-content', { y: -68, opacity: 0.12 }, 0)
-      .to('.hero-scroll-cue', { y: 18, opacity: 0 }, 0);
+      .to('.hero-content', { y: -68, opacity: 0.12 }, 0);
 
     // ---------------------------------------------------------
     // CAPÍTULO 2: MANIFESTO — Iluminação palavra a palavra no scroll
@@ -1081,12 +1078,11 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
     }
 
     // ---------------------------------------------------------
-    // CAPÍTULO 12: RODAPÉ — CTA monumental + entrada da grade inferior
+    // CAPÍTULO 12: RODAPÉ — CTA monumental
     // ---------------------------------------------------------
     const footerEl = document.querySelector('[data-chapter="footer"]');
     if (footerEl) {
       const footerCta = footerEl.querySelector('.footer-cta');
-      const footerLower = footerEl.querySelector('.footer-lower');
 
       if (footerCta) {
         const lineBold = footerCta.querySelector('.footer-cta__line-bold');
@@ -1137,27 +1133,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
         }
       }
 
-      if (footerLower) {
-        const footerCols = footerLower.querySelectorAll('.footer-brand, .footer-col, .footer-top-btn');
-        if (footerCols.length) {
-          gsap.fromTo(
-            footerCols,
-            { y: 26, opacity: 0 },
-            {
-              y: 0,
-              opacity: 1,
-              stagger: 0.08,
-              ease: 'power2.out',
-              scrollTrigger: {
-                trigger: footerLower,
-                start: 'top 96%',
-                end: 'bottom bottom',
-                scrub: 0.5
-              }
-            }
-          );
-        }
-      }
     }
 
     // Recalcula gatilhos após ScrollExpand e ScrollStack definirem suas alturas

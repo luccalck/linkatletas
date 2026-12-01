@@ -187,9 +187,10 @@ export function AppShell({
       .map((n) => n[0])
       .join('') || 'LA'
   const modalDrawerOpen = open && isMobile
+  const isDashboard = location.pathname === '/atleta' || location.pathname === '/treinador'
   return (
     <div
-      className={`app-shell app-shell--${role === 'athlete' ? 'athlete' : 'coach'}`}
+      className={`app-shell app-shell--${role === 'athlete' ? 'athlete' : 'coach'} miguel-shell${isDashboard ? ' miguel-shell--dashboard' : ''}`}
     >
       <a className="skip-link" href="#main-content">
         Pular para o conteúdo principal
@@ -293,7 +294,10 @@ export function AppShell({
             <span className="app-header__kicker">Conecte. Treine. Evolua.</span>
             <h1>{currentLabel}</h1>
           </div>
-          <span className="live-header-name">{user?.name}</span>
+          <div className="miguel-user">
+            <span className="live-header-name">{user?.name}</span>
+            <span className="live-avatar" aria-hidden="true">{initials}</span>
+          </div>
         </header>
         <main id="main-content" tabIndex={-1} className="app-content">
           {error && (

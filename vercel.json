@@ -10,7 +10,7 @@
       "src": "package.json",
       "use": "@vercel/fastify@23.0.0",
       "config": {
-        "includeFiles": ["dist/**", "node_modules/@sparticuz/chromium/bin/**"]
+        "includeFiles": ["dist/**", "node_modules/.pnpm/@sparticuz+chromium@*/node_modules/@sparticuz/chromium/bin/**"]
       }
     }
   ],

@@ -31,7 +31,7 @@ Em caso de falha na rede, login ou operação, passar para o [MP4 local](LinkAtl
 
 | Pergunta | Resposta para a Mostra |
 | --- | --- |
-| Como o sistema confere o CREF? | O treinador envia os dados do registro. Um administrador confere a documentação e registra uma decisão justificada. Uma integração automática fica condicionada a acesso oficial. |
+| Como o sistema confere o CREF? | No cadastro, o treinador informa o nome completo e o número do CREF. A plataforma consulta a listagem pública do CONFEF e libera o perfil quando os dados conferem. A administração pode moderar um perfil já verificado. |
 | Onde os dados são gravados? | A API grava os registros relacionais no PostgreSQL. Em produção usamos Neon. Arquivos privados vão para o armazenamento S3 compatível, no Tigris. A recarga da ficha na demonstração mostra a persistência. |
 | A pontuação recomenda com IA? | O MVP usa uma pontuação explicável baseada nos dados do perfil, como modalidades, objetivos e disponibilidade. |
 | Há cobrança ou atendimento profissional real? | A demonstração opera em modo acadêmico, com dados fictícios e sem cobranças ou repasses reais. Validação com profissionais e piloto com usuários reais são etapas futuras. |

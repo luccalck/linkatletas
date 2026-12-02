@@ -1,44 +1,42 @@
-# Roteiro de locução — Pitch LinkAtletas
+# Roteiro de locução — LinkAtletas
 
-O [pitch](LinkAtletas-Pitch.mp4) dura **47 segundos**. As janelas abaixo mostram em que ponto os trechos foram inseridos no vídeo final, incluindo as margens de cada corte. A demonstração vai de **00:25 a 00:38**.
+O [pitch](LinkAtletas-Pitch.mp4) dura **60,00 segundos**, com demonstração de **00:30 a 00:44**. As janelas indicam quando posicionar cada arquivo de voz. O QR Code deve ficar visível até o fim, com cerca de três segundos sem narração.
 
 ## Falas por trecho
 
-| Janela de locução | Cena | Texto para gerar no ElevenLabs |
+| Janela da voz | O que aparece na tela | Texto para o ElevenLabs |
 | --- | --- | --- |
-| 00:00,52–00:05,74 | Problema | Encontrar um treinador é só o começo. E depois, como acompanhar o treino? |
-| 00:06,74–00:12,67 | Solução | O LinkAtletas conecta atletas e treinadores. O plano e os registros ficam no mesmo lugar. |
-| 00:14,49–00:17,58 e 00:18,89–00:22,25 | Benefício para os dois perfis | O atleta sabe o que treinar e registra como foi. O treinador cria a ficha e acompanha o que foi feito. |
-| 00:25,29–00:29,05 | Busca e vínculo | Encontre um treinador com CREF conferido pela administração. |
-| 00:29,66–00:32,53 | Ficha de treino | Com o vínculo aceito, a ficha fica disponível. |
-| 00:33,89–00:37,07 | Execução e acompanhamento | O atleta salva o treino e o treinador acompanha. |
-| 00:38,41–00:41,26 | Encerramento | Assim, a conexão vira acompanhamento. |
-| 00:41,34–00:45,53 | QR Code | Conheça o LinkAtletas. Aponte a câmera para o código na tela. |
-| 00:45,53–00:47,00 | Leitura do QR Code | Pausa com o QR Code na tela. |
+| 00:00,40–00:07,55 | Conversa, ficha e registro separados | Encontrar um treinador é só o começo. Quando conversa, ficha e registro ficam separados, acompanhar o treino dá trabalho. |
+| 00:08,45–00:17,45 | LinkAtletas e painel de treino | O LinkAtletas reúne atletas e treinadores num só lugar. A plataforma organiza a ficha de treino, registra a execução e mantém o histórico. |
+| 00:18,50–00:29,35 | Busca por perfil e consulta automática do CREF | A busca considera modalidade, objetivo e disponibilidade. A plataforma consulta o CONFEF e libera o perfil quando o nome e o número do CREF conferem. |
+| 00:30,25–00:34,30 | Atleta escolhe o treinador | O atleta escolhe um perfil e solicita a contratação na plataforma. |
+| 00:34,65–00:38,75 | Treinador aceita e publica o treino | O treinador aceita o vínculo e publica a ficha. |
+| 00:39,20–00:43,80 | Atleta registra a atividade | O atleta registra o esforço percebido e salva a execução do treino. |
+| 00:44,25–00:51,65 | Treinador consulta o registro e aparece a área de Privacidade | O treinador consulta o registro. Em Privacidade, cada pessoa gerencia consentimentos, exporta seus dados ou exclui a conta. |
+| 00:52,35–00:57,20 | Marca, identificação da Mostra e QR Code | LinkAtletas, projeto integrador do SENAI Félix Guisard. Aponte a câmera para conhecer. |
+| 00:57,20–01:00,00 | QR Code e endereço em tela | Pausa para leitura. |
 
-## Texto corrido para copiar
+## Texto contínuo para copiar
 
-Copie apenas o texto abaixo se quiser gerar uma leitura contínua. Para encaixar a voz na edição, prefira gerar cada fala separadamente e posicioná-la no início da janela indicada.
+Encontrar um treinador é só o começo. Quando conversa, ficha e registro ficam separados, acompanhar o treino dá trabalho.
 
-> Encontrar um treinador é só o começo. E depois, como acompanhar o treino?
->
-> O LinkAtletas conecta atletas e treinadores. O plano e os registros ficam no mesmo lugar.
->
-> O atleta sabe o que treinar e registra como foi. O treinador cria a ficha e acompanha o que foi feito.
->
-> Encontre um treinador com CREF conferido pela administração.
->
-> Com o vínculo aceito, a ficha fica disponível.
->
-> O atleta salva o treino e o treinador acompanha.
->
-> Assim, a conexão vira acompanhamento.
->
-> Conheça o LinkAtletas. Aponte a câmera para o código na tela.
+O LinkAtletas reúne atletas e treinadores num só lugar. A plataforma organiza a ficha de treino, registra a execução e mantém o histórico.
 
-## Direção de voz e mixagem
+A busca considera modalidade, objetivo e disponibilidade. A plataforma consulta o CONFEF e libera o perfil quando o nome e o número do CREF conferem.
 
-- Português brasileiro, tom claro e conversado. Use a mesma voz em todos os trechos. Faça uma pausa breve depois da primeira frase.
-- Confira se a voz pronuncia **LinkAtletas** como “Link Atletas”. Se a leitura de **CREF** soar artificial, tente “créfi” na geração desse trecho.
-- Use a [pista de efeitos em WAV](LinkAtletas-Pitch-Efeitos.wav) se quiser ajustar o volume dos efeitos separadamente. O MP4 já contém a locução e esses efeitos. Para refazer a mixagem a partir de pistas separadas, silencie o áudio do MP4 e importe a nova locução com a pista WAV.
-- Na montagem, mantenha a voz em primeiro plano. Use as pausas para deixar os efeitos de passagem e a revelação do QR audíveis.
+O atleta escolhe um perfil e solicita a contratação na plataforma.
+
+O treinador aceita o vínculo e publica a ficha.
+
+O atleta registra o esforço percebido e salva a execução do treino.
+
+O treinador consulta o registro. Em Privacidade, cada pessoa gerencia consentimentos, exporta seus dados ou exclui a conta.
+
+LinkAtletas, projeto integrador do SENAI Félix Guisard. Aponte a câmera para conhecer.
+
+## Direção de voz
+
+- Gere os oito blocos com a mesma voz em português brasileiro e tom conversado. Se gerar um arquivo contínuo, alinhe as frases às janelas ao importar a gravação.
+- Leia **LinkAtletas** como “Link Atletas”. Confira a leitura de **CREF** e “Félix Guisard” na prévia. Se a voz soletrar CREF e perder naturalidade, experimente a leitura “créfi”.
+- Faça uma pausa breve depois de “é só o começo”. Na demonstração, dê ênfase a “solicita”, “publica” e “salva” para acompanhar as três ações visuais.
+- Use a trilha e os efeitos em volume abaixo da narração. Se o vídeo de origem e a pista importada contiverem o mesmo áudio, use uma única cópia na montagem.

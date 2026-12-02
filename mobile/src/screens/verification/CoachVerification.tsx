@@ -43,7 +43,7 @@ export function CoachVerification({
   onChange: () => Promise<void>
 }) {
   const user = useSession(),
-    remote = useRemote<{ verifications: Verification[] }>('/verifications'),
+    remote = useRemote<{ verifications: Verification[]; automatic?: boolean }>('/verifications'),
     action = useAction()
   const [cref, setCref] = useState(''),
     [qualification, setQualification] = useState(''),
@@ -52,17 +52,19 @@ export function CoachVerification({
     useState<DocumentPicker.DocumentPickerAsset | null>(null)
   const [documentId, setDocumentId] = useState<string | null>(null)
   const [showStates, setShowStates] = useState(false)
+  const automatic = remote.data?.automatic === true
   const pending = remote.data?.verifications.some(
     (item) => item.status === 'pending',
   )
   return (
     <Panel>
-      <Heading small>Conferência profissional manual</Heading>
+      <Heading small>{automatic ? 'Consulta automatica de CREF' : 'Conferência profissional manual'}</Heading>
       <Body>
-        Situação atual: {statusLabels[currentStatus] || currentStatus}.{' '}
-        {CREF_VERIFICATION_GUIDE.reviewer}
+        {automatic
+          ? currentStatus === 'approved' ? 'Registro profissional confirmado.' : 'Consulte o registro usando o nome completo do seu perfil.'
+          : 'Situação atual: ' + (statusLabels[currentStatus] || currentStatus) + '. ' + CREF_VERIFICATION_GUIDE.reviewer}
       </Body>
-      <Button
+      {!automatic && <Button
         title={
           showStates
             ? 'Ocultar estados da conferência'
@@ -70,8 +72,8 @@ export function CoachVerification({
         }
         secondary
         onPress={() => setShowStates(!showStates)}
-      />
-      {showStates &&
+      />}
+      {!automatic && showStates &&
         CREF_VERIFICATION_GUIDE.states.map((state) => (
           <Body key={state.status} muted>
             {state.label}: {state.meaning}
@@ -97,7 +99,21 @@ export function CoachVerification({
       ))}
       {action.error && <Notice message={action.error} error />}
       {action.notice && <Notice message={action.notice} />}
-      {currentStatus !== 'approved' && (
+      {automatic && currentStatus !== 'approved' && currentStatus !== 'suspended' && (
+        <>
+          <Field label="CREF" value={cref} onChange={setCref} hint="Ex.: 012345-G/SC" />
+          <Button
+            title="Consultar CREF"
+            disabled={action.busy || cref.trim().length < 4}
+            onPress={() => void action.run(async () => {
+              await api('/verifications', 'POST', { cref: cref.trim() })
+              await remote.reload()
+              await onChange()
+            }, 'CREF confirmado na consulta ao CONFEF.')}
+          />
+        </>
+      )}
+      {!automatic && currentStatus !== 'approved' && (
         <>
           <Field
             label="CREF"

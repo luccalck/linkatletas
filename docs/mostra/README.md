@@ -6,7 +6,7 @@ Material v1.8 preparado em 30/11/2026 para a Mostra de 07 a 11/12/2026. A equipe
 | --- | --- |
 | [Slides editáveis](LinkAtletas-Mostra.pptx) | Arquivo principal com notas de apresentação. |
 | [Slides em PDF](LinkAtletas-Mostra.pdf) | Cópia para abrir sem editor de apresentações. |
-| [Pitch em MP4](LinkAtletas-Pitch.mp4) | 47 s em Full HD a 60 fps, com locução sincronizada e efeitos sonoros. Introduz a plataforma em fundo branco contínuo e inclui 13 s de demonstração ilustrada. |
+| [Pitch em MP4](LinkAtletas-Pitch.mp4) | 60 s em Full HD a 60 fps, com trilha e efeitos sonoros. Apresenta a consulta automática do CREF, inclui 14 s de demonstração ilustrada e tem roteiro separado para a locução. |
 | [Roteiro de locução](roteiro-locucao-pitch.md) | Falas por timecode e texto pronto para o ElevenLabs. |
 | [Pista de efeitos sonoros em WAV](LinkAtletas-Pitch-Efeitos.wav) | Efeitos isolados para mixar a locução. |
 | [Vídeo de contingência em MP4](LinkAtletas-Contingencia.mp4) | 50 s em Full HD a 60 fps, sem áudio. A edição reconstitui o fluxo Web em painéis animados com perspectiva 3D e usa dados fictícios. |

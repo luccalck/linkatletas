@@ -11,6 +11,7 @@ import { createPool } from './db/pool.js'
 import { fail, installErrors } from './shared/errors.js'
 import { tokenHash } from './shared/security.js'
 import { authRoutes, COOKIE } from './modules/accounts/auth.js'
+import { lookupCref, type CrefLookup } from './services/cref-lookup.js'
 import { profilesRoutes } from './modules/accounts/profiles.js'
 import { verificationRoutes } from './modules/accounts/verification.js'
 import { matchingRoutes } from './modules/training/matching.js'
@@ -36,12 +37,16 @@ export async function buildApp(
     origin?: string
     secureCookies?: boolean
     serveFrontend?: boolean
+    crefLookup?: CrefLookup
     factory?: typeof Fastify
   } = {},
 ) {
   const pool = options.pool || createPool()
   const origin = options.origin || appOrigin
   const factory = options.factory || Fastify
+  const automaticCref = process.env.CREF_LOOKUP_ENABLED === 'true' ||
+    (process.env.CREF_LOOKUP_ENABLED !== 'false' && ['production', 'preview'].includes(process.env.VERCEL_ENV ?? ''))
+  const crefLookup = options.crefLookup ?? (automaticCref ? lookupCref : undefined)
   const app = factory({
     logger: options.logger
       ? {
@@ -167,9 +172,9 @@ export async function buildApp(
           return { ok: true, database: 'postgresql' }
         },
       )
-      await authRoutes(api, pool, cookieSecure)
-      await profilesRoutes(api, pool)
-      await verificationRoutes(api, pool)
+      await authRoutes(api, pool, cookieSecure, crefLookup)
+      await profilesRoutes(api, pool, Boolean(crefLookup))
+      await verificationRoutes(api, pool, crefLookup)
       await matchingRoutes(api, pool)
       await contractsRoutes(api, pool)
       await workoutsRoutes(api, pool)

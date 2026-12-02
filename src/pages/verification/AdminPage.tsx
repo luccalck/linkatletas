@@ -10,9 +10,10 @@ import { Badge } from '../../components/ui/Badge'
 import { CREF_VERIFICATION_GUIDE } from '../../../shared/legal'
 
 export function AdminPage() {
-  const remote = useRemote<{ verifications: Verification[] }>(
+  const remote = useRemote<{ verifications: Verification[]; automatic?: boolean }>(
     '/admin/verifications',
   )
+  const automatic = remote.data?.automatic === true
   const [reasons, setReasons] = useState<Record<string, string>>({})
   const [expirations, setExpirations] = useState<Record<string, string>>({})
   const [cardErrors, setCardErrors] = useState<Record<string, string>>({})
@@ -114,9 +115,11 @@ export function AdminPage() {
     <>
       <PageTitle
         title="Confiança começa com verificação"
-        description="Conferência documental manual realizada pelo administrador: revise o registro e o comprovante privado antes de aprovar, recusar, suspender ou revogar."
+        description={automatic
+          ? 'Acompanhe as consultas profissionais e modere registros quando necessario.'
+          : 'Conferência documental manual realizada pelo administrador: revise o registro e o comprovante privado antes de aprovar, recusar, suspender ou revogar.'}
       />
-      <section className="live-panel">
+      {!automatic && <section className="live-panel">
         <h3>Escopo e estados da conferência manual</h3>
         <p>{CREF_VERIFICATION_GUIDE.reviewer}</p>
         <details className="cref-guide">
@@ -131,7 +134,7 @@ export function AdminPage() {
             ))}
           </ul>
         </details>
-      </section>
+      </section>}
       <Notice error={error} success={success} />
       <State {...remote} retry={remote.reload} />
       <div className="live-stack">
@@ -177,7 +180,7 @@ export function AdminPage() {
                     : v.source || 'manual'}
                 </p>
               )}
-              {v.status === 'pending' ? (
+              {v.status === 'pending' && !automatic ? (
                 <>
                   <label className="live-field">
                     Justificativa da análise

@@ -5,6 +5,7 @@ import { transaction } from '../../db/pool.js'
 import { fail } from '../../shared/errors.js'
 import { requireUser } from '../../shared/security.js'
 import { bodySchema, profileSchema } from '../../shared/validation.js'
+import { normalizeRegistryName } from '../../services/cref-lookup.js'
 
 export const profileSelect = `SELECT u.id AS "userId",u.role,u.name,u.email,p.city,p.bio,p.sports,p.goals,p.levels,
  p.availability,p.mode,p.budget::float8,p.price::float8,p.cref,p.qualification,p.verification_status AS "verificationStatus",
@@ -19,7 +20,7 @@ export async function profileFor(
   if (!rows[0]) fail(404, 'NOT_FOUND', 'Perfil não encontrado.')
   return rows[0]
 }
-export async function profilesRoutes(app: FastifyInstance, pool: Pool) {
+export async function profilesRoutes(app: FastifyInstance, pool: Pool, automaticCref = false) {
   app.get(
     '/profiles/me',
     { schema: { tags: ['Perfis'], summary: 'Consultar meu perfil' } },
@@ -48,6 +49,22 @@ export async function profilesRoutes(app: FastifyInstance, pool: Pool) {
           )
       }
       await transaction(pool, async (client) => {
+        if (automaticCref && user.role === 'coach') {
+          const current = (await client.query<{ name: string }>(
+            'SELECT name FROM users WHERE id=$1 AND disabled_at IS NULL FOR UPDATE',
+            [user.id],
+          )).rows[0]
+          if (!current) fail(401, 'UNAUTHENTICATED', 'Esta conta foi encerrada.')
+          if (normalizeRegistryName(current.name) !== normalizeRegistryName(p.name)) {
+            await client.query(
+              `UPDATE profiles SET verification_status='unsubmitted',
+                verification_reason='Consulte o CREF novamente para confirmar o novo nome.',
+                verification_expires_at=NULL
+                WHERE user_id=$1 AND verification_status='approved'`,
+              [user.id],
+            )
+          }
+        }
         const account = await client.query(
           'UPDATE users SET name=$1 WHERE id=$2 AND disabled_at IS NULL RETURNING id',
           [p.name, user.id],

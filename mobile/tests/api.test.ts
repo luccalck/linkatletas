@@ -125,6 +125,17 @@ describe('Transporte do cliente nativo com módulos nativos controlados', () => 
     expect(fetcher.mock.calls[0][0]).toContain('/auth/native/register')
     expect(native.storage.size).toBe(0)
   })
+  it('envia CREF apenas no cadastro de treinador', async () => {
+    const client = await import('../src/services/api')
+    for (const role of ['coach', 'athlete'] as const) {
+      fetcher.mockResolvedValueOnce(response({ user: { ...athlete, role }, token: secret }))
+      await client.authenticate(athlete.email, 'SenhaTeste123!', 'Conta ficticia', role, true, '000123-G/SP')
+      const body = JSON.parse(String(fetcher.mock.calls.at(-1)?.[1]?.body))
+      expect(body.termsAccepted).toBe(true)
+      expect(body.cref).toBe(role === 'coach' ? '000123-G/SP' : undefined)
+    }
+  })
+
   it('guarda sessão no SecureStore e usa Bearer sem token em URLs', async () => {
     const client = await loggedIn()
     expect(native.storage.get('linkatletas.session')).toBe(secret)

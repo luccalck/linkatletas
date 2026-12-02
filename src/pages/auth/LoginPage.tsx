@@ -2,6 +2,7 @@ import { useSearchParams, useNavigate, Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { useAuth, homeFor } from '../../context/AuthContext'
 import { Logo } from '../../components/Logo'
+import { CREF_LOOKUP_NOTICE } from '../../../shared/cref'
 import {
   CheckCircle2,
   ArrowLeft,
@@ -23,11 +24,13 @@ export function LoginPage() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [cref, setCref] = useState('')
   const [termsAccepted, setTermsAccepted] = useState(false)
   const [show, setShow] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const auth = useAuth()
+  const requiresCref = registering && role === 'coach' && auth.crefLookupRequired
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -46,7 +49,7 @@ export function LoginPage() {
     setError('')
     try {
       const user = registering
-        ? await auth.register(name, email, password, role, termsAccepted)
+        ? await auth.register(name, email, password, role, termsAccepted, requiresCref ? cref.trim() : undefined)
         : await auth.login(email, password)
       navigate(homeFor(user.role))
     } catch (e) {
@@ -80,7 +83,7 @@ export function LoginPage() {
             </p>
             <ul>
               <li>
-                <CheckCircle2 /> Conferência manual de CREF pela administração
+                <CheckCircle2 /> {auth.crefLookupRequired ? 'Consulta automatica de CREF' : 'Verificacao de registro profissional'}
               </li>
               <li>
                 <CheckCircle2 /> Prescrição e execução de treinos
@@ -158,6 +161,21 @@ export function LoginPage() {
                 </label>
               </>
             )}
+            {requiresCref && (
+              <label>
+                CREF profissional
+                <input
+                  value={cref}
+                  onChange={(event) => setCref(event.target.value)}
+                  aria-describedby="register-cref-notice"
+                  aria-invalid={Boolean(error) || undefined}
+                  placeholder="123456-G/SP"
+                  maxLength={50}
+                  required
+                />
+                <small id="register-cref-notice">{CREF_LOOKUP_NOTICE}</small>
+              </label>
+            )}
             <label>
               E-mail
               <input
@@ -201,8 +219,7 @@ export function LoginPage() {
                 <small id="register-purpose-hint" className="login-hint">
                   Usamos seu nome e e-mail apenas para autenticação e avisos
                   essenciais da conta (mínimo de 8 caracteres na senha).
-                  Treinadores enviam o CREF para conferência manual do
-                  administrador após o cadastro.
+                  {requiresCref && ' O CREF do treinador e consultado no cadastro.'}
                 </small>
                 <label className="exp-consent login-terms">
                   <input

@@ -155,7 +155,8 @@ export function installResponseDocs(app: FastifyInstance) {
     }
     const method = Array.isArray(route.method) ? route.method[0] : route.method
     let result: Record<string, unknown> = object({ ok: { type: 'boolean' } })
-    if (url.endsWith('/auth/session')) result = object({ user: nullable(user) })
+    if (url.endsWith('/auth/session'))
+      result = object({ user: nullable(user), crefLookupRequired: { type: 'boolean' } }, ['user'])
     else if (url.includes('/auth/') && !url.endsWith('/logout'))
       result = object({ user })
     else if (url.endsWith('/profiles/me')) result = object({ profile })

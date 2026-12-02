@@ -78,7 +78,7 @@ export async function verifyRestoredApplication(database: pg.Client, url: URL, a
       if (privileges.length) await database.query(`GRANT ${privileges.join(',')} ON TABLE public.${pg.escapeIdentifier(table)} TO ${pg.escapeIdentifier(role)}`)
     }
     Object.assign(process.env, {
-      NODE_ENV: 'test', VERCEL_ENV: 'preview', VERCEL_BRANCH_URL: '',
+      NODE_ENV: 'test', VERCEL_ENV: 'preview', VERCEL_BRANCH_URL: '', CREF_LOOKUP_ENABLED: 'false',
       DATABASE_URL: runtimeUrl.toString(), APP_ORIGIN: 'http://localhost:4173',
       BILLING_MODE: 'academic', ASAAS_API_KEY: '', ASAAS_WEBHOOK_TOKEN: '',
       S3_ENDPOINT: process.env.NEON_BACKUP_RESTORE_S3_ENDPOINT,

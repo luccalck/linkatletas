@@ -414,7 +414,7 @@ describe('operacoes das telas nativas com API e ambiente controlados', () => {
       .join(' ')
     expect(allTexts).toContain('Política de Privacidade e Proteção de Dados')
     expect(allTexts).toContain('7 (sete) dias corridos')
-    expect(allTexts).toContain('Aprovado:')
+    expect(allTexts).toContain('correspondência do nome na listagem do CONFEF')
 
     await act(async () => submitButtons()[0].props.onPress())
     expect(state.authenticate).toHaveBeenCalledWith(

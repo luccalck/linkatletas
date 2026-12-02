@@ -166,7 +166,7 @@ export function AdminVerificationScreen() {
           key={item.id}
           item={item}
           reload={remote.reload}
-          automatic={remote.data.automatic === true}
+          automatic={remote.data?.automatic === true}
         />
       ))}
       {remote.data && !remote.data.verifications.length && (

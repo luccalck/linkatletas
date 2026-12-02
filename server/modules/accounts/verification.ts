@@ -64,7 +64,7 @@ export async function verificationRoutes(app: FastifyInstance, pool: Pool, looku
   app.post(
     '/verifications',
     {
-      config: { rateLimit: { max: 5, timeWindow: '1 minute' } },
+      ...(lookup ? { config: { rateLimit: { max: 5, timeWindow: '1 minute' } } } : {}),
       schema: {
         tags: ['Validação profissional'],
         summary: 'Consultar e registrar a verificacao profissional',

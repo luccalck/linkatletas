@@ -43,6 +43,7 @@ export async function lookupCref(cref: string): Promise<string[]> {
     const browser = await chromium.launch({
       headless: true,
       chromiumSandbox: !serverless,
+      args: serverless ? ['--no-zygote', '--single-process'] : undefined,
       timeout: 8_000,
       executablePath: process.env.CREF_BROWSER_EXECUTABLE_PATH || await serverless?.executablePath(),
     })

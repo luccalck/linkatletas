@@ -51,9 +51,16 @@ jobs:
         run: pnpm test --reporter=json --outputFile=docs/evidencias/api/ci-vitest.json
       - name: Backup and restoration of isolated encrypted data
         run: node --import tsx scripts/verificacao/verify-backup.ts
+      - name: Install Linux dependencies for browser engines
+        timeout-minutes: 6
+        run: |
+          printf '%s\n' 'Acquire::http::Timeout "30";' 'Acquire::https::Timeout "30";' 'Acquire::Retries "2";' | sudo tee /etc/apt/apt.conf.d/99linkatletas-ci >/dev/null
+          pnpm exec playwright install-deps chromium firefox webkit
       - name: Install browser engines
-        timeout-minutes: 12
-        run: pnpm exec playwright install --with-deps chromium firefox webkit
+        timeout-minutes: 6
+        env:
+          PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT: '30000'
+        run: pnpm exec playwright install chromium firefox webkit
       - name: Browser flows and accessibility
         run: pnpm test:e2e
       - name: Repeat WebKit regression flows

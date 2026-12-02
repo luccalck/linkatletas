@@ -90,7 +90,7 @@ describe.sequential('Plataforma, SMTP e S3 reais locais', () => {
   it('confirma CREF, impede duplicidade e permite verificacao de conta anterior sem administracao', async () => {
     const automatic = await buildApp({
       pool,
-      crefLookup: async (cref) => cref === '987650-G/SP' ? ['Treinador Consulta'] : ['Treinador Anterior'],
+      crefLookup: async (cref) => cref === '987650-G/SP' ? ['Treinador Consulta'] : ['TreinadorAnterior'],
     })
     try {
       const register = (name: string, email: string, cref: string) => automatic.inject({
@@ -113,7 +113,7 @@ describe.sequential('Plataforma, SMTP e S3 reais locais', () => {
       expect(duplicate.json().code).toBe('CREF_ALREADY_LINKED')
       const mismatch = await register('Pessoa Diferente', 'divergencia@platform-test.local', '987650-G/SP')
       expect(mismatch.statusCode, mismatch.body).toBe(422)
-      const previous = await signup('Treinador Anterior', 'coach')
+      const previous = await signup('TreinadorAnterior', 'coach')
       const renewed = await automatic.inject({
         method: 'POST',
         url: '/api/verifications',

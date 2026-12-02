@@ -97,6 +97,14 @@ export async function verificationRoutes(app: FastifyInstance, pool: Pool, looku
           )).rows[0]
           if (profile.verification_status === 'suspended')
             fail(409, 'VERIFICATION_SUSPENDED', 'A verificacao esta suspensa para esta conta.')
+          if (profile.verification_status === 'rejected') {
+            const revocation = await client.query(
+              "SELECT 1 FROM administrative_audit WHERE subject_id=$1 AND action='verification:rejected' LIMIT 1",
+              [user.id],
+            )
+            if (revocation.rowCount)
+              fail(409, 'VERIFICATION_REVOKED', 'A verificacao foi revogada para esta conta.')
+          }
           if (profile.verification_status === 'approved')
             fail(409, 'ALREADY_APPROVED', 'A verificacao atual ainda esta vigente.')
           return recordAutomaticVerification(client, user.id, cref)

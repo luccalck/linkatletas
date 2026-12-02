@@ -21,9 +21,11 @@ import { datetime } from '../../utils/format'
 function VerificationDecision({
   item,
   reload,
+  automatic,
 }: {
   item: Verification
   reload: () => Promise<void>
+  automatic: boolean
 }) {
   const [reason, setReason] = useState(''),
     [expiresAt, setExpiresAt] = useState('')
@@ -87,7 +89,7 @@ function VerificationDecision({
       )}
       {action.error && <Notice message={action.error} error />}
       {action.notice && <Notice message={action.notice} />}
-      {(item.status === 'pending' ||
+      {((item.status === 'pending' && !automatic) ||
         (item.status === 'approved' &&
           ['approved', 'suspended', 'expired'].includes(
             item.currentStatus || 'approved',
@@ -152,18 +154,19 @@ function VerificationDecision({
 }
 
 export function AdminVerificationScreen() {
-  const remote = useRemote<{ verifications: Verification[] }>(
+  const remote = useRemote<{ verifications: Verification[]; automatic?: boolean }>(
     '/admin/verifications',
   )
   return (
     <>
-      <Heading>Conferência manual de CREF</Heading>
+      <Heading>{remote.data?.automatic ? 'Historico de CREF' : 'Conferência manual de CREF'}</Heading>
       <RemoteState remote={remote} />
       {remote.data?.verifications.map((item) => (
         <VerificationDecision
           key={item.id}
           item={item}
           reload={remote.reload}
+          automatic={remote.data.automatic === true}
         />
       ))}
       {remote.data && !remote.data.verifications.length && (

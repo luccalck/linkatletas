@@ -12,6 +12,8 @@ import {
 import { bodySchema } from '../../shared/validation.js'
 import type { AppUser } from '../../../shared/contracts.js'
 import { LEGAL_VERSION } from '../../../shared/legal.js'
+import { recordAutomaticVerification } from './automatic-verification.js'
+import { confirmCref, type CrefLookup } from '../../services/cref-lookup.js'
 
 export const COOKIE = 'la_session'
 const loginSchema = z
@@ -21,6 +23,7 @@ const registerSchema = loginSchema
   .extend({
     name: z.string().trim().min(2).max(100),
     role: z.enum(['athlete', 'coach']),
+    cref: z.string().trim().max(50).optional(),
     termsAccepted: z
       .boolean()
       .refine(
@@ -34,6 +37,7 @@ export async function authRoutes(
   app: FastifyInstance,
   pool: Pool,
   secure: boolean,
+  crefLookup?: CrefLookup,
 ) {
   const dummyHash = await hashPassword('dummy-account-timing-value')
   const session = async (
@@ -88,6 +92,9 @@ export async function authRoutes(
         const input = registerSchema.parse(req.body)
         if (input.termsVersion !== LEGAL_VERSION)
           fail(400, 'TERMS_VERSION_REQUIRED', 'Atualize a pagina ou o aplicativo e aceite os Termos vigentes.')
+        const cref = input.role === 'coach' && crefLookup
+          ? await confirmCref(input.name, input.cref, crefLookup)
+          : ''
         const password = await hashPassword(input.password)
         const user = await transaction(pool, async (client) => {
           const { rows } = await client.query<AppUser>(
@@ -99,9 +106,11 @@ export async function authRoutes(
               input.role,
             ],
           )
-          await client.query('INSERT INTO profiles(user_id) VALUES($1)', [
-            rows[0].id,
+          await client.query('INSERT INTO profiles(user_id,cref) VALUES($1,$2)', [
+            rows[0].id, cref,
           ])
+          if (cref)
+            await recordAutomaticVerification(client, rows[0].id, cref)
           await client.query(
             "INSERT INTO consent_history(user_id,purpose,granted,version) VALUES($1,'terms',true,$2)",
             [rows[0].id, input.termsVersion],
@@ -158,7 +167,7 @@ export async function authRoutes(
   app.get(
     '/auth/session',
     { schema: { tags: ['Autenticação'], summary: 'Consultar sessão atual' } },
-    async (req) => ({ user: req.user }),
+    async (req) => ({ user: req.user, ...(crefLookup ? { crefLookupRequired: true } : {}) }),
   )
   app.post(
     '/auth/logout',

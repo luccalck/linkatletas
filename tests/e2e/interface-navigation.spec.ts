@@ -275,3 +275,17 @@ test('visitante navega pelo site e chega ao cadastro de treinador com o perfil c
   })
   expect(state.unhandled).toEqual([])
 })
+
+test('cadastro mostra o CREF somente ao treinador e preserva o aceite dos Termos', async ({ page }) => {
+  await page.route('**/api/auth/session', (route) =>
+    route.fulfill({ json: { user: null, crefLookupRequired: true } }),
+  )
+  await page.goto('/login?cadastro=1&perfil=treinador')
+  const cref = page.getByRole('textbox', { name: 'CREF profissional' })
+  await expect(cref).toBeVisible()
+  await expect(cref).toHaveAttribute('required', '')
+  await expect(cref).toHaveAccessibleDescription(/Somente o registro segue/)
+  await expect(page.getByRole('checkbox', { name: /Termos de Serviço/ })).not.toBeChecked()
+  await page.getByRole('button', { name: 'Sou atleta', exact: true }).click()
+  await expect(cref).toHaveCount(0)
+})

@@ -34,7 +34,7 @@ export const ACADEMIC_IDENTIFICATION = {
 
 export const CREF_VERIFICATION_GUIDE = {
   reviewer:
-    'A conferência do CREF é documental e realizada manualmente pelo perfil administrador da plataforma LinkAtletas, com registro de justificativa, validade e trilha de auditoria. Não há consulta automática nem vínculo, parceria ou endosso oficial do Sistema CONFEF/CREFs.',
+    'A conferência do CREF é documental e realizada manualmente pelo perfil administrador da plataforma LinkAtletas, com registro de justificativa, validade e trilha de auditoria. A aprovação é interna e não representa vínculo, parceria ou endosso oficial do Sistema CONFEF/CREFs.',
   states: [
     {
       status: 'unsubmitted',
@@ -75,11 +75,11 @@ export const CREF_VERIFICATION_GUIDE = {
   ],
 } as const
 
-const privacyPolicyVersion = '2026-12-01'
+const privacyPolicyVersion = '2026-12-01.1'
 
 export const PRIVACY_POLICY_SUMMARY = {
   version: privacyPolicyVersion,
-  text: 'O LinkAtletas coleta apenas os dados necessários para autenticação, perfil esportivo, conferência manual de CREF por administrador, gestão de vínculos, prescrição/execução de treinos, mensagens, consultorias e avaliações. Dados privados de saúde (isolados por titular no banco), vídeos de performance e comunicações não transacionais dependem de consentimento específico e separado dos Termos de Serviço. Não coletamos CPF nem dados de cartão na plataforma, não utilizamos pixels de publicidade ou analytics de rastreamento, e recursos externos opcionais do Google permanecem desativados até escolha explícita do usuário.',
+  text: 'O LinkAtletas coleta apenas os dados necessários para autenticação, perfil esportivo, verificação de CREF, gestão de vínculos, prescrição/execução de treinos, mensagens, consultorias e avaliações. Dados privados de saúde (isolados por titular no banco), vídeos de performance e comunicações não transacionais dependem de consentimento específico e separado dos Termos de Serviço. Não coletamos CPF nem dados de cartão na plataforma, não utilizamos pixels de publicidade ou analytics de rastreamento, e recursos externos opcionais do Google permanecem desativados até escolha explícita do usuário.',
   retention:
     'Demonstração acadêmica (SENAI, ADS, SAGA 12871). O titular autenticado pode exportar dados em JSON, revogar consentimentos e solicitar o encerramento com a senha atual. A revogação de performance interrompe o acesso assim que a alteração é confirmada. Os arquivos são eliminados do armazenamento em segundo plano, com novas tentativas em caso de falha. O encerramento revoga sessões e tokens, elimina dados privados e anonimiza conta e perfil. Referências mínimas de contratos, registros financeiros conciliados e trilhas de auditoria seguem a retenção aplicável. Backups cifrados têm retenção de sete dias.',
 }
@@ -109,7 +109,7 @@ export const PRIVACY_POLICY_DOCUMENT: LegalDocument = {
       items: [
         'Conta e autenticação (nome, e-mail, senha protegida por hash scrypt, perfil atleta/treinador e hashes SHA-256 de tokens de sessão/recuperação): criação da conta, controle de acesso e proteção contra fraude — Execução de contrato/procedimentos preliminares (art. 7º, V) e legítimo interesse/segurança (art. 7º, IX).',
         'Perfil esportivo (cidade, apresentação, modalidades, objetivos, nível, disponibilidade, formato de atendimento e valor de referência mensal): cálculo explicável de compatibilidade e descoberta interna entre atletas e treinadores autenticados — Execução de contrato (art. 7º, V). O e-mail e o orçamento do atleta não são exibidos nos cartões de busca.',
-        'Conferência profissional de treinador (número de CREF, formação, observações opcionais e comprovante privado cifrado em imagem ou PDF): verificação documental manual interna pelo administrador antes de exibir o treinador na busca — Execução de contrato (art. 7º, V) e prevenção à fraude/segurança dos usuários (art. 7º, IX). Acessível apenas ao treinador titular e ao administrador.',
+        'Verificação profissional de treinador (número de CREF e nome completo): a consulta ao CONFEF confirma a correspondência na listagem para habilitar a busca. Comprovantes de conferências anteriores ficam cifrados e restritos ao titular e à administração. A finalidade é habilitar o perfil e proteger os usuários contra fraude.',
         'Vínculos, treinos, execuções, mensagens, consultorias e avaliações: prestação do acompanhamento esportivo entre atleta e treinador vinculados, com cifragem em repouso (AES-256-GCM) para notas/métricas de execução, mensagens, descrição de consultorias e feedbacks de mídia — Execução de contrato (art. 7º, V). O administrador não acessa conversas, treinos ou saúde, atuando apenas em avaliações denunciadas.',
         'Dados privados de saúde (altura, peso e anotações pessoais opcionais): armazenamento cifrado em repouso e isolado por política de linha (RLS) exclusivamente para o próprio titular — Consentimento específico e destacado (art. 11, I, da LGPD), separado dos Termos de Serviço.',
         'Vídeos e arquivos de performance esportiva: envio opcional pelo atleta em vínculos ativos, cifrados em blocos no armazenamento privado para análise técnica do treinador — Consentimento específico (art. 7º, I), separado dos Termos de Serviço.',
@@ -124,6 +124,7 @@ export const PRIVACY_POLICY_DOCUMENT: LegalDocument = {
         'A aplicação publicada utiliza provedores técnicos com separação entre ambientes de Produção, Preview e desenvolvimento local, sem comercialização ou compartilhamento publicitário de dados pessoais:',
       ],
       items: [
+        'Consulta profissional do CONFEF, quando ativa no cadastro ou na renovação da verificação. Apenas o número do CREF segue para a pesquisa. O LinkAtletas compara o nome internamente e registra o resultado da conferência. A resposta bruta não é armazenada.',
         'Vercel (região gru1 — São Paulo): hospedagem HTTPS da aplicação web e execução das rotas da API, com redação de cabeçalhos sensíveis (cookies e tokens) nos registros.',
         'Neon (PostgreSQL gerenciado com TLS verificado): persistência relacional com contas de execução de privilégio mínimo separadas para Produção e Preview e RLS na tabela de saúde.',
         'Tigris (armazenamento S3 privado): guarda exclusivamente objetos cifrados pela aplicação (comprovantes de CREF, mídias de treino/mensagem e backups cifrados em bucket separado).',
@@ -168,10 +169,10 @@ export const PRIVACY_POLICY_DOCUMENT: LegalDocument = {
 
 export const TERMS_OF_SERVICE_DOCUMENT: LegalDocument = {
   version: LEGAL_VERSION,
-  updatedAt: '27/11/2026',
+  updatedAt: '01/12/2026',
   title: 'Termos de Serviço e Condições de Uso',
   summary:
-    'Papéis da plataforma, de atletas, treinadores e administração, regras de convivência, conferência manual de CREF, modo financeiro acadêmico, cancelamento e diretrizes do CDC.',
+    'Papéis da plataforma, de atletas, treinadores e administração, regras de convivência, verificação de CREF, modo financeiro acadêmico, cancelamento e diretrizes do CDC.',
   sections: [
     {
       id: 'objeto-e-natureza',
@@ -191,19 +192,20 @@ export const TERMS_OF_SERVICE_DOCUMENT: LegalDocument = {
         'Plataforma LinkAtletas: fornece a infraestrutura tecnológica de descoberta, registro de vínculos, organização de treinos e comunicação privada. A plataforma não prescreve exercícios diretamente, não substitui avaliação médica e não atua como empregadora dos treinadores.',
         'Atletas: comprometem-se a fornecer informações cadastrais verdadeiras, respeitar os limites de saúde e segurança física, utilizar os materiais prescritos apenas para uso pessoal e publicar avaliações honestas somente sobre vínculos reais (após o período mínimo de 7 dias de vínculo ativo).',
         'Treinadores: declaram possuir habilitação profissional regular e vigente perante o Conselho Regional de Educação Física (CREF) para as modalidades ofertadas, respondendo técnica e legalmente pelas prescrições, orientações e feedbacks prestados aos atletas.',
-        'Administração: perfil institucional provisionado internamente (indisponível no cadastro público) responsável pela conferência documental manual de CREF, moderação justificada de avaliações denunciadas, acompanhamento de solicitações de privacidade e configuração de parâmetros operacionais.',
+        'Administração: perfil institucional provisionado internamente para acompanhamento e moderação de registros, avaliações denunciadas, solicitações de privacidade e parâmetros operacionais.',
       ],
     },
     {
       id: 'verificacao-cref',
-      title: '3. Conferência documental manual do CREF',
+      title: '3. Verificação de CREF',
       paragraphs: [
-        CREF_VERIFICATION_GUIDE.reviewer,
+        'Quando a consulta automática está ativa, a plataforma confere o número do CREF e a correspondência do nome na listagem do CONFEF. A confirmação permite a exibição do perfil nos termos da plataforma. A consulta à listagem não equivale a uma certidão de regularidade ou prova de identidade.',
         'Em ambientes de desenvolvimento e demonstração acadêmica, perfis fictícios de teste são identificados expressamente em sua descrição e não representam habilitação profissional real.',
       ],
-      items: CREF_VERIFICATION_GUIDE.states.map(
-        (state) => `${state.label}: ${state.meaning}`,
-      ),
+      items: [
+        'A verificação tem validade interna. O treinador pode fazer nova consulta após o vencimento.',
+        'A administração pode suspender ou revogar o acesso do perfil à busca quando necessário, com registro da decisão.',
+      ],
     },
     {
       id: 'regras-de-uso',

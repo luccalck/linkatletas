@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { CREF_LOOKUP_NOTICE } from '../../../../shared/cref'
 import type { AppUser } from '../../../../shared/contracts'
 import { ACADEMIC_IDENTIFICATION } from '../../../../shared/legal'
 import { api, authenticate } from '../../services/api'
@@ -28,11 +29,30 @@ export function AuthScreen({
   const [email, setEmail] = useState(''),
     [password, setPassword] = useState(''),
     [name, setName] = useState(''),
+    [cref, setCref] = useState(''),
     [token, setToken] = useState(''),
     [termsAccepted, setTermsAccepted] = useState(false),
     [showLegal, setShowLegal] = useState(false)
   const action = useAction()
   const [role, setRole] = useState<'athlete' | 'coach'>('athlete')
+
+  const [crefLookupRequired, setCrefLookupRequired] = useState<boolean | null>(null)
+  const [crefConfigError, setCrefConfigError] = useState(false)
+  const [crefConfigAttempt, setCrefConfigAttempt] = useState(0)
+  const coachRegistration = mode === 'register' && role === 'coach'
+
+  useEffect(() => {
+    if (!coachRegistration) {
+      setCrefLookupRequired(null)
+      return
+    }
+    setCrefConfigError(false)
+    let active = true
+    void api<{ crefLookupRequired?: boolean }>('/auth/session')
+      .then((data) => { if (active) setCrefLookupRequired(data.crefLookupRequired === true) })
+      .catch(() => { if (active) setCrefConfigError(true) })
+    return () => { active = false }
+  }, [coachRegistration, crefConfigAttempt])
 
   const changeMode = (next: 'login' | 'register' | 'forgot' | 'reset') => {
     setMode(next)
@@ -65,6 +85,7 @@ export function AuthScreen({
             mode === 'register' ? name.trim() : undefined,
             role,
             termsAccepted,
+            coachRegistration && crefLookupRequired ? cref.trim() : undefined,
           ),
         )
       },
@@ -108,6 +129,26 @@ export function AuthScreen({
               selected={[role]}
               onChange={(values) => setRole(values[0] as 'athlete' | 'coach')}
             />
+            {coachRegistration && crefConfigError && (
+              <>
+                <Notice message="Falha ao consultar a configuracao do cadastro." error />
+                <Button
+                  title="Tentar novamente"
+                  onPress={() => {
+                    setCrefConfigError(false)
+                    setCrefConfigAttempt((attempt) => attempt + 1)
+                  }}
+                />
+              </>
+            )}
+            {coachRegistration && crefLookupRequired && (
+              <Field
+                label="CREF profissional"
+                value={cref}
+                onChange={setCref}
+                hint={`Exemplo: 123456-G/SP. ${CREF_LOOKUP_NOTICE}`}
+              />
+            )}
           </>
         )}
         {mode !== 'reset' && (
@@ -170,7 +211,10 @@ export function AuthScreen({
                     ? 'Enviar instruções'
                     : 'Atualizar senha'
           }
-          disabled={action.busy || (mode === 'register' && !termsAccepted)}
+          disabled={
+            action.busy || (mode === 'register' && !termsAccepted) ||
+            (coachRegistration && (crefLookupRequired === null || (crefLookupRequired && !cref.trim())))
+          }
           onPress={() => void submit()}
         />
       </Panel>

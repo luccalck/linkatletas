@@ -598,8 +598,13 @@ export const describeOpenApi: SwaggerTransformObject = (input) => {
       example: LEGAL_VERSION,
       description: 'Versao exibida no formulario e exigida pela API.',
     })
+    Object.assign(body.properties!.cref, {
+      example: '123456-G/SP',
+      description: 'Obrigatorio para treinador quando auth/session informar crefLookupRequired.',
+    })
+    Object.assign(register.responses, errors('409', '422', '503'))
     register.description =
-      'Cadastro de atleta ou treinador. O aceite dos Termos e os consentimentos opcionais sao registrados separadamente.'
+      'Cadastro de atleta ou treinador. Com a consulta ativa, a correspondencia na listagem do CONFEF libera o registro do treinador. Os Termos e os consentimentos opcionais sao registrados separadamente.'
   }
 
   const nativeSession = object({
@@ -624,7 +629,7 @@ export const describeOpenApi: SwaggerTransformObject = (input) => {
     {},
   ]
   paths[`${auth}/session`].get.description =
-    'Retorna HTTP 200 com user nulo quando nao ha sessao ativa.'
+    'Retorna HTTP 200 com user nulo quando nao ha sessao ativa. crefLookupRequired informa se o cadastro de treinador exige a consulta profissional.'
 
   const forgotResponse = json(
     'Instrucoes enfileiradas se a conta existir.',
@@ -669,15 +674,16 @@ export const describeOpenApi: SwaggerTransformObject = (input) => {
   )
   paths['/api/verifications'].get.responses['200'] = json(
     'Historico de verificacoes do treinador.',
-    object({ verifications: array(ref('Verification')) }),
+    object({ verifications: array(ref('Verification')), automatic: { type: 'boolean' } }, ['verifications']),
   )
   paths['/api/verifications'].post.responses['201'] = json(
-    'Submissao registrada para conferencia manual.',
+    'Verificacao profissional registrada. A consulta ativa confirma o registro automaticamente.',
     object({ verification: ref('Verification') }),
   )
+  Object.assign(paths['/api/verifications'].post.responses, errors('409', '422', '503'))
   paths['/api/admin/verifications'].get.responses['200'] = json(
-    'Submissoes profissionais para conferencia administrativa.',
-    object({ verifications: array(ref('Verification')) }),
+    'Historico profissional para acompanhamento da administracao.',
+    object({ verifications: array(ref('Verification')), automatic: { type: 'boolean' } }, ['verifications']),
   )
   paths['/api/admin/verifications/{id}'].patch.responses['200'] = json(
     'Decisao administrativa registrada com auditoria.',

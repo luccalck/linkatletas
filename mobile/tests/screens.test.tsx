@@ -423,6 +423,7 @@ describe('operacoes das telas nativas com API e ambiente controlados', () => {
       'Novo Titular',
       'athlete',
       true,
+      undefined,
     )
 
     // PrivacyScreen: full legal documents expandable and exact consent labels preserved

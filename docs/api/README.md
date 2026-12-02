@@ -2,7 +2,7 @@
 
 A API REST própria do LinkAtletas atende a interface Web e o aplicativo Android. O contrato utiliza OpenAPI 3.0.3 e registra **66 caminhos**, **80 operações REST**, **23 esquemas reutilizáveis** em `components.schemas` e **3 esquemas de segurança** (`cookieAuth`, `bearerAuth` e `webhookToken`).
 
-Não existe integração automática com API externa do Sistema CONFEF/CREFs: a equipe não tem integração oficial externa para essa consulta. O treinador submete a documentação em `POST /api/verifications`. O administrador aprova ou rejeita a submissão em `PATCH /api/admin/verifications/:id`, com justificativa e validade quando aplicável. A operação `PATCH /api/admin/coaches/:id/verification` permite suspender ou marcar o cadastro profissional como rejeitado, com justificativa. As decisões ficam registradas na trilha de auditoria.
+A consulta automática pesquisa o registro na página do CONFEF e compara o nome no servidor. A correspondência libera o perfil sem etapa de aprovação administrativa e é registrada com origem `confef`. `GET /api/auth/session` informa `crefLookupRequired: true` quando a consulta está ativa. Divergência retorna 422, registro já vinculado retorna 409 e a indisponibilidade retorna 503. A administração acompanha o histórico e pode suspender ou revogar registros com justificativa.
 
 | Ambiente | Base REST | Swagger | JSON do ambiente |
 |---|---|---|---|
@@ -16,7 +16,7 @@ Contratos compartilhados entre Web, aplicativo e API: [Core](../../shared/contra
 ## Roteiro de demonstração
 
 1. Abra o Swagger (`/api/docs/`). Em **Operação**, execute `GET /api/health` e confira `200` com `database: "postgresql"`.
-2. Em **Conta e privacidade**, execute `GET /api/privacy/terms` e `GET /api/privacy/policy` sem autenticação e confira as versões vigentes dos Termos (`2026-11-27`) e da Política (`2026-11-28`). Em **Autenticação**, abra `POST /api/auth/register` e mostre `termsAccepted: true` e `termsVersion`.
+2. Em **Conta e privacidade**, execute `GET /api/privacy/terms` e `GET /api/privacy/policy` sem autenticação e confira as versões vigentes dos Termos (`2026-11-27`) e da Política (`2026-11-30`). Em **Autenticação**, abra `POST /api/auth/register` e mostre `termsAccepted: true` e `termsVersion`.
 3. Em **Arquivos privados**, abra `POST /api/media`, `PUT /api/media/uploads/{id}/parts/{part}`, `GET /api/media/{id}/content` e `GET /api/media/{id}/captions` para inspecionar `multipart/form-data`, `application/octet-stream`, cabeçalho `Range` (`206` e `416` sem corpo) e retorno `text/vtt`.
 4. Na seção **Schemas** ao final do Swagger, confira os modelos estruturados (`AppUser`, `Profile`, `CoachCard`, `Verification`, `Contract`, `MediaAsset`, `Message`, `Review`, `Consultation`, `BillingSubscription`, `LegalDocument` e `ApiError`). Para demonstrar escritas autenticadas, use o ambiente local com as contas fictícias descritas no [manual de operação](../operacao/manual.md); `persistAuthorization` permanece desativado (`false`) no Swagger.
 
@@ -88,7 +88,7 @@ Login no aplicativo Android (`POST /api/auth/native/login`, sem cookie) — reto
 }
 ```
 
-### 2. Submissão e conferência manual de CREF na API própria
+### 2. Conferência manual de CREF em ambiente local de demonstração
 
 1. O treinador autenticado (`role: "coach"`) envia o registro e aponta opcionalmente um comprovante privado (`image/*` ou `application/pdf`) previamente enviado com `purpose=verification`:
 
@@ -201,7 +201,7 @@ O link de redefinição usa `/redefinir-senha#token=...`; o fragmento não trafe
 
 ## Validação profissional, vínculo e treino
 
-O treinador submete o número de CREF com evidência textual e/ou comprovante privado. Um administrador realiza a conferência humana e registra a decisão em `PATCH /admin/verifications/:id`. A API própria persiste estado, validade, perfil e auditoria. O registro só habilita descoberta, aceite e checkout enquanto a aprovação estiver vigente. [Fluxo de CREF](../diagramas/sequencia-cref-manual.svg)
+Com a consulta automática ativa, o treinador cadastra ou renova o registro em `POST /verifications` com `{cref}`. A correspondência exata habilita a elegibilidade quando o perfil atende aos demais requisitos. O ambiente local de demonstração pode executar o fluxo documental histórico com contas fictícias. [Fluxo documental histórico](../diagramas/sequencia-cref-manual.svg)
 
 | Método e rota | Entrada/retorno |
 |---|---|
@@ -309,3 +309,9 @@ Execute `pnpm api:export` para regenerar `docs/api/openapi.json` e `pnpm docs:ch
 ## Elegibilidade profissional nas operações
 
 Solicitar vínculo exige treinador com conta ativa e aprovação vigente. Aceitar solicitação pendente revalida o estado e o prazo da aprovação profissional (`403 UNVERIFIED` se expirado ou suspenso). O checkout revalida essas condições antes de criar ou retornar assinatura, respondendo `409 UNAVAILABLE_COACH` sem iniciar cobrança caso o profissional esteja inelegível. O catálogo `GET /billing/plans` também filtra contas desativadas e aprovações vencidas.
+
+## Configurar a consulta automática do CREF
+
+Na Vercel, produção e preview ativam a consulta por padrão e o Chromium vem no pacote da função. Para validar localmente, instale Chromium com `pnpm exec playwright install chromium` ou configure `CREF_BROWSER_EXECUTABLE_PATH`, e defina `CREF_LOOKUP_ENABLED=true`. O valor `false` ativa o fluxo documental local ou permite uma reversão operacional. A consulta confirma presença na listagem e correspondência do nome. A fonte pública não fornece por esse fluxo uma certidão de regularidade ou prova de identidade. APKs antigos precisam da atualização para oferecer o campo no cadastro.
+
+A pesquisa reproduz a consulta pública pelo navegador. A disponibilidade e o formato são definidos pelo site do conselho. Se ele bloquear ou ficar indisponível, o cadastro de treinador recebe 503 com orientação de retentativa. O fluxo acadêmico com contas fictícias mantém a automação desativada.

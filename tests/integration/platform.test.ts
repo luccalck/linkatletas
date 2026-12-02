@@ -87,6 +87,47 @@ describe.sequential('Plataforma, SMTP e S3 reais locais', () => {
     await app?.close()
     await pool.end()
   })
+  it('confirma CREF, impede duplicidade e permite verificacao de conta anterior sem administracao', async () => {
+    const automatic = await buildApp({
+      pool,
+      crefLookup: async (cref) => cref === '987650-G/SP' ? ['Treinador Consulta'] : ['Treinador Anterior'],
+    })
+    try {
+      const register = (name: string, email: string, cref: string) => automatic.inject({
+        method: 'POST',
+        url: '/api/auth/native/register',
+        payload: { name, email, role: 'coach', password: 'SenhaTeste123!', termsAccepted: true, termsVersion: '2026-11-27', cref },
+      })
+      const first = await register('Treinador Consulta', 'consulta@platform-test.local', '987650-G/SP')
+      expect(first.statusCode, first.body).toBe(201)
+      const id = first.json().user.id
+      const stored = (await pool.query(
+        `SELECT p.verification_status,v.source,v.reviewer_id,v.expires_at
+         FROM profiles p JOIN verifications v ON v.coach_id=p.user_id WHERE p.user_id=$1`,
+        [id],
+      )).rows[0]
+      expect(stored).toMatchObject({ verification_status: 'approved', source: 'confef', reviewer_id: null })
+      expect(new Date(stored.expires_at).getTime()).toBeGreaterThan(Date.now())
+      const duplicate = await register('Treinador Consulta', 'duplicado@platform-test.local', '987650-G/SP')
+      expect(duplicate.statusCode, duplicate.body).toBe(409)
+      expect(duplicate.json().code).toBe('CREF_ALREADY_LINKED')
+      const mismatch = await register('Pessoa Diferente', 'divergencia@platform-test.local', '987650-G/SP')
+      expect(mismatch.statusCode, mismatch.body).toBe(422)
+      const previous = await signup('Treinador Anterior', 'coach')
+      const renewed = await automatic.inject({
+        method: 'POST',
+        url: '/api/verifications',
+        headers: { authorization: 'Bearer ' + previous.token },
+        payload: { cref: '987651-G/SP' },
+      })
+      expect(renewed.statusCode, renewed.body).toBe(201)
+      expect(renewed.json().verification).toMatchObject({
+        status: 'approved', source: 'confef', reviewerId: null,
+      })
+    } finally {
+      await automatic.close()
+    }
+  })
   it('Bearer permite mutação nativa, cookie continua exigindo Origin', async () => {
     const response = await app.inject({
       method: 'PUT',

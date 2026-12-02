@@ -8,6 +8,8 @@ import { requireUser } from '../../shared/security.js'
 import { bodySchema, idSchema } from '../../shared/validation.js'
 import { notifyUsers } from '../interactions/notifications.js'
 import { parseCref } from '../../../shared/cref.js'
+import { confirmCref, normalizeRegistryName, type CrefLookup } from '../../services/cref-lookup.js'
+import { recordAutomaticVerification } from './automatic-verification.js'
 
 const select = `SELECT v.id,v.coach_id AS "coachId",u.name AS "coachName",v.cref,v.qualification,v.evidence,v.status,v.reason,
  v.submitted_at AS "submittedAt",v.reviewed_at AS "reviewedAt",v.reviewer_id AS "reviewerId",v.document_id AS "documentId",v.expires_at AS "expiresAt",v.source,p.verification_status AS "currentStatus",p.verification_reason AS "currentReason" FROM verifications v JOIN users u ON u.id=v.coach_id JOIN profiles p ON p.user_id=v.coach_id`
@@ -21,7 +23,7 @@ const submission = z
     documentId: idSchema.optional(),
   })
   .strict()
-  .refine(input => !!input.documentId || input.evidence.length >= 10, {
+const manualSubmission = submission.refine(input => !!input.documentId || input.evidence.length >= 10, {
     message: 'Insira uma imagem do CREF ou uma evidência profissional de pelo menos 10 caracteres.',
   })
 const decision = z
@@ -37,7 +39,7 @@ const decision = z
       .optional(),
   })
   .strict()
-export async function verificationRoutes(app: FastifyInstance, pool: Pool) {
+export async function verificationRoutes(app: FastifyInstance, pool: Pool, lookup?: CrefLookup) {
   app.get(
     '/verifications',
     {
@@ -49,6 +51,7 @@ export async function verificationRoutes(app: FastifyInstance, pool: Pool) {
     async (req) => {
       const user = requireUser(req, 'coach')
       return {
+        ...(lookup ? { automatic: true } : {}),
         verifications: (
           await pool.query<Verification>(
             `${select} WHERE v.coach_id=$1 ORDER BY v.submitted_at DESC`,
@@ -61,16 +64,47 @@ export async function verificationRoutes(app: FastifyInstance, pool: Pool) {
   app.post(
     '/verifications',
     {
+      config: { rateLimit: { max: 5, timeWindow: '1 minute' } },
       schema: {
         tags: ['Validação profissional'],
-        summary: 'Submeter registro à conferência manual',
-        body: bodySchema(submission),
+        summary: 'Consultar e registrar a verificacao profissional',
+        body: bodySchema(lookup ? submission : manualSubmission),
       },
     },
     async (req, reply) => {
       const user = requireUser(req, 'coach')
-      const input = submission.parse(req.body)
+      const input = (lookup ? submission : manualSubmission).parse(req.body)
       input.cref = parseCref(input.cref)
+      if (lookup) {
+        const current = (await pool.query<{ verification_status: string }>(
+          'SELECT verification_status FROM profiles WHERE user_id=$1',
+          [user.id],
+        )).rows[0]
+        if (current?.verification_status === 'suspended')
+          fail(409, 'VERIFICATION_SUSPENDED', 'A verificacao esta suspensa para esta conta.')
+        const cref = await confirmCref(user.name, input.cref, lookup)
+        const id = await transaction(pool, async (client) => {
+          const account = (await client.query<{ name: string }>(
+            'SELECT name FROM users WHERE id=$1 AND disabled_at IS NULL FOR UPDATE',
+            [user.id],
+          )).rows[0]
+          if (!account) fail(401, 'UNAUTHENTICATED', 'Esta conta foi encerrada.')
+          if (normalizeRegistryName(account.name) !== normalizeRegistryName(user.name))
+            fail(409, 'PROFILE_CHANGED', 'O nome do perfil mudou. Consulte o CREF novamente.')
+          const profile = (await client.query<{ verification_status: string }>(
+            'SELECT verification_status FROM profiles WHERE user_id=$1 FOR UPDATE',
+            [user.id],
+          )).rows[0]
+          if (profile.verification_status === 'suspended')
+            fail(409, 'VERIFICATION_SUSPENDED', 'A verificacao esta suspensa para esta conta.')
+          if (profile.verification_status === 'approved')
+            fail(409, 'ALREADY_APPROVED', 'A verificacao atual ainda esta vigente.')
+          return recordAutomaticVerification(client, user.id, cref)
+        })
+        return reply.code(201).send({
+          verification: (await pool.query<Verification>(`${select} WHERE v.id=$1`, [id])).rows[0],
+        })
+      }
       const id = await transaction(pool, async (client) => {
         if (input.documentId) {
           const document = await client.query(
@@ -133,6 +167,7 @@ export async function verificationRoutes(app: FastifyInstance, pool: Pool) {
     async (req) => {
       requireUser(req, 'admin')
       return {
+        ...(lookup ? { automatic: true } : {}),
         verifications: (
           await pool.query<Verification>(
             `${select} ORDER BY (v.status='pending') DESC,v.submitted_at DESC`,
@@ -157,6 +192,8 @@ export async function verificationRoutes(app: FastifyInstance, pool: Pool) {
     },
     async (req) => {
       const user = requireUser(req, 'admin')
+      if (lookup)
+        fail(409, 'AUTOMATIC_VERIFICATION', 'O treinador deve consultar seu registro no proprio perfil.')
       const id = idSchema.parse(req.params.id)
       const input = decision.parse(req.body)
       await transaction(pool, async (client) => {

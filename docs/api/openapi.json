@@ -1503,6 +1503,12 @@
                       "coach"
                     ]
                   },
+                  "cref": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "example": "123456-G/SP",
+                    "description": "Obrigatorio para treinador quando auth/session informar crefLookupRequired."
+                  },
                   "termsAccepted": {
                     "type": "boolean",
                     "enum": [
@@ -1716,33 +1722,21 @@
             }
           },
           "409": {
-            "description": "Default Response",
+            "description": "Conflito de estado ou unicidade.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "fields": {
-                      "type": "object",
-                      "additionalProperties": {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message"
-                  ],
-                  "additionalProperties": true
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Erro na requisicao.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -1810,9 +1804,19 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Integracao externa desabilitada ou indisponivel.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         },
-        "description": "Cadastro de atleta ou treinador. O aceite dos Termos e os consentimentos opcionais sao registrados separadamente."
+        "description": "Cadastro de atleta ou treinador. Com a consulta ativa, a correspondencia na listagem do CONFEF libera o registro do treinador. Os Termos e os consentimentos opcionais sao registrados separadamente."
       }
     },
     "/api/auth/login": {
@@ -2170,6 +2174,12 @@
                       "coach"
                     ]
                   },
+                  "cref": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "example": "123456-G/SP",
+                    "description": "Obrigatorio para treinador quando auth/session informar crefLookupRequired."
+                  },
                   "termsAccepted": {
                     "type": "boolean",
                     "enum": [
@@ -2355,33 +2365,21 @@
             }
           },
           "409": {
-            "description": "Default Response",
+            "description": "Conflito de estado ou unicidade.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "fields": {
-                      "type": "object",
-                      "additionalProperties": {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message"
-                  ],
-                  "additionalProperties": true
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Erro na requisicao.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -2449,9 +2447,19 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Integracao externa desabilitada ou indisponivel.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         },
-        "description": "Cadastro de atleta ou treinador. O aceite dos Termos e os consentimentos opcionais sao registrados separadamente."
+        "description": "Cadastro de atleta ou treinador. Com a consulta ativa, a correspondencia na listagem do CONFEF libera o registro do treinador. Os Termos e os consentimentos opcionais sao registrados separadamente."
       }
     },
     "/api/auth/native/login": {
@@ -2799,6 +2807,9 @@
                       ],
                       "additionalProperties": true,
                       "nullable": true
+                    },
+                    "crefLookupRequired": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -3035,7 +3046,7 @@
             }
           }
         },
-        "description": "Retorna HTTP 200 com user nulo quando nao ha sessao ativa."
+        "description": "Retorna HTTP 200 com user nulo quando nao ha sessao ativa. crefLookupRequired informa se o cadastro de treinador exige a consulta profissional."
       }
     },
     "/api/auth/logout": {
@@ -3930,6 +3941,9 @@
                       "items": {
                         "$ref": "#/components/schemas/Verification"
                       }
+                    },
+                    "automatic": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -4166,7 +4180,7 @@
         }
       },
       "post": {
-        "summary": "Submeter registro à conferência manual",
+        "summary": "Consultar e registrar a verificacao profissional",
         "tags": [
           "Validação profissional"
         ],
@@ -4213,7 +4227,7 @@
         },
         "responses": {
           "201": {
-            "description": "Submissao registrada para conferencia manual.",
+            "description": "Verificacao profissional registrada. A consulta ativa confirma o registro automaticamente.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4359,33 +4373,21 @@
             }
           },
           "409": {
-            "description": "Default Response",
+            "description": "Conflito de estado ou unicidade.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "fields": {
-                      "type": "object",
-                      "additionalProperties": {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message"
-                  ],
-                  "additionalProperties": true
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Erro na requisicao.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -4453,6 +4455,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Integracao externa desabilitada ou indisponivel.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         }
       }
@@ -4465,7 +4477,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Submissoes profissionais para conferencia administrativa.",
+            "description": "Historico profissional para acompanhamento da administracao.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4476,6 +4488,9 @@
                       "items": {
                         "$ref": "#/components/schemas/Verification"
                       }
+                    },
+                    "automatic": {
+                      "type": "boolean"
                     }
                   },
                   "required": [

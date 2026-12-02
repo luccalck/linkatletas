@@ -18,7 +18,7 @@ export function VerificationForm({
   onChange: () => unknown
   profile: Profile
 }) {
-  const { user } = useAuth()
+  const { user, crefLookupRequired } = useAuth()
   const remote = useRemote<{ verifications: Verification[] }>(
     '/verifications',
   )
@@ -43,6 +43,13 @@ export function VerificationForm({
     setSuccess('')
     try {
       const normalizedCref = parseCref(cref)
+      if (crefLookupRequired) {
+        await api('/verifications', json('POST', { cref: normalizedCref }))
+        setSuccess('CREF confirmado na consulta ao CONFEF.')
+        await remote.reload()
+        onChange()
+        return
+      }
       if (!file && !documentId)
         throw new Error('Insira uma imagem ou PDF do CREF para avaliação.')
       let document = documentId
@@ -77,7 +84,9 @@ export function VerificationForm({
           <h3>
             <ShieldCheck size={21} /> Verificação profissional
           </h3>
-          <p>{CREF_VERIFICATION_GUIDE.reviewer}</p>
+          <p>{crefLookupRequired
+            ? 'Consulte o registro no CONFEF usando o numero do CREF e o nome completo do seu perfil.'
+            : CREF_VERIFICATION_GUIDE.reviewer}</p>
         </div>
       </div>
       <div className="live-form live-grid-2">
@@ -92,13 +101,15 @@ export function VerificationForm({
       </div>
       {profile.qualification && <p>Formação: {profile.qualification}</p>}
       <p role="status" className="live-muted">
-        {pending || profile.verificationStatus === 'pending'
+        {crefLookupRequired
+          ? approved ? 'Registro profissional confirmado.' : 'Consulte o seu CREF para liberar o perfil na busca.'
+          : pending || profile.verificationStatus === 'pending'
           ? 'Aguarde a confirmação do administrador. Seu comprovante foi enviado para avaliação.'
           : approved
             ? 'CREF aprovado pelo administrador.'
             : 'Insira uma imagem do CREF para ser avaliada. Após o envio, aguarde a confirmação do administrador.'}
       </p>
-      <details className="cref-guide">
+      {!crefLookupRequired && <details className="cref-guide">
         <summary>Entenda os estados da conferência manual do CREF</summary>
         <ul className="legal-list">
           {CREF_VERIFICATION_GUIDE.states.map((state) => (
@@ -107,7 +118,7 @@ export function VerificationForm({
             </li>
           ))}
         </ul>
-      </details>
+      </details>}
       <State {...remote} retry={remote.reload} />
       {remote.data?.verifications.map((v) => (
         <article className="live-row" key={v.id}>
@@ -134,7 +145,20 @@ export function VerificationForm({
           <Badge status={v.status} />
         </article>
       ))}
-      {!approved &&
+      {crefLookupRequired && !approved && profile.verificationStatus !== 'suspended' && (
+        <form onSubmit={submit} className="live-form">
+          <label>
+            CREF
+            <input value={cref} required maxLength={50} placeholder="Ex.: 012345-G/SC" onChange={(event) => setCref(event.target.value)} />
+          </label>
+          <Notice error={error} success={success} focusResult />
+          <button type="submit" className="button button--dark" disabled={busy}>
+            {busy ? 'Consultando...' : 'Consultar CREF'}
+          </button>
+        </form>
+      )}
+      {crefLookupRequired && approved && <Notice success={success} focusResult />}
+      {!crefLookupRequired && !approved &&
         !pending &&
         profile.verificationStatus !== 'pending' &&
         remote.data &&

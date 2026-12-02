@@ -37,6 +37,8 @@ function createMockPool(options?: {
       }
       if (sql.includes('INSERT INTO privacy_requests'))
         return { rows: [{ id: '00000000-0000-4000-8000-000000000098' }], rowCount: 1 }
+      if (sql.includes('INSERT INTO verifications'))
+        return { rows: [{ id: '00000000-0000-4000-8000-000000000099' }], rowCount: 1 }
       if (sql.includes('SELECT password_hash FROM users')) {
         return options?.activeUser
           ? {
@@ -246,5 +248,77 @@ describe('cabecalhos de seguranca HTTP e contratos de privacidade/termos (sem Do
           q.params[1] === 'retained-financial',
       ),
     ).toBe(true)
+  })
+})
+
+describe('consulta profissional no cadastro', () => {
+  const registration = {
+    name: 'João Teste',
+    email: 'consulta-cref@unit.local',
+    password: 'SenhaTeste123!',
+    role: 'coach',
+    termsVersion: LEGAL_VERSION,
+    termsAccepted: true,
+    cref: '123-G/SP',
+  }
+
+  it('exige os Termos e aprova automaticamente o registro correspondente nos dois clientes', async () => {
+    const pool = createMockPool()
+    const requests: string[] = []
+    app = await buildApp({ pool, crefLookup: async (cref) => {
+      requests.push(cref)
+      return ['JOAO TESTE']
+    } })
+    const headers = { origin: 'http://localhost:5173' }
+    expect((await app.inject('/api/auth/session')).json()).toEqual({
+      user: null, crefLookupRequired: true,
+    })
+    const rejected = await app.inject({
+      method: 'POST', url: '/api/auth/register', headers,
+      payload: { ...registration, termsVersion: 'vencida' },
+    })
+    expect(rejected.statusCode).toBe(400)
+    expect(requests).toEqual([])
+    for (const route of ['/api/auth/register', '/api/auth/native/register']) {
+      const response = await app.inject({ method: 'POST', url: route, headers, payload: registration })
+      expect(response.statusCode, response.body).toBe(201)
+    }
+    expect(requests).toEqual(['000123-G/SP', '000123-G/SP'])
+    expect(pool.queries.filter(({ sql }) => sql.includes('INSERT INTO profiles')))
+      .toEqual(expect.arrayContaining([expect.objectContaining({ params: [expect.any(String), '000123-G/SP'] })]))
+    expect(pool.queries.filter(({ sql }) => sql.includes('verification:confef_confirmed'))).toHaveLength(2)
+    expect(pool.queries.filter(({ sql }) => sql.includes("verification_status='approved',"))).toHaveLength(2)
+    const termWrites = pool.queries.filter(({ sql }) => sql.includes('INSERT INTO consent_history'))
+    expect(termWrites).toHaveLength(2)
+    expect(termWrites.every(({ sql, params }) => sql.includes("'terms'") && params[1] === LEGAL_VERSION)).toBe(true)
+  })
+
+  it.each([
+    { cref: '', matches: ['Joao Teste'], status: 422, code: 'CREF_INVALID' },
+    { cref: '123-G/SP', matches: [], status: 422, code: 'CREF_NOT_CONFIRMED' },
+    { cref: '123-G/SP', matches: ['Outra Pessoa'], status: 422, code: 'CREF_NAME_MISMATCH' },
+    { cref: '123-G/SP', matches: null, status: 503, code: 'CREF_UNAVAILABLE' },
+  ])('retorna $code antes de criar a conta', async ({ cref, matches, status, code }) => {
+    const pool = createMockPool()
+    app = await buildApp({ pool, crefLookup: async () => {
+      if (!matches) throw new Error('Consulta fora do ar')
+      return matches
+    } })
+    const response = await app.inject({
+      method: 'POST', url: '/api/auth/native/register', payload: { ...registration, cref },
+    })
+    expect(response.statusCode, response.body).toBe(status)
+    expect(response.json().code).toBe(code)
+    expect(pool.queries.some(({ sql }) => sql.includes('INSERT INTO users'))).toBe(false)
+  })
+
+  it('mantem cadastro de atleta independente da consulta profissional', async () => {
+    const pool = createMockPool()
+    app = await buildApp({ pool, crefLookup: async () => { throw new Error('Chamada inesperada') } })
+    const response = await app.inject({
+      method: 'POST', url: '/api/auth/native/register',
+      payload: { ...registration, role: 'athlete', cref: undefined },
+    })
+    expect(response.statusCode, response.body).toBe(201)
   })
 })

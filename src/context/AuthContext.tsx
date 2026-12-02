@@ -15,6 +15,7 @@ interface AuthContextValue {
   user: AppUser | null
   loading: boolean
   error: string
+  crefLookupRequired: boolean
   login: (email: string, password: string, role?: Role) => Promise<AppUser>
   register: (
     name: string,
@@ -22,6 +23,7 @@ interface AuthContextValue {
     password: string,
     role: 'athlete' | 'coach',
     termsAccepted: boolean,
+    cref?: string,
   ) => Promise<AppUser>
   logout: () => Promise<void>
   accountClosed: boolean
@@ -47,6 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [accountClosed, setAccountClosed] = useState(false)
+  const [crefLookupRequired, setCrefLookupRequired] = useState(false)
   const currentUser = useRef<string | null>(null)
   const sessionRevision = useRef(0)
   function setSession(next: AppUser | null) {
@@ -63,8 +66,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setLoading(true)
     setError('')
     try {
-      const data = await api<{ user: AppUser | null }>('/auth/session')
-      if (revision === sessionRevision.current) setSession(data.user)
+      const data = await api<{ user: AppUser | null; crefLookupRequired?: boolean }>('/auth/session')
+      if (revision === sessionRevision.current) {
+        setSession(data.user)
+        setCrefLookupRequired(data.crefLookupRequired === true)
+      }
     } catch (e) {
       if (revision === sessionRevision.current)
         setError(e instanceof Error ? e.message : 'Falha ao recuperar sessão.')
@@ -117,10 +123,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     password: string,
     role: 'athlete' | 'coach',
     termsAccepted: boolean,
+    cref?: string,
   ) {
     const data = await api<{ user: AppUser }>(
       '/auth/register',
-      json('POST', { name, email, password, role, termsAccepted, termsVersion: TERMS_OF_SERVICE_DOCUMENT.version }),
+      json('POST', {
+        name, email, password, role, termsAccepted,
+        termsVersion: TERMS_OF_SERVICE_DOCUMENT.version,
+        ...(role === 'coach' && cref ? { cref } : {}),
+      }),
     )
     sessionRevision.current += 1
     setSession(data.user)
@@ -143,6 +154,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user,
         loading,
         error,
+        crefLookupRequired,
         login,
         register,
         logout,

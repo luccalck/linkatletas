@@ -21,10 +21,10 @@ O código final está fixado na tag [`sprint3-entrega-final`](https://github.com
 | Perfil | Fluxo principal |
 | --- | --- |
 | Atleta | Preenche o perfil, encontra um treinador, solicita vínculo, consulta fichas, registra a execução e pode enviar mídia privada com consentimento. |
-| Treinador | Solicita análise do CREF, decide pedidos de vínculo, publica treinos, acompanha execuções e fornece feedback. |
-| Administrador | Confere o CREF, registra a decisão no painel e modera avaliações. O acesso é provisionado pela equipe. |
+| Treinador | Confirma o registro profissional, decide pedidos de vínculo, publica treinos, acompanha execuções e fornece feedback. |
+| Administrador | Acompanha o histórico profissional, modera registros e avaliações. O acesso é provisionado pela equipe. |
 
-A Web responsiva e o aplicativo Android usam a mesma API. O administrador confere o CREF manualmente no conselho profissional. A API registra a decisão e aplica a elegibilidade do treinador na busca. Pela área de privacidade, o usuário pode gerenciar consentimentos, solicitar exportação dos próprios dados e encerrar a conta conforme as regras do produto. [Política de Privacidade](https://link-atletas.vercel.app/privacidade) · [Equivalência Web e Android](mobile/docs/equivalencia-web-mobile.md)
+A Web responsiva e o aplicativo Android usam a mesma API. Nos ambientes com consulta automática ativa, o cadastro de treinador confirma nome e registro na listagem pública do CONFEF. A API registra a confirmação e aplica a elegibilidade na busca. Pela área de privacidade, o usuário pode gerenciar consentimentos, exportar os próprios dados e encerrar a conta. [Política de Privacidade](https://link-atletas.vercel.app/privacidade) · [Configuração da consulta](docs/api/README.md#configurar-a-consulta-automática-do-cref) · [Equivalência Web e Android](mobile/docs/equivalencia-web-mobile.md)
 
 Na demonstração, use dados fictícios. O modo acadêmico permite demonstrar o vínculo sem cobrança real. A homologação comercial do Asaas, o uso público do Google OAuth/Calendar e os ensaios em iOS e leitores de tela físicos fazem parte das limitações registradas. [Limitações e evolução](docs/operacao/continuidade.md)
 

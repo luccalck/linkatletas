@@ -173,8 +173,8 @@ export async function buildApp(
         },
       )
       await authRoutes(api, pool, cookieSecure, crefLookup)
-        await profilesRoutes(api, pool, Boolean(crefLookup))
-        await verificationRoutes(api, pool, crefLookup)
+      await profilesRoutes(api, pool, Boolean(crefLookup))
+      await verificationRoutes(api, pool, crefLookup)
       await matchingRoutes(api, pool)
       await contractsRoutes(api, pool)
       await workoutsRoutes(api, pool)

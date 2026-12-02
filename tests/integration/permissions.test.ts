@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { FastifyInstance, InjectOptions } from 'fastify'
 import { randomUUID } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -109,10 +109,11 @@ let athlete: Actor, otherAthlete: Actor, coach: Actor, otherCoach: Actor, admin:
 let contractId: string, pendingId: string, workoutId: string, draftId: string
 let reviewId: string, consultationId: string, notificationId: string
 const previousMode = process.env.BILLING_MODE
+let scenario = 0
 const recordedRequests: Array<{ method: string; path: string; role: string; status: number }> = []
 async function request(actor: Actor | null, method: InjectOptions['method'], path: string, payload?: unknown, headers: Record<string, string> = {}) {
   const response = await app.inject({
-    method, url: '/api' + path,
+    method, url: '/api' + path, remoteAddress: '127.1.0.' + (scenario + 1),
     headers: {
       origin,
       ...(actor ? { authorization: 'Bearer ' + actor.token } : {}),
@@ -150,6 +151,7 @@ function denied(response: { statusCode: number; body: string }, status: number |
 }
 
 describe.sequential('Matriz de papeis e isolamento entre contas', () => {
+  beforeEach(() => { scenario++ })
   beforeAll(async () => {
     process.env.BILLING_MODE = 'academic'
     await migrate(pool)

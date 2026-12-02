@@ -55,6 +55,10 @@ jobs:
         timeout-minutes: 6
         run: |
           printf '%s\n' 'Acquire::http::Timeout "30";' 'Acquire::https::Timeout "30";' 'Acquire::Retries "2";' | sudo tee /etc/apt/apt.conf.d/99linkatletas-ci >/dev/null
+          sudo sed -i -E \
+            -e 's@^URIs: .*apt-mirrors\.txt.*$@URIs: https://archive.ubuntu.com/ubuntu/@' \
+            -e 's@^URIs: .*apt-security-mirrors\.txt.*$@URIs: https://security.ubuntu.com/ubuntu/@' \
+            /etc/apt/sources.list.d/ubuntu.sources
           pnpm exec playwright install-deps chromium firefox webkit
       - name: Install browser engines
         timeout-minutes: 6

@@ -33,7 +33,9 @@
 }
 
 .header-profile { position: relative; margin-inline-start: auto; }
-.header-profile button.miguel-user { cursor: pointer; }
+.header-profile button.miguel-user { background: #202c25; cursor: pointer; }
+.header-profile button.miguel-user:hover { background: #304238; }
+.coach-map-settings .button.button--outline:disabled { background: #e8eee8; color: #34483d; opacity: 1; }
 .header-profile-details {
   position: absolute;
   inset-inline-end: 0;

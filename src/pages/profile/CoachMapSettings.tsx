@@ -9,7 +9,7 @@ type Location = { lat: number; lon: number }
 export function CoachMapSettings() {
   const saved = useRemote<{ location: Location | null }>('/map/location')
   const agreement = useRemote<{ consents: { purpose: string; granted: boolean }[] }>('/privacy/consents')
-  const sharing = agreement.data?.consents.some((consent) => consent.purpose === 'location' && consent.granted)
+  const sharing = agreement.data?.consents?.some((consent) => consent.purpose === 'location' && consent.granted)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -45,13 +45,13 @@ export function CoachMapSettings() {
   }
 
   return (
-    <section className="live-panel" aria-labelledby="coach-region-title">
+    <section className="live-panel coach-map-settings" aria-labelledby="coach-region-title">
       <h3 id="coach-region-title">Minha regiao no mapa</h3>
       <p>Autorize o compartilhamento para que atletas compativeis vejam sua regiao aproximada na busca. O navegador pede uma permissao separada para obter a regiao.</p>
       <State {...agreement} retry={agreement.reload} />
       <State {...saved} retry={saved.reload} />
       <Notice error={error} success={success} />
-      {agreement.data && saved.data && (
+      {agreement.data?.consents && saved.data && (
         <div className="live-form">
           <label>
             <input type="checkbox" checked={Boolean(sharing)} disabled={busy}

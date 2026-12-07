@@ -13,7 +13,9 @@ Planejamento de **7 minutos**, com **3 min 45 s de demonstração**. A duração
 
 ## Antes de projetar
 
-Use contas e dados fictícios dedicados. Abra sessões separadas para atleta e treinador. Prepare o treinador já elegível, confira as preferências esportivas do atleta e deixe o acesso administrativo disponível para perguntas. Caso haja ensaio anterior, escolha um novo par de contas ou use um vínculo já preparado. Guarde as credenciais em meio privado acessível à equipe. Use o [manual](../operacao/manual.md#3-contas-fictícias-locais-e-administração) para as contas do ambiente local.
+Use dados de demonstração autorizados no ambiente escolhido. Abra o atleta e o treinador em perfis separados do navegador, pois duas abas do mesmo perfil compartilham a sessão. Confira o login, a compatibilidade da modalidade, o estado do vínculo e o acesso à ficha. Mantenha o administrador em um terceiro perfil para perguntas e guarde as credenciais fora da projeção. Para ensaiar com registros inteiramente fictícios, use as [contas do ambiente local](../operacao/manual.md#3-contas-fictícias-locais-e-administração).
+
+Antes da fala, abra o [health](https://link-atletas.vercel.app/api/health) e confirme a sessão em cada perfil. Se o vínculo já estiver ativo, apresente a ficha preparada e o registro de execução ou comece a jornada com outro par de teste autorizado. Se faltar acesso ou o CONFEF estiver indisponível, explique a verificação no slide e siga com o [vídeo da jornada](../operacao/manual-usuario/Manual-LinkAtletas-Demonstracao.mp4).
 
 ## Passos ao vivo
 

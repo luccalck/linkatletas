@@ -7,7 +7,7 @@ Projeto Integrador Interdisciplinar II · ADS · SENAI Félix Guisard · Demanda
 | Material | Uso na apresentação |
 | --- | --- |
 | **[Apresentação animada em HTML](LinkAtletas-Apresentacao.html)** | Baixe pelo botão **Download raw file** no GitHub e abra o arquivo no navegador. As imagens funcionam offline. Use **← →** para passar, **F** para tela cheia, **N** para notas e **Q** para perguntas da banca. |
-| **[Site publicado](https://link-atletas.vercel.app/)** | Demonstração ao vivo com contas fictícias preparadas pela equipe. Abra as sessões de atleta e treinador separadamente. |
+| **[Site publicado](https://link-atletas.vercel.app/)** | Demonstração ao vivo com sessões de demonstração preparadas pela equipe. Use perfis separados no navegador para atleta e treinador. |
 | [Pitch narrado, 60 s](LinkAtletas-Pitch-Narrado.mp4) | Vídeo de abertura ou complemento. |
 | [Demonstração dos dois perfis, 2min04s](../operacao/manual-usuario/Manual-LinkAtletas-Demonstracao.mp4) | Vídeo narrado com dados fictícios. Deixe baixado como contingência. |
 | [Contingência curta, 50 s](LinkAtletas-Contingencia.mp4) | Versão animada sem áudio para narrar ao vivo. |
@@ -25,7 +25,7 @@ Projeto Integrador Interdisciplinar II · ADS · SENAI Félix Guisard · Demanda
 | 6 | ERS, diagramas e rastreabilidade | 1,0 | Abra a [ERS v3.3 em PDF](../requisitos/ERS-LinkAtletas.pdf) ou [Word](../requisitos/ERS-LinkAtletas-editavel.docx), o [capítulo de diagramas](../requisitos/ERS-LinkAtletas.pdf#page=53) e a [matriz em Excel](../requisitos/Matriz-de-Rastreabilidade-LinkAtletas.xlsx). Percorra SAGA 12871 → requisito → implementação → teste. A matriz versionada é a da entrega original e o ERS registra a revisão posterior. |
 | 7 | Código final e README | 1,0 | Mostre o [README](../../README.md), o [histórico](https://github.com/luccalck/linkatletas/commits/main/), o [código da tag acadêmica](https://github.com/luccalck/linkatletas/tree/sprint3-entrega-final) e o [commit técnico revisado](https://github.com/luccalck/linkatletas/tree/02a2f22df1cc8bc717f3ccbd1f71d5d3dd57c4cb). As [evidências individuais](../evidencias/participacao/README.md) complementam o histórico. |
 | 8 | Manual e execução validada | 0,5 | Abra o [manual de instalação e execução](../operacao/manual.md), o [ensaio da implantação na CI](https://github.com/luccalck/linkatletas/actions/runs/46903117554), os [manuais de uso por perfil](../operacao/manual-usuario/README.md) e o [vídeo de contingência](LinkAtletas-Contingencia.mp4). |
-| 9 | Backlog final e limitações | 0,5 | Mostre o [backlog da entrega original](../requisitos/backlog.md) com concluídos, substituídos e futuros. Apresente as [limitações e propostas](../operacao/continuidade.md), incluindo cobrança real, homologação móvel e integrações externas. |
+| 9 | Backlog final e limitações | 0,5 | Mostre o [backlog atualizado](../requisitos/backlog.md) com concluídos, substituídos e futuros. Apresente as [limitações e propostas](../operacao/continuidade.md), incluindo cobrança real, homologação móvel e integrações externas. |
 | 10 | Prontidão para a Mostra | 0,5 | Abra a [apresentação HTML](LinkAtletas-Apresentacao.html), valide a navegação por teclado e distribua as falas com o [roteiro](roteiro.md). Reserve tempo para a demonstração e para perguntas. |
 | | **Total** | **10,0** | |
 

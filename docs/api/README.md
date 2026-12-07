@@ -9,7 +9,7 @@ A consulta automática pesquisa o registro na página do CONFEF e compara o nome
 | Local | `http://localhost:3001/api` | `/api/docs/` | `/api/openapi.json` |
 | Produção | `https://link-atletas.vercel.app/api` | [Swagger publicado](https://link-atletas.vercel.app/api/docs/) | [OpenAPI publicado](https://link-atletas.vercel.app/api/openapi.json) |
 
-O [OpenAPI versionado](openapi.json) descreve o código desta revisão. Os caminhos do JSON já começam com `/api`; ao importá-lo em um cliente HTTP, utilize como servidor a origem sem esse prefixo, como `http://localhost:3001`. O Swagger e o JSON da URL pública refletem o deployment ativo de Produção no momento da consulta.
+O [OpenAPI versionado](openapi.json) descreve o contrato REST. Use a origem sem o sufixo `/api` ao importá-lo em um cliente HTTP, pois os caminhos já incluem esse prefixo. A página inicial do site em `/` fica fora do contrato REST. O Swagger e o JSON públicos acompanham o deployment ativo de Produção.
 
 Contratos compartilhados entre Web, aplicativo e API: [Core](../../shared/contracts.ts) · [Interações](../../shared/interaction-contracts.ts) · [Financeiro](../../shared/billing-contracts.ts) · [Termos e privacidade](../../shared/legal.ts)
 

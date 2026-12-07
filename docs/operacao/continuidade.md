@@ -32,7 +32,7 @@ As prioridades seguem o backlog. Cada verificação indica a evidência esperada
 | **FUT-05 · P2** | Distribuir eventos entre instâncias, melhorar a observabilidade, ampliar a capacidade de mídia e a recuperação. | Demonstrar propagação entre instâncias, alertas operacionais, ensaio de mídia em carga controlada e restauração isolada com reaplicação das exclusões. |
 | **FUT-06 · P2** | Oferecer gestão administrativa de modalidades e métricas. | Criar, alterar e desativar itens pela interface e conferir a preservação de fichas e execuções existentes. |
 | **FUT-07 · P2** | Adicionar salvamento automático e tratar edições simultâneas de rascunhos. | Simular perda de conexão e edições concorrentes. Conferir recuperação e resolução explícita do conflito. |
-| **FUT-08 · P3** | Automatizar parte da conferência de CREF quando houver uma integração oficial autorizada. | Obter acesso documentado, conferir dados de teste com a fonte oficial e preservar a auditoria e a revisão humana em divergências. |
+| **FUT-08 · P3** | Avaliar um canal institucional como alternativa à consulta automatizada da listagem pública do CONFEF. | Obter acesso documentado, conferir dados de teste com a fonte oficial e preservar a auditoria e a revisão humana em divergências. |
 
 ## 3. Rotinas de continuidade
 

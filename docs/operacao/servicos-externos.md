@@ -36,5 +36,5 @@ React, Vite, Fastify, React Native e Expo são tecnologias do código, não prov
 |---|---|
 | Asaas | Adaptador implementado e [testes HTTP controlados](../../tests/integration/billing.test.ts). A demonstração usa modo acadêmico, sem cobrança real. Credenciais e homologação externas são necessárias antes de ativar pagamentos. |
 | Google Calendar/Meet | Integração complementar condicionada a configuração e autorização externas. A agenda própria funciona no banco do projeto; a integração Google não está homologada. |
-| CREF | Não há API externa ativa. O requisito atual é conferência manual pelo administrador, com registro da decisão. Aprovação de perfil fictício não comprova habilitação profissional. |
+| CREF | Com a função habilitada, a API própria consulta a listagem pública do CONFEF, compara o nome e registra o resultado. A administração mantém a auditoria e trata suspensão ou revogação. A consulta confirma correspondência cadastral. [Fluxo e configuração](../api/README.md#configurar-a-consulta-automática-do-cref) |
 | Play Store e App Store | Sem publicação nas lojas. APK compilado ou bundle gerado não equivale a distribuição homologada. |

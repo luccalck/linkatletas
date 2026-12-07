@@ -4,7 +4,8 @@ Escolha o caminho conforme o que você vai fazer.
 
 | Objetivo | Consulte |
 | --- | --- |
-| Demonstrar | [Aplicação Web](https://link-atletas.vercel.app/) · [Roteiro de demonstração local](operacao/manual.md#6-roteiro-sugerido-de-demonstra%C3%A7%C3%A3o-local-10-etapas) · [Manual do APK](operacao/manual-apk-local.md) |
+| Apresentar | [Pasta da Mostra com a rubrica, os slides animados e os vídeos](mostra/README.md) |
+| Demonstrar | [Aplicação Web](https://link-atletas.vercel.app/) · [Manuais de uso por perfil](operacao/manual-usuario/README.md) · [Manual do APK](operacao/manual-apk-local.md) |
 | Instalar | [Manual de instalação, execução e implantação](operacao/manual.md) · [Guia móvel](../mobile/README.md) |
 | Avaliar | [Pacote fechado da Sprint 3](https://github.com/luccalck/linkatletas/tree/sprint3-entrega-final/docs) · [Relatório final de testes](evidencias/relatorio-testes.md) |
 
@@ -16,7 +17,7 @@ A tag [sprint3-entrega-final](https://github.com/luccalck/linkatletas/tree/sprin
 
 | Assunto | Documentos |
 | --- | --- |
-| Especificação de requisitos | [ERS final v3.2 em PDF](requisitos/ERS-LinkAtletas.pdf) · [Índice de requisitos](requisitos/README.md) |
+| Especificação de requisitos | [ERS v3.3 em PDF](requisitos/ERS-LinkAtletas.pdf) · [Word editável](requisitos/ERS-LinkAtletas-editavel.docx) · [Índice de requisitos](requisitos/README.md) |
 | Escopo e prioridades | [Backlog final](requisitos/backlog.md) · [Continuidade, limitações e evolução](operacao/continuidade.md) |
 | Rastreabilidade e unidades curriculares | [Matriz final em Excel](requisitos/Matriz-de-Rastreabilidade-LinkAtletas.xlsx) · [Resumo em Markdown](requisitos/rastreabilidade.md) |
 | Arquitetura e fluxos | [Catálogo e fontes dos diagramas UML e DER](diagramas/README.md) |

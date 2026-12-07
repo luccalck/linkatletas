@@ -1,5 +1,7 @@
 # Backlog final da Sprint 3 — LinkAtletas
 
+Este documento registra o escopo da entrega de 30/11/2026. A revisão posterior do CREF e os materiais para a banca estão na [ERS v3.3](ERS-LinkAtletas.pdf) e na [pasta da Mostra](../mostra/README.md).
+
 Demanda SAGA nº 12871 · Ivi-it · ADS, SENAI Félix Guisard · Entrega em 30/11/2026
 
 O fluxo entregue permite encontrar um treinador aprovado, solicitar vínculo, receber uma ficha de treino e registrar a execução. A conferência do CREF é manual. O vínculo funciona no modo acadêmico, sem cobrança real. A versão de código entregue é a [tag da Sprint 3, commit `3568ce3`](https://github.com/luccalck/linkatletas/tree/sprint3-entrega-final).
@@ -64,7 +66,7 @@ As prioridades abaixo seguem o planejamento registrado. Os critérios indicam o 
 
 ## 4. Como conferir a entrega
 
-- **Especificação.** Consulte a ERS v3.2 e a matriz para relacionar os requisitos com o código e os casos de teste. [ERS v3.2](ERS-LinkAtletas.pdf) · [Matriz em Excel](Matriz-de-Rastreabilidade-LinkAtletas.xlsx)
+- **Especificação.** Consulte a ERS e a matriz da mesma entrega para relacionar os requisitos ao código e aos casos de teste. [ERS v3.2](../entregas/sprint-3/arquivos/ERS-LinkAtletas-v3.2.pdf) · [Matriz em Excel](Matriz-de-Rastreabilidade-LinkAtletas.xlsx)
 - **Código final.** A CI do commit `3568ce3` registrou 528 testes unitários e de integração, 102 execuções Web e 125 testes do aplicativo. [Relatório revisado](../evidencias/relatorio-testes.md) · [GitHub Actions](https://github.com/luccalck/linkatletas/actions/runs/46400909747)
 - **Validação complementar.** Os ensaios dos APKs e as verificações detalhadas da candidata `d2c6b8f` permanecem registrados com seus próprios ambientes e resultados. [Evidência do MVP e APKs](../evidencias/execucoes/sprint-3-2026-11-29/mvp.json)
 - **Histórico.** A Sprint 1 formalizou a demanda e os modelos. A Sprint 2 implementou o fluxo principal e integrou a nuvem. A Sprint 3 estabilizou a entrega e consolidou as evidências. [Backlog preservado na tag](https://raw.githubusercontent.com/luccalck/linkatletas/sprint3-entrega-final/docs/requisitos/backlog.md) · [Limitações e evolução](../operacao/continuidade.md)

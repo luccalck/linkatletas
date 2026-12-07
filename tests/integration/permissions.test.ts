@@ -38,6 +38,9 @@ const workoutInput = (contractId: string, status = 'published') => ({
 })
 const operations: Operation[] = [
   { method: 'GET', path: '/profiles/me' },
+  { method: 'GET', path: '/profiles/me/preview', roles: ['athlete', 'coach'] },
+  { method: 'GET', path: '/map/location', roles: ['coach'] },
+  { method: 'PUT', path: '/map/location', roles: ['coach'], payload: { lat: -23.6, lon: -46.7 } },
   { method: 'PUT', path: '/profiles/me', roles: ['athlete', 'coach'], payload: profile },
   { method: 'GET', path: '/verifications', roles: ['coach'] },
   { method: 'POST', path: '/verifications', roles: ['coach'], payload: { cref: '000123-G/SP', evidence: 'Evidencia ficticia de auditoria' } },

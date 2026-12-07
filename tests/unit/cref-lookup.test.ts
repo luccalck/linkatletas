@@ -4,7 +4,7 @@ import { lookupCref } from '../../server/services/cref-lookup.js'
 const browser = vi.hoisted(() => {
   const fill = vi.fn()
   const click = vi.fn()
-  const goto = vi.fn(async () => ({ status: () => 200 }))
+  const goto = vi.fn(async () => ({ status: (): number => 200 }))
   const close = vi.fn()
   const waitForResponse = vi.fn()
   const newPage = vi.fn(() => ({

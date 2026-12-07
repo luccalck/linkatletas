@@ -1,6 +1,8 @@
 # Diagramas do LinkAtletas
 
-Este catálogo preserva as fontes da entrega acadêmica de 30/11. Para a revisão posterior do CREF, consulte o [capítulo 5 da ERS v3.3](../requisitos/ERS-LinkAtletas.pdf#page=53).
+Para apresentar a solução atual, use o [capítulo 5 da ERS v3.3](../requisitos/ERS-LinkAtletas.pdf#page=53). A [sequência do CREF](../requisitos/ERS-LinkAtletas.pdf#page=58) e a [atividade de verificação profissional](../requisitos/ERS-LinkAtletas.pdf#page=61) mostram a consulta automatizada ao CONFEF e seus desfechos. O capítulo também reúne casos de uso, classes e o [DER da solução](../requisitos/ERS-LinkAtletas.pdf#page=63).
+
+## Fontes da entrega acadêmica de 30/11
 
 Modelos revisados em **29/11/2026** contra a candidata [`d2c6b8f`](https://github.com/luccalck/linkatletas/tree/d2c6b8ff47dbf564692e1763747132b5633bce3d), o [OpenAPI](../api/openapi.json) e o [esquema PostgreSQL exportado](../evidencias/api/database-schema.json).
 
@@ -14,10 +16,10 @@ Modelos revisados em **29/11/2026** contra a candidata [`d2c6b8f`](https://githu
 | Sequência · contratação e aceite | [MMD](sequencia-contratacao.mmd) | [SVG](sequencia-contratacao.svg) · [PNG](sequencia-contratacao.png) |
 | Sequência · treino e correção técnica | [MMD](sequencia-treino.mmd) | [SVG](sequencia-treino.svg) · [PNG](sequencia-treino.png) |
 | Sequência · cadastro, autenticação e sessão | [MMD](sequencia-autenticacao.mmd) | [SVG](sequencia-autenticacao.svg) · [PNG](sequencia-autenticacao.png) |
-| Sequência · conferência manual do CREF | [MMD](sequencia-cref-manual.mmd) | [SVG](sequencia-cref-manual.svg) · [PNG](sequencia-cref-manual.png) |
+| Sequência · conferência manual do CREF (versão acadêmica v3.2) | [MMD](sequencia-cref-manual.mmd) | [SVG](sequencia-cref-manual.svg) · [PNG](sequencia-cref-manual.png) |
 | Sequência · recuperação de senha | [MMD](sequencia-recuperacao.mmd) | [SVG](sequencia-recuperacao.svg) · [PNG](sequencia-recuperacao.png) |
 | Sequência · upload e leitura privada | [MMD](sequencia-upload-privado.mmd) | [SVG](sequencia-upload-privado.svg) · [PNG](sequencia-upload-privado.png) |
-| Atividade · validação profissional | [MMD](atividade-cref.mmd) | [SVG](atividade-cref.svg) · [PNG](atividade-cref.png) |
+| Atividade · validação profissional manual (versão acadêmica v3.2) | [MMD](atividade-cref.mmd) | [SVG](atividade-cref.svg) · [PNG](atividade-cref.png) |
 | Atividade · acompanhamento esportivo | [MMD](atividade-acompanhamento.mmd) | [SVG](atividade-acompanhamento.svg) · [PNG](atividade-acompanhamento.png) |
 
 ## Posição no capítulo 5 da ERS
@@ -30,7 +32,7 @@ Modelos revisados em **29/11/2026** contra a candidata [`d2c6b8f`](https://githu
 
 Os 11 diagramas em PNG desta pasta estão incorporados na [ERS da entrega acadêmica (`v3.2`)](../entregas/sprint-3/arquivos/ERS-LinkAtletas-v3.2.pdf), com referências às exportações SVG. Os dois diagramas de atividade revisados e os modelos completos de classes e DER acompanham aquele PDF como anexos vetoriais.
 
-## Correspondência com a implementação
+## Correspondência com a implementação da v3.2
 
 - **Casos de uso.** Os três papéis humanos e os serviços externos são identificados separadamente. A consulta ao conselho é realizada pelo administrador. SMTP, armazenamento S3, Google Agenda e Asaas aparecem nas funções em que participam.
 - **Classes.** O modelo expressa conceitos, invariantes e vínculos do domínio. A implementação distribui essas responsabilidades em módulos e SQL explícito. `AsaasClient` e `AsaasError` são classes técnicas reais. O evento financeiro tem referência externa e o job guarda as tentativas. [Adaptador Asaas](../../server/services/asaas.ts)

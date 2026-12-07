@@ -81,8 +81,11 @@ test('previa de treino acompanha o formulario e reabre com o contexto do botao',
     ['Novos caminhos', 'Ciclismo'],
   ]) {
     const trigger = page.getByRole('button', { name: panel, exact: true })
+    await page.mouse.move(0, 0)
+    await trigger.scrollIntoViewIfNeeded()
     await trigger.focus()
-    await trigger.press('Enter')
+    await expect(trigger).toBeFocused()
+    await page.keyboard.press('Enter')
     await expect(trigger).toHaveAttribute('aria-expanded', 'true')
     await page.locator('.sport-panel[data-active="true"] .sport-link').click()
     await expect(sport).toHaveValue(value)

@@ -70,7 +70,7 @@ function success(response: { statusCode: number; body: string }, code = 200) {
   expect(response.statusCode, response.body).toBe(code)
 }
 
-describe.sequential('Comunicação, avaliações e agenda persistidas', () => {
+describe('Comunicação, avaliações e agenda persistidas', () => {
   beforeAll(async () => {
     oldReviewDays = process.env.REVIEW_MIN_DAYS
     process.env.REVIEW_MIN_DAYS = '7'

@@ -30,11 +30,14 @@ O backup usa leitura direta do Neon e leitura dos arquivos de origem no Tigris. 
 
 React, Vite, Fastify, React Native e Expo são tecnologias do código, não provedores de banco ou armazenamento. O aplicativo móvel consome a mesma API nos três perfis; consulte o [relatório final de testes](../evidencias/relatorio-testes.md), a [matriz de equivalência Web/Mobile](../../mobile/docs/equivalencia-web-mobile.md) e o [manual do APK local](manual-apk-local.md).
 
-## Integrações sem ativação externa
+## Consulta pública do CONFEF
+
+Com a função habilitada, a API própria consulta a listagem pública do CONFEF, compara nome e número e registra a origem e a vigência do resultado. A administração pode auditar, suspender ou revogar. Se a consulta estiver indisponível, o sistema pede que a pessoa aguarde antes de tentar novamente. Quando o portal limita requisições com HTTP 429, a instância da API aguarda um minuto antes de fazer nova consulta ao CONFEF. Uma consulta interrompida não confirma o registro. [Fluxo e configuração](../api/README.md#configurar-a-consulta-automática-do-cref)
+
+## Integrações que dependem de homologação
 
 | Integração | Situação |
 |---|---|
 | Asaas | Adaptador implementado e [testes HTTP controlados](../../tests/integration/billing.test.ts). A demonstração usa modo acadêmico, sem cobrança real. Credenciais e homologação externas são necessárias antes de ativar pagamentos. |
 | Google Calendar/Meet | Integração complementar condicionada a configuração e autorização externas. A agenda própria funciona no banco do projeto; a integração Google não está homologada. |
-| CREF | Com a função habilitada, a API própria consulta a listagem pública do CONFEF, compara o nome e registra o resultado. A administração mantém a auditoria e trata suspensão ou revogação. A consulta confirma correspondência cadastral. [Fluxo e configuração](../api/README.md#configurar-a-consulta-automática-do-cref) |
 | Play Store e App Store | Sem publicação nas lojas. APK compilado ou bundle gerado não equivale a distribuição homologada. |

@@ -46,7 +46,7 @@ async function blocked(queryPart: string) {
   }
   throw new Error(`A requisição não chegou ao bloqueio esperado: ${queryPart}`)
 }
-describe.sequential(
+describe(
   'Operações simultâneas não recriam dados eliminados',
   () => {
     beforeAll(async () => {

@@ -49,7 +49,7 @@ const signup = async (name: string, role = 'athlete') => {
   expect(response.headers['set-cookie']).toBeUndefined()
   return response.json()
 }
-describe.sequential('Plataforma, SMTP e S3 reais locais', () => {
+describe('Plataforma, SMTP e S3 reais locais', () => {
   beforeAll(async () => {
     // This fixture uses its own database, never the demonstration or another suite's data.
     await migrate(pool)
@@ -108,6 +108,22 @@ describe.sequential('Plataforma, SMTP e S3 reais locais', () => {
       )).rows[0]
       expect(stored).toMatchObject({ verification_status: 'approved', source: 'confef', reviewer_id: null })
       expect(new Date(stored.expires_at).getTime()).toBeGreaterThan(Date.now())
+      const searcher = await signup('AtletaDescoberta')
+      await pool.query(
+        "UPDATE profiles SET sports=ARRAY['Corrida'], mode='online' WHERE user_id=ANY($1::uuid[])",
+        [[searcher.user.id, id]],
+      )
+      const discovery = await automatic.inject({
+        method: 'GET',
+        url: '/api/coaches?sport=Corrida',
+        headers: { authorization: 'Bearer ' + searcher.token },
+      })
+      expect(discovery.statusCode, discovery.body).toBe(200)
+      expect(discovery.json().coaches).toContainEqual(expect.objectContaining({
+        userId: id,
+        verificationReason: 'CREF confirmado na consulta automatica ao CONFEF.',
+        reasons: expect.arrayContaining(['CREF confirmado na consulta automatica ao CONFEF.']),
+      }))
       const duplicate = await register('Treinador Consulta', 'duplicado@platform-test.local', '987650-G/SP')
       expect(duplicate.statusCode, duplicate.body).toBe(409)
       expect(duplicate.json().code).toBe('CREF_ALREADY_LINKED')

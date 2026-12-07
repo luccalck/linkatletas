@@ -23,6 +23,7 @@ services:
       - ${S3_CONFIG_FILE:?Configure caminho do JSON de identidades S3}:/config/s3.json:ro
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:9333/cluster/status"]
+      start_period: 20s
       interval: 5s
       timeout: 3s
       retries: 30

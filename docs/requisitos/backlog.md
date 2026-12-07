@@ -1,10 +1,10 @@
 # Backlog final da Sprint 3 — LinkAtletas
 
-Este documento registra o escopo da entrega de 30/11/2026. A revisão posterior do CREF e os materiais para a banca estão na [ERS v3.3](ERS-LinkAtletas.pdf) e na [pasta da Mostra](../mostra/README.md).
+Este documento acompanha o escopo do MVP e as revisões posteriores à entrega de 30/11/2026. A [tag acadêmica](https://github.com/luccalck/linkatletas/tree/sprint3-entrega-final) fixa a versão submetida. A [ERS v3.3](ERS-LinkAtletas.pdf) e a [pasta da Mostra](../mostra/README.md) reúnem os materiais da revisão seguinte.
 
 Demanda SAGA nº 12871 · Ivi-it · ADS, SENAI Félix Guisard · Entrega em 30/11/2026
 
-O fluxo entregue permite encontrar um treinador aprovado, solicitar vínculo, receber uma ficha de treino e registrar a execução. A conferência do CREF é manual. O vínculo funciona no modo acadêmico, sem cobrança real. A versão de código entregue é a [tag da Sprint 3, commit `3568ce3`](https://github.com/luccalck/linkatletas/tree/sprint3-entrega-final).
+O atleta encontra treinadores elegíveis, solicita vínculo, recebe uma ficha de treino e registra a execução. Em produção, o cadastro e a renovação do CREF usam a consulta automatizada à listagem pública do CONFEF. O modo acadêmico permite demonstrar o vínculo sem cobrança real.
 
 [Concluídos](#1-concluídos) · [Retirados ou substituídos](#2-retirados-ou-substituídos) · [Futuros](#3-futuros) · [Evidências](#4-como-conferir-a-entrega)
 
@@ -24,7 +24,7 @@ O fluxo entregue permite encontrar um treinador aprovado, solicitar vínculo, re
 | ID e item | O que entrou na entrega | Limite ou continuação |
 | --- | --- | --- |
 | **F01** · Aplicativo por perfil | Atleta, treinador e administrador têm áreas próprias. O APK local passou por 17 etapas em emulador. | O APK de nuvem foi verificado até a tela de login. Aparelhos físicos e lojas ficam em FUT-02. |
-| **F02** · Conferência de CREF | O administrador consulta o registro, registra a decisão e pode suspender a aprovação. O sistema aplica a validade e a elegibilidade na busca. | Consulta automatizada depende de acesso oficial, em FUT-08. |
+| **F02** · Conferência de CREF | A consulta automatizada compara nome e número na listagem pública do CONFEF e registra o resultado com vigência. A administração pode suspender ou revogar. A descoberta indica a origem da verificação quando ela está registrada. | A disponibilidade depende da listagem pública. A adoção de um canal institucional fica em FUT-08. [Fluxo de CREF](../api/README.md#configurar-a-consulta-automática-do-cref) |
 | **F03** · Financeiro | Configuração de planos, carteira, comissão e carência. O modo acadêmico permite o fluxo sem cobrança. O adaptador Asaas foi testado com provedor HTTP controlado. | Cobrança, repasse e estorno reais dependem de homologação, em FUT-01. |
 | **F04** · Encerramento e novos ciclos | Retirada de pedido, encerramento de vínculo e preservação do histórico. | Cancelamento de cobranças reais depende de FUT-01. |
 | **F05** · Mídia privada e correção | Envio em partes, acesso autorizado, reprodução parcial e feedback técnico. O vídeo de até 50 MiB foi verificado em integração e no Preview. | A evidência de capacidade do Preview tem escopo próprio. [Ensaio de 50 MiB](../evidencias/nuvem/vercel-preview-50mib-2026-10-26.json) |
@@ -44,7 +44,7 @@ O fluxo entregue permite encontrar um treinador aprovado, solicitar vínculo, re
 | --- | --- | --- |
 | Reconstruir o back-end ou migrar para MySQL | Retirada. A equipe manteve Node.js, Fastify e PostgreSQL. | A pilha existente já atendia às regras da aplicação e ao modelo relacional. |
 | Simular pagamento aprovado, coletar cartão ou autorizar cobrança antes do aceite | Substituída pelo modo acadêmico e pelo checkout externo condicionado à ativação do Asaas após o aceite. | O fluxo torna explícita a gratuidade da demonstração e mantém dados de cartão no provedor. |
-| Liberar profissional por formato de número, dados fictícios ou consulta automática ao CREF | Substituída por conferência manual com registro de decisão e validade. | O formato do número não comprova a situação do registro. A equipe usa a consulta oficial pelo navegador. |
+| Liberar profissional somente pelo formato do número | Substituída pela conferência da correspondência de nome e número na listagem pública, com registro de origem e vigência. | O formato do número por si só não comprova correspondência cadastral. |
 | Usar telas ilustrativas com dados estáticos | Retirada do escopo do produto entregue. | Os fluxos apresentados usam dados persistidos pela API. O histórico das telas permanece no Git. |
 | Carregar recursos opcionais de terceiros automaticamente ou incorporar vídeos por iframe | Substituída por fontes locais, escolha de recursos opcionais e links HTTPS validados. | A escolha do usuário controla a ativação dos recursos opcionais. |
 | Reservar horário com base no perfil ou penalizar recusa de vínculo | Substituída por recomendação explicável e controle de conflitos na agenda de consultorias. | Preferência de horário e reserva de agenda têm funções distintas. |
@@ -62,7 +62,7 @@ As prioridades abaixo seguem o planejamento registrado. Os critérios indicam o 
 | **FUT-05** | P2 | Melhorar a atualização entre instâncias, a observabilidade e a recuperação. | Testar mensagens entre instâncias, medir recuperação e reaplicar exclusões de privacidade antes de reabrir uma base restaurada. |
 | **FUT-06** | P2 | Criar painel de gestão de modalidades e de métricas. | Alterar e desativar itens pela interface mantendo o histórico de treinos. |
 | **FUT-07** | P2 | Incluir salvamento automático de rascunhos e controle de edições simultâneas. | Comprovar recuperação após falha de conexão e resolução explícita de conflitos. |
-| **FUT-08** | P3 | Integrar consulta cadastral automatizada de CREF. | Obter acesso a uma API oficial documentada ou integração institucional autorizada. Preservar a trilha de decisão e a revisão humana. |
+| **FUT-08** | P3 | Avaliar um canal institucional para a consulta cadastral de CREF. | Obter acesso documentado, validar as condições de uso e preservar a trilha de decisão e a moderação. |
 
 ## 4. Como conferir a entrega
 

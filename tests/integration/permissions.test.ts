@@ -150,7 +150,7 @@ function denied(response: { statusCode: number; body: string }, status: number |
   expect(Array.isArray(status) ? status : [status], response.body).toContain(response.statusCode)
 }
 
-describe.sequential('Matriz de papeis e isolamento entre contas', () => {
+describe('Matriz de papeis e isolamento entre contas', () => {
   beforeEach(() => { scenario++ })
   beforeAll(async () => {
     process.env.BILLING_MODE = 'academic'

@@ -43,13 +43,13 @@ export function ProfilePreview({ name, initials, profilePath }: {
         }
       }}>
       <button type="button" ref={trigger} className="miguel-user"
-        aria-label={name ? name + ': resumo do meu perfil' : 'Resumo do meu perfil'}
         aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => {
           trigger.current?.focus()
           setOpen(!open)
         }}>
         <span className="live-header-name">{name}</span>
-        <span className="live-avatar" aria-hidden="true">{initials}</span>
+        <span className="live-avatar">{initials}</span>
+        <span className="sr-only">Resumo do meu perfil</span>
       </button>
       {open && <section id={id} className="header-profile-details live-panel" aria-label="Resumo do perfil">
         <PreviewDetails profilePath={profilePath} />

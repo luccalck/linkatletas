@@ -63,6 +63,7 @@ h1, h2, h3, h4, h5, .brand { font-family: 'Manrope', sans-serif; }
 .button--large { min-height: 52px; padding: 0 26px; font-size: 15px; }
 .button--accent { background: var(--lime); color: var(--ink); box-shadow: 0 10px 28px rgba(215, 242, 102, .18); }
 .button--accent:hover { background: #e2fa82; }
+.button.button--accent:disabled { background: #e7efc9; color: #384332; opacity: 1; }
 .button--dark { background: var(--ink); color: #fff; }
 .button--dark:hover { background: #1f302b; }
 .button--light { background: #fff; color: var(--ink); border: 1px solid var(--control-border); }

@@ -95,7 +95,10 @@ jobs:
       - name: Diagnose a failed production start
         if: failure()
         run: |
-          if test -f .env.production.local; then docker compose --env-file .env.production.local -f compose.production.yaml logs --tail=60 app; fi
+          if test -f .env.production.local; then
+            docker compose --env-file .env.production.local -f compose.production.yaml ps --all
+            docker compose --env-file .env.production.local -f compose.production.yaml logs --tail=40 app storage
+          fi
       - name: Keep measured evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

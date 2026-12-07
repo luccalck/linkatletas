@@ -31,8 +31,15 @@ export function readCrefMatches(payload: unknown, cref: string) {
 }
 
 let lookupInProgress = false
+let registryRetryAt = 0
+
+function checkRegistryResponse(status: number) {
+  if (status === 429) registryRetryAt = Date.now() + 60_000
+  if (status < 200 || status >= 300) throw new Error('Consulta CONFEF indisponivel.')
+}
 
 export async function lookupCref(cref: string): Promise<string[]> {
+  if (Date.now() < registryRetryAt) throw new Error('Consulta profissional temporariamente indisponivel.')
   if (lookupInProgress) throw new Error('Consulta profissional ocupada.')
   lookupInProgress = true
   try {
@@ -49,7 +56,9 @@ export async function lookupCref(cref: string): Promise<string[]> {
     })
     try {
       const page = await browser.newPage({ acceptDownloads: false })
-      await page.goto(registryUrl, { waitUntil: 'domcontentloaded', timeout: 9_000 })
+      const listing = await page.goto(registryUrl, { waitUntil: 'domcontentloaded', timeout: 9_000 })
+      if (!listing) throw new Error('Listagem CONFEF sem resposta.')
+      checkRegistryResponse(listing.status())
       const search = page.locator('#input-busca-registrados')
       await search.fill(cref, { timeout: 2_500 })
       const [response] = await Promise.all([
@@ -59,7 +68,7 @@ export async function lookupCref(cref: string): Promise<string[]> {
         ),
         page.locator('#form-busca button').click({ timeout: 2_500 }),
       ])
-      if (!response.ok()) throw new Error('Consulta CONFEF indisponivel.')
+      checkRegistryResponse(response.status())
       return readCrefMatches(await response.json(), cref)
     } finally {
       await browser.close()
@@ -81,7 +90,7 @@ export async function confirmCref(name: string, value: string | undefined, looku
   try {
     matches = await lookup(cref)
   } catch {
-    fail(503, 'CREF_UNAVAILABLE', 'Consulta profissional indisponivel. Tente novamente mais tarde.')
+    fail(503, 'CREF_UNAVAILABLE', 'Consulta profissional indisponivel. Aguarde um minuto e tente novamente.')
   }
 
   if (matches.length !== 1)

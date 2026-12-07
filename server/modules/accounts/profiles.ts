@@ -7,9 +7,11 @@ import { requireUser } from '../../shared/security.js'
 import { bodySchema, profileSchema } from '../../shared/validation.js'
 import { normalizeRegistryName } from '../../services/cref-lookup.js'
 
-export const profileSelect = `SELECT u.id AS "userId",u.role,u.name,u.email,p.city,p.bio,p.sports,p.goals,p.levels,
+export const profileColumns = `u.id AS "userId",u.role,u.name,u.email,p.city,p.bio,p.sports,p.goals,p.levels,
  p.availability,p.mode,p.budget::float8,p.price::float8,p.cref,p.qualification,p.verification_status AS "verificationStatus",
- p.verification_reason AS "verificationReason",p.verification_expires_at AS "verificationExpiresAt" FROM users u JOIN profiles p ON p.user_id=u.id`
+ p.verification_reason AS "verificationReason",p.verification_expires_at AS "verificationExpiresAt"`
+export const profileFrom = 'FROM users u JOIN profiles p ON p.user_id=u.id'
+export const profileSelect = `SELECT ${profileColumns} ${profileFrom}`
 export async function profileFor(
   pool: Pool | PoolClient,
   id: string,

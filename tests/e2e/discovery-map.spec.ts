@@ -48,7 +48,7 @@ test('a permissao do navegador depende de acao e a previa fecha com Escape', asy
     json: { consents: [{ purpose: 'location', granted: true }] },
   }))
   await page.goto('/treinador/perfil')
-  const summary = page.getByRole('button', { name: 'Resumo do meu perfil' })
+  const summary = page.getByRole('button', { name: /resumo do meu perfil/i })
   await summary.click()
   await expect(page.getByRole('link', { name: 'Abrir meu perfil' })).toBeVisible()
   await page.keyboard.press('Escape')

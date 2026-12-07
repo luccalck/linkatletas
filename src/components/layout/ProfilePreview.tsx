@@ -42,7 +42,8 @@ export function ProfilePreview({ name, initials, profilePath }: {
           trigger.current?.focus()
         }
       }}>
-      <button type="button" ref={trigger} className="miguel-user" aria-label="Resumo do meu perfil"
+      <button type="button" ref={trigger} className="miguel-user"
+        aria-label={name ? name + ': resumo do meu perfil' : 'Resumo do meu perfil'}
         aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => {
           trigger.current?.focus()
           setOpen(!open)

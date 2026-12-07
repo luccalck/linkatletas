@@ -11,7 +11,7 @@ Projeto Integrador Interdisciplinar II · ADS · SENAI Félix Guisard · Demanda
 | [Pitch narrado, 60 s](LinkAtletas-Pitch-Narrado.mp4) | Vídeo de abertura ou complemento. |
 | [Demonstração dos dois perfis, 2min04s](../operacao/manual-usuario/Manual-LinkAtletas-Demonstracao.mp4) | Vídeo narrado com dados fictícios. Deixe baixado como contingência. |
 | [Contingência curta, 50 s](LinkAtletas-Contingencia.mp4) | Versão animada sem áudio para narrar ao vivo. |
-| [Roteiro de bancada](roteiro.md) | Divisão sugerida de falas e preparação. Para a versão atual do CREF e dos testes, use a tabela abaixo e as notas do HTML. |
+| [Roteiro de bancada](roteiro.md) | Divisão sugerida de falas, demonstração e preparação. |
 
 ## Os dez critérios da rubrica, na ordem da banca
 

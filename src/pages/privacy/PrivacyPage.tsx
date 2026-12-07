@@ -29,7 +29,7 @@ export function PrivacyPage() {
     policy: { version: string; text: string; retention: string }
   }>('/privacy/policy')
   const consent = useRemote<{ consents: Consent[] }>('/privacy/consents')
-  const { closeAccountSession } = useAuth()
+  const { closeAccountSession, user } = useAuth()
   const [deletionOpen, setDeletionOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [deletionError, setDeletionError] = useState('')
@@ -134,7 +134,9 @@ export function PrivacyPage() {
               <legend className="sr-only">
                 Consentimentos opcionais por finalidade (LGPD)
               </legend>
-              {Object.entries(consentNames).map(([purpose, label]) => {
+              {Object.entries(user?.role === 'coach'
+                ? { ...consentNames, location: 'Regiao aproximada no mapa' }
+                : consentNames).map(([purpose, label]) => {
                 const current = consent.data?.consents.find(
                   (c) => c.purpose === purpose,
                 )

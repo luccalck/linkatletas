@@ -147,6 +147,8 @@ export async function installWebFixture(
       const bodies: Record<string, unknown> = {
         '/auth/session': { user: state.loggedIn ? state.user : null },
         '/profiles/me': { profile: state.profile },
+        '/profiles/me/preview': { preview: { name: state.user.name, bio: state.profile.bio, consultedCoaches: state.user.role === 'athlete' ? 0 : null } },
+        '/map/location': { location: null },
         '/contracts': { contracts: [state.contract] },
         '/workouts': { workouts: state.workouts },
         '/dashboard': { contracts: [state.contract], workouts: state.workouts },

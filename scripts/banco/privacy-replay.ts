@@ -14,7 +14,7 @@ const date = z.iso.datetime({ offset: true })
 const change = z.object({
   user_id: z.uuid(),
   occurred_at: date,
-  kind: z.enum(['account', 'performance', 'health']),
+  kind: z.enum(['account', 'performance', 'health', 'location']),
 })
 const journal = z.object({
   snapshotAt: date,
@@ -37,7 +37,7 @@ export async function collectPrivacyReplay(source: Pool, snapshot: string, verif
          FROM users WHERE disabled_at>=$1 AND disabled_at<=$2
        UNION ALL
        SELECT user_id,created_at,purpose FROM consent_history
-         WHERE user_id IS NOT NULL AND granted=false AND purpose IN ('health','performance')
+         WHERE user_id IS NOT NULL AND granted=false AND purpose IN ('health','performance','location')
            AND created_at>=$1 AND created_at<=$2
        ORDER BY occurred_at,user_id,kind`,
       [snapshotAt, observedThrough],
@@ -82,15 +82,15 @@ export async function applyPrivacyReplay(target: Pool, input: Journal, snapshot:
         await eraseAccount(db, userId, rows[0].id)
         return
       }
-      for (const purpose of ['health', 'performance'] as const) {
+      for (const purpose of ['health', 'performance', 'location'] as const) {
         if (!kinds.has(purpose)) continue
         await db.query(
-          'UPDATE consents SET granted=false,updated_at=now() WHERE user_id=$1 AND purpose=$2',
+          'UPDATE consents SET granted=false,updated_at=now(),map_lat=NULL,map_lon=NULL WHERE user_id=$1 AND purpose=$2',
           [userId, purpose],
         )
         if (purpose === 'health')
           await db.query('DELETE FROM private_health WHERE user_id=$1', [userId])
-        else
+        if (purpose === 'performance')
           await queuePrivacyMediaCleanup(db, userId, { purpose })
       }
     })

@@ -45,7 +45,7 @@ describe('documentacao OpenAPI', () => {
     expect(second.json()).toEqual(snapshot)
     expect(swagger.json()).toEqual(snapshot)
     expect(snapshot.openapi).toBe('3.0.3')
-    expect(Object.keys(snapshot.paths)).toHaveLength(66)
+    expect(Object.keys(snapshot.paths)).toHaveLength(68)
     expect(Object.keys(snapshot.components.securitySchemes)).toEqual([
       'cookieAuth',
       'bearerAuth',
@@ -63,7 +63,7 @@ describe('documentacao OpenAPI', () => {
         operations.push([method, route, operation])
       }
     }
-    expect(operations).toHaveLength(80)
+    expect(operations).toHaveLength(83)
 
     for (const [method, route, operation] of operations) {
       expect(

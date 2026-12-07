@@ -32,6 +32,21 @@
   padding: 5px 6px 5px 12px;
 }
 
+.header-profile { position: relative; margin-inline-start: auto; }
+.header-profile button.miguel-user { background: #202c25; cursor: pointer; }
+.header-profile button.miguel-user:hover { background: #304238; }
+.coach-map-settings .button.button--outline:disabled { background: #e8eee8; color: #34483d; opacity: 1; }
+.header-profile-details {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 8px);
+  z-index: 15;
+  width: min(19rem, 80vw);
+  color: #17231c;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
 .miguel-user .live-header-name {
   color: #eef4f0;
 }

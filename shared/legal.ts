@@ -75,7 +75,7 @@ export const CREF_VERIFICATION_GUIDE = {
   ],
 } as const
 
-const privacyPolicyVersion = '2026-12-01.1'
+const privacyPolicyVersion = '2026-12-07.1'
 
 export const PRIVACY_POLICY_SUMMARY = {
   version: privacyPolicyVersion,
@@ -86,7 +86,7 @@ export const PRIVACY_POLICY_SUMMARY = {
 
 export const PRIVACY_POLICY_DOCUMENT: LegalDocument = {
   version: privacyPolicyVersion,
-  updatedAt: '01/12/2026',
+  updatedAt: '07/12/2026',
   title: 'Política de Privacidade e Proteção de Dados (LGPD)',
   summary:
     'Como o projeto acadêmico LinkAtletas coleta, usa, protege, compartilha e elimina dados pessoais.',
@@ -109,6 +109,7 @@ export const PRIVACY_POLICY_DOCUMENT: LegalDocument = {
       items: [
         'Conta e autenticação (nome, e-mail, senha protegida por hash scrypt, perfil atleta/treinador e hashes SHA-256 de tokens de sessão/recuperação): criação da conta, controle de acesso e proteção contra fraude — Execução de contrato/procedimentos preliminares (art. 7º, V) e legítimo interesse/segurança (art. 7º, IX).',
         'Perfil esportivo (cidade, apresentação, modalidades, objetivos, nível, disponibilidade, formato de atendimento e valor de referência mensal): cálculo explicável de compatibilidade e descoberta interna entre atletas e treinadores autenticados — Execução de contrato (art. 7º, V). O e-mail e o orçamento do atleta não são exibidos nos cartões de busca.',
+        'Regiao aproximada de treinadores no mapa: opcional e condicionada a consentimento separado. Somente a regiao arredondada e compartilhada na descoberta de atletas autenticados e compativeis. A revogacao remove a regiao salva.',
         'Verificação profissional de treinador (número de CREF e nome completo): a consulta ao CONFEF confirma a correspondência na listagem para habilitar a busca. Comprovantes de conferências anteriores ficam cifrados e restritos ao titular e à administração. A finalidade é habilitar o perfil e proteger os usuários contra fraude.',
         'Vínculos, treinos, execuções, mensagens, consultorias e avaliações: prestação do acompanhamento esportivo entre atleta e treinador vinculados, com cifragem em repouso (AES-256-GCM) para notas/métricas de execução, mensagens, descrição de consultorias e feedbacks de mídia — Execução de contrato (art. 7º, V). O administrador não acessa conversas, treinos ou saúde, atuando apenas em avaliações denunciadas.',
         'Dados privados de saúde (altura, peso e anotações pessoais opcionais): armazenamento cifrado em repouso e isolado por política de linha (RLS) exclusivamente para o próprio titular — Consentimento específico e destacado (art. 11, I, da LGPD), separado dos Termos de Serviço.',
@@ -131,6 +132,7 @@ export const PRIVACY_POLICY_DOCUMENT: LegalDocument = {
         'Brevo (SMTP STARTTLS em Produção): entrega exclusiva de e-mails transacionais de recuperação e alteração de senha; desativado em Preview (ambiente local utiliza Mailpit sem entrega externa).',
         'cron-job.org: disparo periódico autenticado por segredo das rotas internas de manutenção e monitoramento da fila, trafegando apenas contadores técnicos agregados, sem dados pessoais.',
         'Google Identity Services e Google Calendar/Meet (opcional e sob demanda): desativado por padrão; somente quando o usuário autoriza recursos externos e inicia a conexão OAuth, cria evento na agenda do próprio responsável com título genérico, sem enviar e-mail ou anotações privadas da contraparte.',
+        'OpenStreetMap: ao abrir o mapa, o navegador solicita as imagens da area visualizada e envia dados tecnicos da conexao. Os nomes e dados de perfil ficam no LinkAtletas.',
         'Asaas (opcional, desativado no modo acadêmico padrão): quando configurado, processa cobranças em ambiente de checkout externo hospedado pelo próprio gateway, descartando dados de cartão e CPF no webhook da plataforma.',
       ],
     },

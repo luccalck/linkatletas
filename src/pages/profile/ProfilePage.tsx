@@ -16,6 +16,7 @@ import { State, Notice } from '../../components/ui/Feedback'
 import { Badge } from '../../components/ui/Badge'
 import { Save } from 'lucide-react'
 import { VerificationForm } from '../verification/VerificationForm'
+import { CoachMapSettings } from './CoachMapSettings'
 
 function Choices({
   legend,
@@ -241,10 +242,13 @@ export function ProfilePage() {
             </button>
           </form>
           {user?.role === 'coach' && (
-            <VerificationForm
-              onChange={remote.reload}
-              profile={remote.data?.profile || profile}
-            />
+            <div>
+              <VerificationForm
+                onChange={remote.reload}
+                profile={remote.data?.profile || profile}
+              />
+              <CoachMapSettings />
+            </div>
           )}
         </div>
       )}

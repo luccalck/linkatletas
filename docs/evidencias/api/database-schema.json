@@ -690,6 +690,22 @@
     },
     {
       "table_name": "consents",
+      "column_name": "map_lat",
+      "data_type": "numeric",
+      "udt_name": "numeric",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "consents",
+      "column_name": "map_lon",
+      "data_type": "numeric",
+      "udt_name": "numeric",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "consents",
       "column_name": "purpose",
       "data_type": "text",
       "udt_name": "text",
@@ -2725,6 +2741,19 @@
     },
     {
       "table_name": "consents",
+      "name": "consent_map_point",
+      "type": "c",
+      "definition": "CHECK ((((map_lat IS NULL) AND (map_lon IS NULL)) OR ((purpose = 'location'::text) AND granted AND (map_lat IS NOT NULL) AND (map_lon IS NOT NULL) AND ((map_lat >= ('-90'::integer)::numeric) AND (map_lat <= (90)::numeric)) AND ((map_lon >= ('-180'::integer)::numeric) AND (map_lon <= (180)::numeric)))))",
+      "columns": [
+        "map_lat",
+        "map_lon",
+        "purpose",
+        "granted"
+      ],
+      "foreign_table": null
+    },
+    {
+      "table_name": "consents",
       "name": "consents_pkey",
       "type": "p",
       "definition": "PRIMARY KEY (user_id, purpose)",
@@ -2738,7 +2767,7 @@
       "table_name": "consents",
       "name": "consents_purpose_check",
       "type": "c",
-      "definition": "CHECK ((purpose = ANY (ARRAY['performance'::text, 'health'::text, 'communications'::text])))",
+      "definition": "CHECK ((purpose = ANY (ARRAY['performance'::text, 'health'::text, 'communications'::text, 'location'::text])))",
       "columns": [
         "purpose"
       ],

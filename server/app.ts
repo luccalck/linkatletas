@@ -20,6 +20,7 @@ import { workoutsRoutes } from './modules/training/workouts.js'
 import type { AppUser } from '../shared/contracts.js'
 import { installResponseDocs } from './shared/openapi.js'
 import { describeOpenApi } from './shared/openapi-document.js'
+import { mapRoutes } from './modules/training/map.js'
 import { platformRoutes } from './modules/privacy/routes.js'
 import { mediaRoutes } from './modules/media/routes.js'
 import { interactionsRoutes } from './modules/interactions/routes.js'
@@ -28,7 +29,7 @@ import { drainMailDeliveries } from './services/mail.js'
 import { rejectNullBytes } from './shared/input-guard.js'
 
 export const FRONTEND_CSP =
-  "default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' ws: wss: https://www.googleapis.com https://accounts.google.com https://oauth2.googleapis.com; frame-src https://accounts.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+  "default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org; media-src 'self' blob:; worker-src 'self'; connect-src 'self' ws: wss: https://www.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://tile.openstreetmap.org; frame-src https://accounts.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
 
 export async function buildApp(
   options: {
@@ -107,11 +108,13 @@ export async function buildApp(
     const path = req.url.split('?')[0]
     reply
       .header('X-Content-Type-Options', 'nosniff')
-      .header('Referrer-Policy', 'same-origin')
+      .header('Referrer-Policy', path.startsWith('/api/') ? 'same-origin' : 'strict-origin-when-cross-origin')
       .header('X-Frame-Options', 'DENY')
       .header(
         'Permissions-Policy',
-        'camera=(), microphone=(), geolocation=(), payment=()',
+        path.startsWith('/api/')
+          ? 'camera=(), microphone=(), geolocation=(), payment=()'
+          : 'camera=(), microphone=(), geolocation=(self), payment=()',
       )
     if (path.startsWith('/api/')) {
       reply.header('Cache-Control', 'no-store')
@@ -176,6 +179,7 @@ export async function buildApp(
       await profilesRoutes(api, pool, Boolean(crefLookup))
       await verificationRoutes(api, pool, crefLookup)
       await matchingRoutes(api, pool)
+      await mapRoutes(api, pool)
       await contractsRoutes(api, pool)
       await workoutsRoutes(api, pool)
       await platformRoutes(api, pool, cookieSecure)

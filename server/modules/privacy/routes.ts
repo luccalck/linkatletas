@@ -31,7 +31,7 @@ export const privacyPolicy = PRIVACY_POLICY_SUMMARY
 export const termsOfService = TERMS_OF_SERVICE_DOCUMENT
 const consent = z
   .object({
-    purpose: z.enum(['performance', 'health', 'communications']),
+    purpose: z.enum(['performance', 'health', 'communications', 'location']),
     granted: z.boolean(),
   })
   .strict()
@@ -206,6 +206,8 @@ export async function platformRoutes(
     async (req) => {
       const user = requireUser(req),
         input = consent.parse(req.body)
+      if (input.purpose === 'location' && user.role !== 'coach')
+        fail(403, 'FORBIDDEN', 'O compartilhamento de regiao esta disponivel para treinadores.')
       await userTransaction(pool, user.id, async (client) => {
         await accountLock(client, user.id, input.purpose === 'performance')
         if (input.purpose === 'performance') {
@@ -217,7 +219,10 @@ export async function platformRoutes(
             await queuePrivacyMediaCleanup(client, user.id, { purpose: 'performance' })
         }
         await client.query(
-          'INSERT INTO consents(user_id,purpose,granted,version) VALUES($1,$2,$3,$4) ON CONFLICT(user_id,purpose) DO UPDATE SET granted=EXCLUDED.granted,version=EXCLUDED.version,updated_at=now()',
+          `INSERT INTO consents(user_id,purpose,granted,version) VALUES($1,$2,$3,$4)
+           ON CONFLICT(user_id,purpose) DO UPDATE SET granted=EXCLUDED.granted,version=EXCLUDED.version,updated_at=now(),
+           map_lat=CASE WHEN EXCLUDED.granted THEN consents.map_lat END,
+           map_lon=CASE WHEN EXCLUDED.granted THEN consents.map_lon END`,
           [user.id, input.purpose, input.granted, privacyPolicy.version],
         )
         await client.query(
@@ -332,7 +337,8 @@ export async function platformRoutes(
     ).rows[0]
     const consents = (
       await pool.query(
-        'SELECT purpose,granted,version,updated_at FROM consents WHERE user_id=$1',
+        `SELECT purpose,granted,version,updated_at,map_lat::float8,map_lon::float8
+         FROM consents WHERE user_id=$1`,
         [user.id],
       )
     ).rows

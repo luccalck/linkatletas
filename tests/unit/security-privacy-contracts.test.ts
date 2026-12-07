@@ -111,7 +111,8 @@ describe('cabecalhos de seguranca HTTP e contratos de privacidade/termos (sem Do
     expect(spaRes.headers['content-security-policy']).toBe(FRONTEND_CSP)
     expect(spaRes.headers['x-frame-options']).toBe('DENY')
     expect(spaRes.headers['x-content-type-options']).toBe('nosniff')
-    expect(spaRes.headers['referrer-policy']).toBe('same-origin')
+    expect(spaRes.headers['referrer-policy']).toBe('strict-origin-when-cross-origin')
+    expect(spaRes.headers['permissions-policy']).toContain('geolocation=(self)')
     expect(spaRes.headers['permissions-policy']).toContain('camera=()')
 
     const termsRes = await app.inject({ method: 'GET', url: '/api/privacy/terms' })

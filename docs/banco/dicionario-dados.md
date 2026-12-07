@@ -278,11 +278,14 @@ Restrições:
 | granted | boolean | Não | — |
 | version | text | Não | — |
 | updated_at | timestamp with time zone | Não | — |
+| map_lat | numeric | Sim | — |
+| map_lon | numeric | Sim | — |
 
 Restrições:
 
+- `consent_map_point`: `CHECK ((((map_lat IS NULL) AND (map_lon IS NULL)) OR ((purpose = 'location'::text) AND granted AND (map_lat IS NOT NULL) AND (map_lon IS NOT NULL) AND ((map_lat >= ('-90'::integer)::numeric) AND (map_lat <= (90)::numeric)) AND ((map_lon >= ('-180'::integer)::numeric) AND (map_lon <= (180)::numeric)))))`.
 - `consents_pkey`: `PRIMARY KEY (user_id, purpose)`.
-- `consents_purpose_check`: `CHECK ((purpose = ANY (ARRAY['performance'::text, 'health'::text, 'communications'::text])))`.
+- `consents_purpose_check`: `CHECK ((purpose = ANY (ARRAY['performance'::text, 'health'::text, 'communications'::text, 'location'::text])))`.
 - `consents_user_id_fkey`: `FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE`.
 
 Índices:

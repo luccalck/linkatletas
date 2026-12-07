@@ -11,6 +11,8 @@ for (const status of ['unsubmitted', 'pending', 'approved'] as const) {
         return route.fulfill({ status: 400, json: { message: 'Upload inesperado.' } })
       }
       if (path === '/api/auth/session') return route.fulfill({ json: { user } })
+      if (path === '/api/privacy/consents') return route.fulfill({ json: { consents: [] } })
+      if (path === '/api/map/location') return route.fulfill({ json: { location: null } })
       if (path === '/api/profiles/me') return route.fulfill({ json: { profile: {
         ...user, userId: user.id, city: '', bio: '', sports: [], goals: [], levels: [], availability: [],
         mode: 'online', price: 0, budget: 0, cref: '000123-G/SP', qualification: 'Bacharelado',

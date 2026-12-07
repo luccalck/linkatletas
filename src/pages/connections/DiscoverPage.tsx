@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useRemote } from '../../hooks/useRemote'
 import { type CoachCard, type Contract, SPORTS } from '../../../shared/contracts'
 import { api, json } from '../../services/api'
@@ -9,6 +9,10 @@ import { ArrowRight, Search, ShieldCheck } from 'lucide-react'
 import { Notice, State, Empty } from '../../components/ui/Feedback'
 import { money } from '../../utils/formatters'
 import { Badge } from '../../components/ui/Badge'
+
+const CoachMap = lazy(() => import('./CoachMap')
+  .then((module) => ({ default: module.CoachMap }))
+  .catch(() => ({ default: () => <p role="status">Mapa indisponivel. Use a lista abaixo.</p> })))
 
 export function DiscoverPage() {
   const [filters, setFilters] = useState({
@@ -23,6 +27,7 @@ export function DiscoverPage() {
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [showMap, setShowMap] = useState(false)
   async function request(coachId: string) {
     setBusy(coachId)
     setError('')
@@ -108,6 +113,23 @@ export function DiscoverPage() {
         </button>
       </form>
       <Notice error={error} success={success} />
+      <section className="live-panel" aria-labelledby="discovery-map-title">
+        <h3 id="discovery-map-title">Mapa de treinadores</h3>
+        <p>Mostra a regiao aproximada dos treinadores que autorizaram o compartilhamento. Ao abrir, o OpenStreetMap recebe dados tecnicos da conexao e da area visualizada.</p>
+        <button type="button" className="button button--outline" aria-expanded={showMap}
+          onClick={() => setShowMap(!showMap)}>
+          {showMap ? 'Fechar mapa' : 'Abrir mapa (OpenStreetMap)'}
+        </button>
+        {showMap && (
+          <div>
+            {remote.error ? <p role="status">A busca falhou. Atualize os resultados para tentar novamente.</p> : remote.loading ? <p role="status">Atualizando o mapa.</p> : remote.data?.coaches.some((coach) => coach.mapLocation) ? (
+              <Suspense fallback={<p role="status">Carregando mapa.</p>}>
+                <CoachMap coaches={remote.data.coaches} />
+              </Suspense>
+            ) : <p role="status">Nenhum resultado desta busca compartilhou uma regiao para o mapa.</p>}
+          </div>
+        )}
+      </section>
       <State {...remote} retry={remote.reload} />
       <State {...contracts} retry={contracts.reload} />
       {remote.data && !remote.data.coaches.length && (
@@ -124,7 +146,7 @@ export function DiscoverPage() {
               ['pending', 'active', 'suspended'].includes(c.status),
           )
           return (
-            <article className="live-panel live-coach" key={coach.userId}>
+            <article className="live-panel live-coach" id={'coach-' + coach.userId} tabIndex={-1} key={coach.userId}>
               <div className="live-coach-top">
                 <span className="live-avatar live-avatar--large" aria-hidden="true">
                   {coach.name
@@ -137,8 +159,7 @@ export function DiscoverPage() {
               </div>
               <h3>{coach.name}</h3>
               <span className="live-verified">
-                <ShieldCheck size={16} /> CREF conferido pela administração ·{' '}
-                {coach.cref}
+                <ShieldCheck size={16} /> {coach.cref} · {coach.verificationReason || 'Registro profissional'}
               </span>
               <p>
                 {coach.city || 'Cidade não informada'} ·{' '}

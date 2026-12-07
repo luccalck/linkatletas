@@ -62,6 +62,7 @@ export interface Profile extends ProfileInput {
   verificationExpiresAt?: string | null
 }
 export interface CoachCard extends Omit<Profile, 'email' | 'budget' | 'role'> {
+  mapLocation?: { lat: number; lon: number }
   score: number
   reasons: string[]
 }

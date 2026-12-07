@@ -1,6 +1,6 @@
 # API do LinkAtletas
 
-A API REST própria do LinkAtletas atende a interface Web e o aplicativo Android. O contrato utiliza OpenAPI 3.0.3 e registra **66 caminhos**, **80 operações REST**, **23 esquemas reutilizáveis** em `components.schemas` e **3 esquemas de segurança** (`cookieAuth`, `bearerAuth` e `webhookToken`).
+A API REST própria do LinkAtletas atende a interface Web e o aplicativo Android. O contrato utiliza OpenAPI 3.0.3 e registra **68 caminhos**, **83 operações REST**, **23 esquemas reutilizáveis** em `components.schemas` e **3 esquemas de segurança** (`cookieAuth`, `bearerAuth` e `webhookToken`).
 
 A consulta automática pesquisa o registro na página do CONFEF e compara o nome no servidor. A correspondência libera o perfil sem etapa de aprovação administrativa e é registrada com origem `confef`. `GET /api/auth/session` informa `crefLookupRequired: true` quando a consulta está ativa. Divergência retorna 422, registro já vinculado retorna 409 e a indisponibilidade retorna 503. A administração acompanha o histórico e pode suspender ou revogar registros com justificativa.
 
@@ -288,7 +288,9 @@ A API key do Asaas existe apenas no servidor. O webhook exige token dedicado em 
 
 - `GET /privacy/policy` (público): retorna `200 {policy:{version,text,retention}, document:PRIVACY_POLICY_DOCUMENT, terms:TERMS_OF_SERVICE_DOCUMENT}`.
 - `GET /privacy/terms` (público): retorna `200 {terms:TERMS_OF_SERVICE_DOCUMENT}`.
-- `GET /privacy/consents` e `PUT /privacy/consents`: consultam e atualizam `{purpose:'performance'|'health'|'communications',granted:boolean}` com histórico em `consent_history`. Revogar `health` apaga `private_health`; revogar `performance` bloqueia imediatamente novos acessos na API e enfileira a remoção física dos objetos e partes S3.
+- `GET /privacy/consents` e `PUT /privacy/consents` consultam e atualizam as autorizações de performance, saúde, comunicações e localização. A autorização de localização é exclusiva do treinador. Revogar localização remove as coordenadas na mesma atualização. Revogar saúde apaga o registro privado. Revogar performance bloqueia imediatamente novos acessos na API e enfileira a remoção dos objetos no armazenamento.
+- `GET /map/location` e `PUT /map/location` leem e gravam a região aproximada do próprio treinador. O corpo da gravação contém `lat` e `lon`. A API exige autorização ativa e arredonda a região a um décimo de grau. `GET /coaches` inclui `mapLocation` somente nos resultados elegíveis que compartilham uma região.
+- `GET /profiles/me/preview` retorna somente o resumo do próprio atleta ou treinador. Para atleta, inclui a contagem de treinadores distintos com consultoria concluída.
 - `GET /privacy/health` e `PUT /privacy/health`: lê/grava `{notes,heightCm?,weightKg?}` cifrado em repouso e isolado por RLS, exigindo consentimento ativo (`403 CONSENT_REQUIRED` caso ausente).
 - `GET /privacy/export`: retorna `200` com pacote JSON estruturado exclusivo do titular (perfil, verificações, vínculos, treinos, execuções, saúde decifrada, consentimentos e histórico, mídias com `downloadPath`, feedbacks decifrados, mensagens enviadas, avaliações, respostas, denúncias, consultorias, notificações e resumo financeiro), sem hashes ou segredos.
 - `POST /privacy/delete`: exige `{password}`, reautentica sob trava, registra `status='retained-financial'` com `409 FINANCIAL_RETENTION` se houver assinatura não encerrada, ou anonimiza/elimina dados privados, invalida sessões, limpa `la_session` e retorna `200 {ok:true}`.

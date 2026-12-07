@@ -12,11 +12,11 @@ Estes são os caminhos de referência fora de `docs/entregas/sprint-3`. Os links
 | 6 | Documentação da API | [`docs/api/README.md`](../../api/README.md) · [Contrato OpenAPI](../../api/openapi.json) |
 | 7 | Relatório e evidências de testes | [`docs/evidencias`](../../evidencias/README.md) · [Relatório](../../evidencias/relatorio-testes.md) · [CSV da CI final](../../evidencias/casos-ci-final.csv) · [Suítes executáveis](../../../tests/README.md) |
 | 8 | Matriz de rastreabilidade e Unidades Curriculares | [`docs/requisitos/Matriz-de-Rastreabilidade-LinkAtletas.xlsx`](../../requisitos/Matriz-de-Rastreabilidade-LinkAtletas.xlsx) · [Resumo em Markdown](../../requisitos/rastreabilidade.md) |
-| 9 | Manual de instalação, implantação ou execução | [`docs/operacao/manual.md`](../../operacao/manual.md) · [Implantação na Vercel](../../operacao/vercel.md) · [Manual do APK local](../../operacao/manual-apk-local.md) |
+| 9 | Manual de instalação, implantação ou execução | [`docs/operacao/manual.md`](../../operacao/manual.md) · [Implantação na Vercel](../../operacao/vercel.md) · [Manual do APK local](../../operacao/manual-apk-local.md) · [Manuais dos usuários e vídeo](../../operacao/manual-usuario/README.md) |
 | 10 | README completo | [`README.md` na raiz](../../../README.md) · [Índice da documentação](../../README.md) |
 | 11 | Backlog final | [`docs/requisitos/backlog.md`](../../requisitos/backlog.md) |
 | 12 | Limitações e propostas de evolução | [`docs/operacao/continuidade.md`](../../operacao/continuidade.md) |
-| 13 | Apresentação da Mostra | [Pasta da rubrica](../../mostra/README.md) · [Slides animados](../../mostra/LinkAtletas-Apresentacao.html) · [Pitch narrado](../../mostra/LinkAtletas-Pitch-Narrado.mp4) · [Contingência](../../mostra/LinkAtletas-Contingencia.mp4) |
+| 13 | Apresentação da Mostra | [Pasta da rubrica](../../mostra/README.md) · [Slides animados](../../mostra/LinkAtletas-Apresentacao.html) · [Pitch narrado](../../mostra/LinkAtletas-Pitch-Narrado.mp4) · [Vídeo dos dois perfis](../../operacao/manual-usuario/Manual-LinkAtletas-Demonstracao.mp4) · [Guia para explicar os serviços](SERVICOS-DE-TERCEIROS.md) |
 | 14 | Evidências de participação individual | [`docs/evidencias/participacao`](../../evidencias/participacao/README.md) |
 
 [Voltar à entrega da Sprint 3](README.md)

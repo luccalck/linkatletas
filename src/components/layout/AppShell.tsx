@@ -21,6 +21,7 @@ import type { Role } from '../../../shared/contracts'
 import { useAuth } from '../../context/AuthContext'
 import { useLocation, NavLink } from 'react-router-dom'
 import { Logo } from '../Logo'
+import { ProfilePreview } from './ProfilePreview'
 import { CookiePreferencesManager } from '../privacy/CookiePreferences'
 import { openCookiePreferencesDialog } from '../../services/cookiePreferences'
 
@@ -306,10 +307,15 @@ export function AppShell({
             <span className="app-header__kicker">Conecte. Treine. Evolua.</span>
             <h1>{currentLabel}</h1>
           </div>
-          <div className="miguel-user">
-            <span className="live-header-name">{user?.name}</span>
-            <span className="live-avatar" aria-hidden="true">{initials}</span>
-          </div>
+          {role === 'admin' ? (
+            <div className="miguel-user">
+              <span className="live-header-name">{user?.name}</span>
+              <span className="live-avatar" aria-hidden="true">{initials}</span>
+            </div>
+          ) : (
+            <ProfilePreview key={location.pathname} name={user?.name} initials={initials}
+              profilePath={role === 'coach' ? '/treinador/perfil' : '/atleta/perfil'} />
+          )}
         </header>
         <main ref={mainRef} id="main-content" tabIndex={-1} className="app-content">
           {error && (

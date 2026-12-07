@@ -23,6 +23,25 @@ export async function profileFor(
   return rows[0]
 }
 export async function profilesRoutes(app: FastifyInstance, pool: Pool, automaticCref = false) {
+  app.get('/profiles/me/preview', {
+    schema: { tags: ['Perfis'], summary: 'Consultar resumo do proprio perfil' },
+  }, async (req) => {
+    const user = requireUser(req)
+    if (user.role === 'admin') fail(403, 'FORBIDDEN', 'Resumo disponivel para atletas e treinadores.')
+    const { rows: [preview] } = await pool.query(
+      `SELECT u.name,COALESCE(p.bio,'') AS bio,
+         CASE WHEN u.role='athlete' THEN (
+           SELECT COUNT(DISTINCT c.coach_id)::int FROM consultations x
+           JOIN contracts c ON c.id=x.contract_id
+           WHERE c.athlete_id=u.id AND x.status='completed'
+         ) END AS "consultedCoaches"
+       FROM users u LEFT JOIN profiles p ON p.user_id=u.id
+       WHERE u.id=$1 AND u.disabled_at IS NULL`,
+      [user.id],
+    )
+    if (!preview) fail(404, 'NOT_FOUND', 'Perfil indisponivel.')
+    return { preview }
+  })
   app.get(
     '/profiles/me',
     { schema: { tags: ['Perfis'], summary: 'Consultar meu perfil' } },

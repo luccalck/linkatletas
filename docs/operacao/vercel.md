@@ -30,6 +30,8 @@ Antes de liberar uma configuração nova, verificar conexão com TLS, negação 
 1. Instalar dependências e conferir `pnpm build` antes de publicar.
 2. Configurar as variáveis do ambiente de destino e confirmar os serviços necessários.
 3. Aplicar migrações com `pnpm db:migrate` apontando explicitamente para o banco correto. Não executar o seed de demonstração em produção.
+
+Para a revisão do mapa de descoberta, aplique a migration `014_coach_discovery_map.sql` em Preview e depois em Produção, antes de promover o novo código. A migração acrescenta dois campos opcionais aos consentimentos. Perfis existentes continuam sem localização por padrão. Valide autorização e revogação com contas fictícias em Preview.
 4. Publicar a versão e consultar os logs da Vercel.
 5. Conferir `/api/health`, login, persistência, permissões, envio de arquivos e processamento das tarefas.
 

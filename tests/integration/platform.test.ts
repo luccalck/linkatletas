@@ -173,6 +173,48 @@ describe('Plataforma, SMTP e S3 reais locais', () => {
       ).statusCode,
     ).toBe(403)
   })
+  it('compartilha apenas a regiao consentida do treinador elegivel e apaga ao revogar', async () => {
+    const point = { lat: -23.5639, lon: -46.6544 }
+    const searcher = await signup('AtletaMapa')
+    await pool.query("UPDATE profiles SET sports=ARRAY['Corrida'],mode='online' WHERE user_id=ANY($1::uuid[])",
+      [[searcher.user.id, coach.user.id]])
+    const results = async (query = '') => {
+      const response = await call(searcher, 'GET', '/coaches?sport=Corrida' + query)
+      expect(response.statusCode, response.body).toBe(200)
+      return response.json().coaches
+    }
+    expect((await call(searcher, 'PUT', '/map/location', point)).statusCode).toBe(403)
+    expect((await call(admin, 'GET', '/map/location')).statusCode).toBe(403)
+    expect((await call(coach, 'PUT', '/map/location', point)).statusCode).toBe(403)
+    expect((await call(searcher, 'PUT', '/privacy/consents', { purpose: 'location', granted: true })).statusCode).toBe(403)
+    const consent = (granted: boolean) => call(coach, 'PUT', '/privacy/consents', { purpose: 'location', granted })
+    expect((await consent(true)).statusCode).toBe(200)
+    expect((await call(coach, 'PUT', '/map/location', { ...point, lat: 95 })).statusCode).toBe(400)
+    const written = await call(coach, 'PUT', '/map/location', point)
+    expect(written.statusCode, written.body).toBe(200)
+    expect(written.json()).toEqual({ location: { lat: -23.6, lon: -46.7 } })
+    expect((await call(coach, 'GET', '/map/location')).json()).toEqual(written.json())
+    expect(await results()).toContainEqual(expect.objectContaining({ userId: coach.user.id, mapLocation: written.json().location }))
+    expect(await results('&query=SemCorrespondencia')).toEqual([])
+    const exported = await call(coach, 'GET', '/privacy/export')
+    expect(exported.statusCode, exported.body).toBe(200)
+    expect(exported.json().consents).toContainEqual(expect.objectContaining({ purpose: 'location', map_lat: -23.6, map_lon: -46.7 }))
+    expect((await consent(false)).statusCode).toBe(200)
+    expect((await call(coach, 'GET', '/map/location')).json()).toEqual({ location: null })
+    expect((await results()).find((card: { userId: string }) => card.userId === coach.user.id)).not.toHaveProperty('mapLocation')
+    expect((await consent(true)).statusCode).toBe(200)
+    expect((await call(coach, 'GET', '/map/location')).json()).toEqual({ location: null })
+  })
+
+  it('mostra apenas o resumo da propria conta para atletas e treinadores', async () => {
+    const athletePreview = await call(athlete, 'GET', '/profiles/me/preview')
+    expect(athletePreview.statusCode, athletePreview.body).toBe(200)
+    expect(athletePreview.json()).toEqual({ preview: { name: 'Atleta', bio: '', consultedCoaches: 0 } })
+    const coachPreview = await call(coach, 'GET', '/profiles/me/preview')
+    expect(coachPreview.statusCode, coachPreview.body).toBe(200)
+    expect(coachPreview.json()).toEqual({ preview: { name: 'Treinador', bio: '', consultedCoaches: null } })
+    expect((await call(admin, 'GET', '/profiles/me/preview')).statusCode).toBe(403)
+  })
   it('saúde exige consentimento, cifra e exporta exclusivamente os dados próprios', async () => {
     expect(
       (await call(stranger, 'PUT', '/privacy/health', { notes: 'Privado' }))

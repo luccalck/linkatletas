@@ -84,9 +84,15 @@ export async function matchingRoutes(app: FastifyInstance, pool: Pool) {
       const user = requireUser(req, 'athlete')
       const filters = filterSchema.parse(req.query)
       const athlete = await profileFor(pool, user.id)
-      const { rows } = await pool.query<Profile & { verificationSource: 'confef' | 'manual' | null }>(
-        `SELECT ${profileColumns}, verification.source AS "verificationSource"
+      const { rows } = await pool.query<Profile & {
+        verificationSource: 'confef' | 'manual' | null
+        mapLat: number | null
+        mapLon: number | null
+      }>(
+        `SELECT ${profileColumns}, verification.source AS "verificationSource",
+          location.map_lat::float8 AS "mapLat", location.map_lon::float8 AS "mapLon"
           ${profileFrom}
+          LEFT JOIN consents location ON location.user_id=u.id AND location.purpose='location' AND location.granted
           LEFT JOIN LATERAL (
             SELECT v.source FROM verifications v
             WHERE v.coach_id = u.id AND v.cref = p.cref AND v.status = 'approved'
@@ -122,6 +128,8 @@ export async function matchingRoutes(app: FastifyInstance, pool: Pool) {
           budget: _budget,
           role: _role,
           verificationSource,
+          mapLat,
+          mapLon,
           ...publicCoach
         } = coach
         const verificationReason = {
@@ -132,6 +140,7 @@ export async function matchingRoutes(app: FastifyInstance, pool: Pool) {
         coaches.push({
           ...publicCoach,
           verificationReason,
+          ...(mapLat !== null && mapLon !== null ? { mapLocation: { lat: mapLat, lon: mapLon } } : {}),
           score: match.score,
           reasons: [...match.reasons, verificationReason],
         })

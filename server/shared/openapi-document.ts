@@ -41,6 +41,14 @@ const uuid: Schema = { type: 'string', format: 'uuid' }
 const email: Schema = { type: 'string', format: 'email' }
 const dateTime: Schema = { type: 'string', format: 'date-time' }
 const binary: Schema = { type: 'string', format: 'binary' }
+const mapPoint: Schema = {
+  type: 'object',
+  required: ['lat', 'lon'],
+  properties: {
+    lat: { type: 'number', minimum: -90, maximum: 90 },
+    lon: { type: 'number', minimum: -180, maximum: 180 },
+  },
+}
 const stringArray: Schema = { type: 'array', items: string }
 const array = (items: Schema): Schema => ({ type: 'array', items })
 const nullable = (schema: Schema): Schema => ({ ...schema, nullable: true })
@@ -306,6 +314,7 @@ const buildComponentSchemas = (): Record<string, Schema> => ({
       verificationExpiresAt: nullable(dateTime),
       score: number,
       reasons: stringArray,
+      mapLocation: mapPoint,
     },
     ['userId', 'name', 'sports', 'score', 'reasons'],
   ),
@@ -527,7 +536,7 @@ const buildComponentSchemas = (): Record<string, Schema> => ({
   ConsentRecord: object({
     purpose: {
       type: 'string',
-      enum: ['performance', 'health', 'communications'],
+      enum: ['performance', 'health', 'communications', 'location'],
     },
     granted: boolean,
     version: string,
@@ -667,6 +676,26 @@ export const describeOpenApi: SwaggerTransformObject = (input) => {
   paths['/api/profiles/me'].put.responses['200'] = json(
     'Perfil esportivo atualizado.',
     object({ profile: ref('Profile') }),
+  )
+  setResponses(
+    paths['/api/profiles/me/preview'].get,
+    '200',
+    json('Resumo do perfil autenticado.', object({
+      preview: object({ name: string, bio: string, consultedCoaches: nullable(integer) }),
+    })),
+    ['401', '403', '404', '429', '500'],
+  )
+  setResponses(
+    paths['/api/map/location'].get,
+    '200',
+    json('Regiao aproximada do proprio treinador.', object({ location: nullable(mapPoint) })),
+    ['401', '403', '429', '500'],
+  )
+  setResponses(
+    paths['/api/map/location'].put,
+    '200',
+    json('Regiao aproximada salva com consentimento.', object({ location: mapPoint })),
+    ['400', '401', '403', '429', '500'],
   )
   paths['/api/coaches'].get.responses['200'] = json(
     'Treinadores aprovados compativeis com o atleta.',

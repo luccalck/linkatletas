@@ -32,6 +32,8 @@ React, Vite, Fastify, React Native e Expo são tecnologias do código, não prov
 
 ## Consulta pública do CONFEF
 
+Na tela Descobrir, o mapa usa MapLibre e pede as imagens de fundo do OpenStreetMap após ação explícita da pessoa. Os pontos aproximados dos treinadores são obtidos na API do LinkAtletas. A lista e os filtros seguem disponíveis se as imagens falharem. [Política de uso dos mapas](https://operations.osmfoundation.org/policies/tiles/)
+
 Com a função habilitada, a API própria consulta a listagem pública do CONFEF, compara nome e número e registra a origem e a vigência do resultado. A administração pode auditar, suspender ou revogar. Se a consulta estiver indisponível, o sistema pede que a pessoa aguarde antes de tentar novamente. Quando o portal limita requisições com HTTP 429, a instância da API aguarda um minuto antes de fazer nova consulta ao CONFEF. Uma consulta interrompida não confirma o registro. [Fluxo e configuração](../api/README.md#configurar-a-consulta-automática-do-cref)
 
 ## Integrações que dependem de homologação

@@ -114,7 +114,7 @@ async function register(
   return { user: response.json().user, cookie: `la_session=${cookie!.value}` }
 }
 
-describe.sequential('API integrada com PostgreSQL exclusivo de testes', () => {
+describe('API integrada com PostgreSQL exclusivo de testes', () => {
   beforeAll(async () => {
     pool = createPool(testUrl)
     await migrate(pool)

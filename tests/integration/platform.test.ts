@@ -49,7 +49,7 @@ const signup = async (name: string, role = 'athlete') => {
   expect(response.headers['set-cookie']).toBeUndefined()
   return response.json()
 }
-describe.sequential('Plataforma, SMTP e S3 reais locais', () => {
+describe('Plataforma, SMTP e S3 reais locais', () => {
   beforeAll(async () => {
     // This fixture uses its own database, never the demonstration or another suite's data.
     await migrate(pool)

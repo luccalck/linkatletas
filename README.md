@@ -4,17 +4,18 @@ O LinkAtletas ajuda atletas a encontrar treinadores compatíveis e acompanhar se
 
 Projeto Integrador Interdisciplinar II de Análise e Desenvolvimento de Sistemas · Faculdade de Tecnologia SENAI Félix Guisard · 2026.
 
-[Abrir o site](https://link-atletas.vercel.app/) · [Explorar a API](https://link-atletas.vercel.app/api/docs/) · [Verificar conexão com o banco](https://link-atletas.vercel.app/api/health)
+[Apresentação e rubrica da Mostra](docs/mostra/README.md) · [Abrir o site](https://link-atletas.vercel.app/) · [Explorar a API](https://link-atletas.vercel.app/api/docs/) · [Verificar conexão com o banco](https://link-atletas.vercel.app/api/health)
 
 ## Por onde começar
 
 | Se você quer | Abra |
 | --- | --- |
-| Demonstrar o produto | [Aplicação Web](https://link-atletas.vercel.app/) e [roteiro com contas fictícias](docs/operacao/manual.md#6-roteiro-sugerido-de-demonstração-local-10-etapas). |
+| Apresentar na Mostra | [Slides animados, vídeos e evidências por critério da rubrica](docs/mostra/README.md). |
+| Demonstrar o produto | [Aplicação Web](https://link-atletas.vercel.app/), [manuais de uso](docs/operacao/manual-usuario/README.md) e [roteiro com contas fictícias](docs/operacao/manual.md#6-roteiro-sugerido-de-demonstração-local-10-etapas). |
 | Executar o projeto | [Instalação rápida](#executar-localmente), [manual completo](docs/operacao/manual.md) e [guia do aplicativo](mobile/README.md). |
-| Avaliar a Sprint 3 | [Pasta da entrega](docs/entregas/sprint-3/README.md), [código final](https://github.com/luccalck/linkatletas/tree/sprint3-entrega-final), [ERS v3.2](docs/requisitos/ERS-LinkAtletas.pdf), [matriz em Excel](docs/requisitos/Matriz-de-Rastreabilidade-LinkAtletas.xlsx) e [relatório de testes](docs/evidencias/relatorio-testes.md). |
+| Avaliar a Sprint 3 | [Pasta da entrega](docs/entregas/sprint-3/README.md), [código da tag](https://github.com/luccalck/linkatletas/tree/sprint3-entrega-final), [ERS v3.3](docs/requisitos/ERS-LinkAtletas.pdf), [matriz em Excel](docs/requisitos/Matriz-de-Rastreabilidade-LinkAtletas.xlsx) e [relatório de testes](docs/evidencias/relatorio-testes.md). |
 
-O código final está fixado na tag [`sprint3-entrega-final`](https://github.com/luccalck/linkatletas/tree/sprint3-entrega-final), commit `3568ce3`. A ERS v3.2, a matriz em Excel e o relatório revisado acompanham o pacote documental da entrega.
+A tag [`sprint3-entrega-final`](https://github.com/luccalck/linkatletas/tree/sprint3-entrega-final) fixa a entrega original no commit `3568ce3`. A ERS v3.3 e o [material da Mostra](docs/mostra/README.md) documentam a revisão técnica `02a2f22`, posterior à entrega original.
 
 ## Escopo do MVP
 

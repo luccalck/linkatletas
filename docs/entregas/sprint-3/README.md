@@ -4,6 +4,8 @@ Projeto Integrador Interdisciplinar II · ADS · SENAI Félix Guisard · Demanda
 
 A pasta reúne os arquivos para submissão e os links para os demais entregáveis. O código da entrega está fixado na tag `sprint3-entrega-final` (`3568ce3`). A revisão documental inclui a ERS v3.2 e o material da Mostra.
 
+Para a banca, use a [pasta atual da Mostra](../../mostra/README.md), que organiza os materiais pelos dez critérios da rubrica e aponta para a [ERS v3.3](../../requisitos/ERS-LinkAtletas.pdf) e as evidências da revisão `02a2f22`.
+
 [Aplicação publicada](https://link-atletas.vercel.app/) · [Código da versão entregue](https://github.com/luccalck/linkatletas/tree/sprint3-entrega-final) · [Mapa dos entregáveis fora desta pasta](MAPA-DO-REPOSITORIO.md)
 
 | Nº | Entregável | Material |

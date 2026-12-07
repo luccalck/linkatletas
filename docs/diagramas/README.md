@@ -1,5 +1,7 @@
 # Diagramas do LinkAtletas
 
+Este catálogo preserva as fontes da entrega acadêmica de 30/11. Para a revisão posterior do CREF, consulte o [capítulo 5 da ERS v3.3](../requisitos/ERS-LinkAtletas.pdf#page=53).
+
 Modelos revisados em **29/11/2026** contra a candidata [`d2c6b8f`](https://github.com/luccalck/linkatletas/tree/d2c6b8ff47dbf564692e1763747132b5633bce3d), o [OpenAPI](../api/openapi.json) e o [esquema PostgreSQL exportado](../evidencias/api/database-schema.json).
 
 | Figura | Fonte editável | Exportações |
@@ -26,7 +28,7 @@ Modelos revisados em **29/11/2026** contra a candidata [`d2c6b8f`](https://githu
 | 58–63 | Contratação, treino, autenticação, CREF, recuperação de senha e upload privado |
 | 64–66 | Atividades de CREF e acompanhamento, seguidas pelo DER resumido |
 
-Os 11 diagramas em PNG desta pasta estão incorporados diretamente na [ERS final (`v3.2`)](../requisitos/ERS-LinkAtletas.pdf), com referências às exportações SVG. Os dois diagramas de atividade revisados e os modelos completos de classes e DER acompanham o PDF como anexos vetoriais.
+Os 11 diagramas em PNG desta pasta estão incorporados na [ERS da entrega acadêmica (`v3.2`)](../entregas/sprint-3/arquivos/ERS-LinkAtletas-v3.2.pdf), com referências às exportações SVG. Os dois diagramas de atividade revisados e os modelos completos de classes e DER acompanham aquele PDF como anexos vetoriais.
 
 ## Correspondência com a implementação
 
